@@ -30,6 +30,17 @@ jobs:
           node-version: '22'
       - name: Generated dashboard JavaScript and feature regression
         run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
+      - name: Live NHL gamecenter schema compatibility (one team, historical date)
+        run: |
+          python - <<'PY'
+          import json
+          from src.rolling_pressure import build
+          result = build(["EDM"], "2026", "2026-11-15")
+          print(json.dumps(result["audit"], sort_keys=True))
+          windows = result["teams"]["EDM"]
+          assert windows["l5"]["complete"], "Official NHL boxscores did not reconcile a complete L5 window"
+          assert windows["l10"]["complete"], "Official NHL boxscores did not reconcile a complete L10 window"
+          PY
       - name: Preserve rendered preview artifact
         uses: actions/upload-artifact@v4
         with:
