@@ -9,7 +9,7 @@ from pathlib import Path
 HTML='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mainer Special | Matchup Screen</title><meta name="mainer-source-revision" content="__SOURCE_REVISION__"><style>
 :root{color-scheme:dark;font:14px/1.5 system-ui,Arial;background:#0a111b;color:#e9f2fb}
-*{box-sizing:border-box}body{margin:0}header{padding:23px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid #304154;background:#132232}main{max-width:1160px;margin:auto;padding:20px}
+*{box-sizing:border-box}body{margin:0}header{padding:23px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid #304154;background:#132232}main{max-width:1360px;margin:auto;padding:15px 20px}
 h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}p{margin:6px 0}
 .muted{color:#adbbcd}.panel{border:1px solid #344558;border-radius:12px;padding:18px;background:#132031;margin:14px 0}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:14px 0}
@@ -128,9 +128,48 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 .consolidated-verdict{border:1px solid #456078;border-radius:9px;padding:13px;background:#172c3d}
 .consolidated-verdict li{margin:5px 0}.coach-status{border-left:3px solid #e5b777;background:#2d291f;padding:10px 12px;margin-top:11px;font-size:12px}
 @media(max-width:680px){.lens-pair{grid-template-columns:1fr}}
+
+/* v2.1 — denser editorial layout, not a new data schema */
+header{padding:13px max(20px,calc((100vw - 1320px)/2));background:#101b29}
+header h1{font-size:23px}
+#intro{padding:10px 14px;margin:8px 0 12px;background:#152435}
+#intro p{display:inline;margin-left:12px}
+.slate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+.slate-head h2{margin:0}.slate-head .small{font-size:11px}
+.games{grid-template-columns:repeat(auto-fit,minmax(245px,1fr));margin:6px 0 10px;gap:8px}
+.games button{padding:9px 11px;border-radius:9px}
+.games .formline{margin:3px 0}.games .interest{margin-top:5px}
+.panel.consolidated-section{margin:9px 0;padding:14px}
+.slate-brief{padding:13px 15px;margin:10px 0;border-color:#354e65}
+.shortlist-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.shortlist-toolbar button{padding:5px 9px;font-size:11px}
+.shortlist-toolbar button.active{border-color:#8ccafa;background:#285070}
+.shortlist-toolbar select,.research-controls select,.research-controls input{color:#e9f2fb;background:#1b3043;border:1px solid #43607e;border-radius:7px;padding:6px 8px;font-size:11px}
+.shortlist-table{width:100%;border-collapse:collapse}
+.shortlist-table th,.shortlist-table td{padding:8px 9px;font-size:11px}
+.shortlist-table button{padding:5px 8px;font-size:10px}
+.shortlist-table .slate-pick{background:transparent;border:0;border-bottom:1px solid #344c61}
+.shortlist-table .slate-pick:hover{background:#213548}
+.shortlist-table .slate-pick-name{font-size:12px}
+.shortlist-table .slate-pick-meta{margin:0}
+.research-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 12px}
+.research-controls input{flex:1;min-width:120px}
+.research-controls select{max-width:220px}
+.research-count{font-size:11px;color:#adbbcd;margin:6px 0}
+.crossmarket-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:8px}
+.crossmarket-item{padding:11px;border-radius:9px;background:#192b3d;border:1px solid #354b60}
+.crossmarket-item p{font-size:11px;color:#b9c9da}
+#build-provenance{display:block;margin:15px 0}
+@media(max-width:720px){main{padding:12px}.shortlist-table{min-width:650px}.shortlist-scroll{overflow-x:auto}.research-controls select{flex:1}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><section class="panel consolidated-section" id="recent-tactical-pressure"><h2>Recent tactical pressure · rolling team results</h2><div class="small muted">Official NHL all-situations L5/L10 boxscore rates, where source reconciliation succeeds. Separate MoneyPuck 5v5 context remains expandable. Missing data is never treated as zero.</div><div id="protected-pressure"></div></section><section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Side-by-side bars use the same fixed scale for both teams. Defensive rates measure events conceded; longer is not necessarily better.</p><div id="protected-lens"></div></section><section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section><div id="validation"></div><div id="report"></div><footer class="small muted" id="build-provenance">Generated from Git revision __SOURCE_REVISION__. Verify this revision before publishing to Sites.</footer>
+<main><div id="intro" class="panel"></div><div class="slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></div>
+<div id="choices" class="games"></div><div id="shortlist"></div>
+<section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Verified 5v5 L10 with common visual scales. Higher conceded rates indicate more opponent opportunity.</p><div id="protected-lens"></div></section>
+<section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section>
+<div id="report"></div>
+<section class="panel consolidated-section" id="recent-tactical-pressure"><h2>Recent tactical pressure · rolling team results</h2><p class="small muted">Official all-situations L5/L10 boxscore rates, separately from MoneyPuck 5v5 context. Missing source verification never becomes zero.</p><div id="protected-pressure"></div></section>
+<div id="validation"></div><footer class="small muted" id="build-provenance">Generated from Git revision __SOURCE_REVISION__. Verify this revision before publishing to Sites.</footer>
 <div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
@@ -139,8 +178,11 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let selected=0;
 const dateFmt=x=>new Date(x).toLocaleString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'});
 document.getElementById('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source snapshot '+DATA.data_snapshot_as_of+' • Data collection '+DATA.generated_at_utc;
-document.getElementById('intro').innerHTML='<strong>'+DATA.games_upcoming+' upcoming games in this snapshot</strong><p class="muted">Games that already started are excluded. Cards show observed 5v5 trends and player historical consistency, not betting recommendations.</p>';
+document.getElementById('intro').innerHTML='<strong>Snapshot overview</strong><span class="small muted" style="margin-left:12px">'+DATA.games_upcoming+' games · '+
+ new Set(DATA.games.flatMap(g=>Object.values(g.player_opportunities||{}).flat().map(p=>p.team+':'+p.source_player_id))).size+
+ ' screened players · Source through '+esc(DATA.data_snapshot_as_of)+'</span>';
 const $=x=>document.getElementById(x);
+$('slate-date').textContent=DATA.slate_date_eastern+' ET';
 function profile(team,code,label){
  const w=team.l10,l5=team.l5;
  if(!w)return '<div class="card"><h3>'+esc(code)+' • '+label+'</h3><p class="warn">Incomplete L10 team profile</p></div>';
