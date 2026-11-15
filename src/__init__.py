@@ -1,0 +1,1 @@
+"""Mainer Special collection package."""
