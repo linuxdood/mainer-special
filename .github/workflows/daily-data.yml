@@ -36,7 +36,7 @@ jobs:
       - name: Run offline unit tests
         run: python -m unittest discover -s tests -v
       - name: Retrieve live data and validate source coverage
-        run: python -m src.collect --season "${{ inputs.season || '2026' }}" --output data/latest.json
+        run: python -m src.collect --season "${{ inputs.season || '2026' }}" --output data/latest.json ${{ github.event_name == 'push' && '--reuse-current-day' || '' }}
       - name: Audit freshness, tactical metrics and coverage
         run: python -m src.audit --input data/latest.json --report data/audit.json
       - name: Build self-contained offline dashboard
