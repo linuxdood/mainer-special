@@ -169,7 +169,13 @@ def parse_team_games(rows: list[dict], team: str, season: str, asof: str):
             raise ValueError(f"Missing 5v5 TOI for {team} {gameid}")
         selected[gameid]={"date":parsed,"game_id":gameid,"seconds":seconds,"raw":r}
     if not selected:
-        raise ValueError(f"No 5v5 game rows for {team}: inspect file schema")
+        situations = sorted({str(r.get("situation")) for r in rows[:200]})
+        positions = sorted({str(r.get("position")) for r in rows[:200]})
+        raise ValueError(
+            f"No eligible 5v5 rows for {team}; rows={len(rows)}, "
+            f"situations={situations[:12]}, positions={positions[:12]}, "
+            f"columns={list(rows[0])[:35]}"
+        )
     return sorted(selected.values(), key=lambda r:(r["date"],r["game_id"]))
 
 def team_window(games: list[dict], n: int):
@@ -243,6 +249,13 @@ def main():
     print(json.dumps({"player_count":len(result["players"]),"skater_rows":result["audit"]["skater_rows"],
                       "money_teams_ok":sum(v["status"]=="ok" for v in result["audit"]["team_5v5_sources"].values()),
                       "warnings":len(result["audit"]["warnings"]),"as_of":result["as_of"]}))
+    failed = [(team, meta["error"]) for team, meta in
+              result["audit"]["team_5v5_sources"].items()
+              if meta["status"] != "ok"]
+    if failed:
+        print("MoneyPuck source diagnostics (one error per team):", file=sys.stderr)
+        for team, reason in failed:
+            print(f"  {team}: {reason}", file=sys.stderr)
     if len(result["players"])<100:
         raise SystemExit("Unusually few players; fail pipeline")
     if sum(v["status"]=="ok" for v in result["audit"]["team_5v5_sources"].values())<28:
