@@ -1,0 +1,38 @@
+name: PR Offline Regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/pr-offline-regression.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Python unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Render existing committed snapshot (no external requests)
+        run: |
+          python -m src.render_matchups --input data/matchups.json --backtest data/backtest_results.json --output dist/Mainer_Special_Matchups.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generated dashboard JavaScript and feature regression
+        run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
+      - name: Preserve rendered preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-pr-regression-preview
+          path: dist/Mainer_Special_Matchups.html
+          retention-days: 7
