@@ -162,13 +162,18 @@ header h1{font-size:23px}
 #build-provenance{display:block;margin:15px 0}
 @media(max-width:720px){main{padding:12px}.shortlist-table{min-width:650px}.shortlist-scroll{overflow-x:auto}.research-controls select{flex:1}}
 
+.matchup-summary{padding:12px 16px;margin:10px 0}.matchup-summary .teams-tile{margin:0 0 6px}
+.matchup-summary .formline{margin:5px 0}
+.team-deepdive{border-top:1px solid #31475a;padding-top:8px;margin-top:8px}
+.team-deepdive summary{cursor:pointer;color:#9bcefb;font-size:12px}
+.team-deepdive .kpis{margin-top:10px}
 .tactical-evidence{border-top:1px solid #3a5064;margin-top:12px;padding-top:12px}
 .tactical-readout{border-radius:8px;background:#142738;border:1px solid #2d465c;margin:8px 0;padding:11px;font-size:12px}
 .tactical-readout ul{margin:6px 0;padding-left:19px}.tactical-readout li{margin:5px 0}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="intro" class="panel"></div><div class="slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></div>
-<div id="choices" class="games"></div><div id="shortlist"></div>
+<div id="choices" class="games"></div><div id="shortlist"></div><div id="match-form"></div>
 <section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Verified 5v5 L10 with common visual scales. Higher conceded rates indicate more opponent opportunity.</p><div id="protected-lens"></div></section>
 <section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section>
 <div id="report"></div>
@@ -551,7 +556,7 @@ function render(){
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
  renderSlateShortlist();
  renderValidation();
- if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
+ if(!DATA.games.length){$('match-form').innerHTML='';$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
  renderProtectedSections(game);
  const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
@@ -564,14 +569,16 @@ function render(){
      '<ul>'+assessment.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
      '<p class="small muted">'+esc(assessment.limitations)+'</p>'
    : '<p class="warn">Insufficient verified team data for an overall assessment.</p>';
- $('report').innerHTML='<section class="panel"><div class="teams-tile">'+logo(g.away,game.team_logos?.away)+
+ const matchupSummary='<section class="panel matchup-summary"><div class="teams-tile">'+logo(g.away,game.team_logos?.away)+
  '<span class="versus">@</span>'+logo(g.home,game.team_logos?.home,true)+'</div>'+
  '<p class="muted">'+dateFmt(g.start_utc)+' ET · '+esc(g.venue||'Venue unavailable')+' · <span class="badge">'+esc(g.game_state)+'</span></p>'+
  formstrip(game.last10_form?.away,g.away)+formstrip(game.last10_form?.home,g.home)+warning+
- '<div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
+ '<details class="team-deepdive"><summary>Detailed L5/L10 5v5 metric tables and supporting assessment</summary><div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
  assessmentHTML+interestDetail(game.review_interest)+
  '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
- '</section><section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare with the preceding five team games. 5v5 / PP shows MoneyPuck 5v5 and 5v4 minutes, never inferred from total TOI. Opportunity Momentum compares verified recent and prior-window usage and shots. Not a projected probability or betting-value ranking.</p>'+
+ '</details></section>';
+ $('match-form').innerHTML=matchupSummary;
+ $('report').innerHTML='<section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare with the preceding five team games. 5v5 / PP shows MoneyPuck 5v5 and 5v4 minutes, never inferred from total TOI. Opportunity Momentum compares verified recent and prior-window usage and shots. Not a projected probability or betting-value ranking.</p>'+
  marketTabs()+
  '<div class="research-controls" aria-label="Player candidate filters">'+
  '<label class="small muted">Team <select id="player-team"><option value="both"'+(playerTeam==='both'?' selected':'')+'>Both teams</option>'+
