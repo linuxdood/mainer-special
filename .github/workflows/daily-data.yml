@@ -28,6 +28,18 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Retrieve live data and validate source coverage
         run: python -m src.collect --season "${{ inputs.season }}" --output data/latest.json
+      - name: Audit freshness, tactical metrics and coverage
+        run: python -m src.audit --input data/latest.json --report data/audit.json
+      - name: Build self-contained offline dashboard
+        run: python -m src.render_dashboard --input data/latest.json --output dist/Mainer_Special_Data_Observatory.html
+      - name: Upload offline dashboard and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-dashboard-offline
+          path: |
+            dist/Mainer_Special_Data_Observatory.html
+            data/audit.json
+          retention-days: 14
       - name: Upload JSON for inspection
         uses: actions/upload-artifact@v4
         with:
@@ -46,7 +58,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json
+          git add data/latest.json data/audit.json
           if ! git diff --cached --quiet; then
             git commit -m "data: update NHL snapshot"
             git push
