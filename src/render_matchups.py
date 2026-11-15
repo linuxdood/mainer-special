@@ -106,15 +106,22 @@ function interestDetail(info){
 }
 const playerTierIcons={aligned:'✦',history:'●',context:'◆',mixed:'△'};
 const playerTierLabels={aligned:'History + matchup aligned',history:'History-led',context:'Matchup-supported',mixed:'Mixed / monitor'};
+const playerTierHelp={
+ aligned:'The player recorded at least 8 hits in L10 and 4 in L5. Their team has supportive 5v5 production and the opponent\'s recent team defensive event rate is in at least the league\'s 60th percentile. This is a historical screening signal, not a hit probability.',
+ history:'The player recorded at least 8 hits in L10 and 4 in L5, but the opponent or team 5v5 context does not fully agree. Strong recent history alone is not proof of a favorable matchup.',
+ context:'The player recorded at least 7 hits in L10 and 3 in L5, with an opponent 5v5 event rate in at least the 60th percentile. Team-level defensive weakness is not a player-specific forecast.',
+ mixed:'The player passed the minimum 6/10 historical threshold, but recent individual results, team context, or opponent defensive conditions are weaker or incomplete. Expand Why this candidate? for details.'
+};
 function playerTierIcon(tier){
  const safe=Object.prototype.hasOwnProperty.call(playerTierIcons,tier)?tier:'mixed';
  const label=playerTierLabels[safe];
- return '<span class="evidence-icon '+safe+'" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+playerTierIcons[safe]+'</span>';
+ const help=playerTierHelp[safe];
+ return '<span class="evidence-icon '+safe+'" role="img" aria-label="'+esc(label+'. '+help)+'" title="'+esc(help)+'" tabindex="0">'+playerTierIcons[safe]+'</span>';
 }
 function playerEvidenceLegend(){
  return '<div class="evidence-legend" aria-label="Player evidence legend"><strong>Evidence key</strong>'+
  ['aligned','history','context','mixed'].map(tier=>
- '<span class="legend-item">'+playerTierIcon(tier)+'<span>'+esc(playerTierLabels[tier])+'</span></span>').join('')+'</div>';
+ '<span class="legend-item" title="'+esc(playerTierHelp[tier])+'">'+playerTierIcon(tier)+'<span>'+esc(playerTierLabels[tier])+'</span></span>').join('')+'</div>';
 }
 const labels={sog2:'2+ shots',blocks2:'2+ blocks',points1:'1+ point',assists1:'1+ assist'};
 let marketFilter='all';
