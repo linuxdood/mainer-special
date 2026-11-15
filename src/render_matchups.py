@@ -1,10 +1,13 @@
 """Render a private offline matchup screen from NHL schedule and tactical feeds."""
 import argparse
 import json
+import os
+import re
+import subprocess
 from pathlib import Path
 
 HTML='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mainer Special | Matchup Screen</title><style>
+<title>Mainer Special | Matchup Screen</title><meta name="mainer-source-revision" content="__SOURCE_REVISION__"><style>
 :root{color-scheme:dark;font:14px/1.5 system-ui,Arial;background:#0a111b;color:#e9f2fb}
 *{box-sizing:border-box}body{margin:0}header{padding:23px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid #304154;background:#132232}main{max-width:1160px;margin:auto;padding:20px}
 h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}p{margin:6px 0}
@@ -127,7 +130,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 @media(max-width:680px){.lens-pair{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><section class="panel consolidated-section" id="recent-tactical-pressure"><h2>Recent tactical pressure · rolling team results</h2><div class="small muted">Verified MoneyPuck 5v5 team-game rates (L5/L10). All-situations skater-boxscore pressure from the Sites preview is separately archived and not substituted into this dataset.</div><div id="protected-pressure"></div></section><section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Side-by-side bars use the same fixed scale for both teams. Defensive rates measure events conceded; longer is not necessarily better.</p><div id="protected-lens"></div></section><section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><div id="validation"></div><div id="report"></div>
+<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><section class="panel consolidated-section" id="recent-tactical-pressure"><h2>Recent tactical pressure · rolling team results</h2><div class="small muted">Official NHL all-situations L5/L10 boxscore rates, where source reconciliation succeeds. Separate MoneyPuck 5v5 context remains expandable. Missing data is never treated as zero.</div><div id="protected-pressure"></div></section><section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Side-by-side bars use the same fixed scale for both teams. Defensive rates measure events conceded; longer is not necessarily better.</p><div id="protected-lens"></div></section><section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section><div id="validation"></div><div id="report"></div><footer class="small muted" id="build-provenance">Generated from Git revision __SOURCE_REVISION__. Verify this revision before publishing to Sites.</footer>
 <div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
@@ -478,7 +481,16 @@ def render(data):
     if data.get("schema_version")!="mainer-matchups-v1":
         raise ValueError("Invalid matchup schema")
     serialized=json.dumps(data,separators=(",",":"),ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
-    return HTML.replace("__MATCHUP_DATA__",serialized)
+    revision=os.environ.get("MAINER_SOURCE_REVISION", "")
+    if not revision:
+        try:
+            revision=subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True,
+                                    check=True,timeout=3).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            revision=""
+    if not re.fullmatch(r"[a-fA-F0-9]{7,40}",revision):
+        revision="unknown"
+    return HTML.replace("__MATCHUP_DATA__",serialized).replace("__SOURCE_REVISION__",revision[:12])
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",default="data/matchups.json")
