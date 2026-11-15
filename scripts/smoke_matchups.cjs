@@ -33,6 +33,10 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes('Player evidence legend'),'Player evidence legend is missing');
  assert(element('report').innerHTML.includes('History + matchup aligned'),'Evidence key is incomplete');
  assert(element('report').innerHTML.includes('evidence-icon'),'Candidate icons are missing');
+ assert(element('report').innerHTML.includes("This is historical screening, not a hit probability."),'Detailed legend hover text missing');
+ assert(element('report').innerHTML.includes('tabindex="0"'),'Legend icons are not keyboard focusable');
+ assert(element('report').innerHTML.includes('TOI L5'),'Official deployment column missing');
+ assert(element('report').innerHTML.includes('Official all-situations'),'Deployment scope explanation missing');
  assert(!element('report').innerHTML.includes('screen-tier'),'Old repeated text badges remain');
  if(data.games[0].review_interest){
    assert(element('choices').innerHTML.includes('interest-dot'),'Evidence badge missing from tiles');
