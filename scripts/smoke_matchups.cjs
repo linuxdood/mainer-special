@@ -28,6 +28,11 @@ if(data.games_upcoming){
  assert(element('choices').innerHTML.includes('button'),'Game-selector buttons missing');
  assert(element('report').innerHTML.includes('Historical player-opportunity screen'),'Matchup detail panel missing');
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
+ if(data.games[0].review_interest){
+   assert(element('choices').innerHTML.includes('interest-dot'),'Evidence badge missing from tiles');
+   assert(element('report').innerHTML.includes('Review priority only'),'Evidence caveat missing from detail');
+   assert(element('report').innerHTML.includes(data.games[0].review_interest.label),'Detailed evidence label is missing');
+ }
  if(data.games[0].last10_form?.away?.length===10){
    const firstTile=element('choices').innerHTML.split('</button>')[0];
    const countTiles=(firstTile.match(/class="formtoken /g)||[]).length;
