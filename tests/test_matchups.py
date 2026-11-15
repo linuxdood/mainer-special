@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime,timezone
-from src.matchups import parse_games, build, choose_players, percent_rank, classify_for_shots
+from src.matchups import parse_games, build, choose_players, percent_rank, classify_for_shots, assess_matchup
 
 def game(state="FUT",when="2026-11-16T01:00:00Z",gid=2026020327):
     return {"id":gid,"gameType":2,"gameState":state,"startTimeUTC":when,
@@ -59,6 +59,18 @@ class MatchupTests(unittest.TestCase):
         signals=classify_for_shots(offense,defense,peer_values)
         self.assertEqual(len(signals),4)
         self.assertIn("shot-attempt pressure",signals[0])
+
+    def test_relative_advantage_despite_no_pressure_trigger(self):
+        van={"xg_share":0.4099,"xgf60":1.951,"xga60":2.809}
+        vgk={"xg_share":0.5141,"xgf60":2.425,"xga60":2.291}
+        form_van=[{"result":"L"} for _ in range(10)]
+        form_vgk=[{"result":"W"} for _ in range(10)]
+        assessment=assess_matchup(van,vgk,{"xg_share":0.3989},
+                                  {"xg_share":0.4574},form_van,form_vgk,
+                                  "VAN","VGK")
+        self.assertEqual(assessment["lean"],"VGK")
+        self.assertTrue(any("51.4%" in note for note in assessment["notes"]))
+        self.assertTrue(any("below 50%" in note for note in assessment["notes"]))
 
     def test_malformed_schedule_not_treated_as_empty(self):
         with self.assertRaisesRegex(ValueError,"games array"):
