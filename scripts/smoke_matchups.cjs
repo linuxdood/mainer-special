@@ -24,6 +24,17 @@ element('snapshot').textContent=dataTag[2];
 vm.runInNewContext(executable,{document:{getElementById:element},Date,JSON,Number,String,Array,Object,Math},
                    {timeout:3000,filename:'Mainer_Special_Matchups.inline.js'});
 assert(element('intro').innerHTML.includes('upcoming games'),'Intro did not render');
+if(data.backtest_results){
+ assert(element('validation').innerHTML.includes('Prospective screening audit'),'Retrospective audit panel missing');
+ assert(element('validation').innerHTML.includes('Verified outcomes'),'Outcome tally missing');
+ assert(element('validation').innerHTML.includes('Frozen days'),'Archive count missing');
+ assert(element('validation').innerHTML.includes('No odds, calibrated probabilities'),'Audit limitations missing');
+ const rate=data.backtest_results.summary.observed_hit_rate;
+ if(data.backtest_results.summary.resolved===0){
+   assert(rate===null,'No verified outcomes must not have a hit rate');
+   assert(element('validation').innerHTML.includes('—'),'No outcomes must show unavailable rate');
+ }
+}
 if(data.games_upcoming){
  assert(element('shortlist').innerHTML.includes('Daily research shortlist'),'Cross-slate shortlist missing');
  const entries=data.slate_shortlist||[];
