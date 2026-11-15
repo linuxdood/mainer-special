@@ -124,7 +124,8 @@ def build(codes: list[str], season: str, cutoff_day: str, getter=None) -> dict:
     get = getter or (lambda url: json.loads(fetch(url).decode("utf-8")))
     code_list = sorted({canonical(code) for code in codes})
     schedules, issues = {}, {}
-    season_id = season.replace("-", "")
+    start_year = int(str(season)[:4])
+    season_id = f"{start_year}{start_year + 1}"
     for code in code_list:
         try:
             selected = schedule_last10(get(f"{ROOT}/club-schedule-season/{code}/{season_id}"), code, cutoff_day)
