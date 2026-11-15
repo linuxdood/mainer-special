@@ -28,6 +28,19 @@ button.active{background:#2e587d;border-color:#8ccafa}
 .formtoken{display:inline-flex;align-items:center;justify-content:center;font-size:10px;width:24px;height:23px;border-radius:5px;font-weight:750}
 .formtoken.W{background:#214b3f;color:#79e9bc}.formtoken.L{background:#562c33;color:#ffc0cb}.formtoken.OTL{background:#544527;color:#ffe6a3}
 .formmissing{font-size:11px;color:#bbcad9}
+.interest{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #436078;border-radius:7px;font-size:11px;font-weight:650;white-space:nowrap;background:#1b3346;color:#d1e0ed}
+.interest.strong{color:#91e4b9;background:#19382f;border-color:#396c55}
+.interest.mixed{color:#f0cf91;background:#393126;border-color:#756343}
+.interest.watch{color:#9bd0f5;background:#1a354a;border-color:#3b6380}
+.interest.neutral,.interest.unavailable{color:#b3c1ce;background:#22303c;border-color:#435364}
+.interest-dot{width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+.interest.strong .interest-dot{animation:interest-pulse 2.8s ease-in-out infinite}
+.interest-detail{margin:14px 0 0;padding:12px;border:1px solid #354b5f;border-radius:9px;background:#17283a}
+.interest-detail ul{margin:8px 0;padding-left:19px}
+.games .interest{font-size:10px;margin-top:7px;padding:3px 7px}
+@keyframes interest-pulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.interest.strong .interest-dot{animation:none}}
+
 table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:7px;border-bottom:1px solid #304154}th{color:#b9c9da}td.num{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:12px}.scroll{overflow-x:auto}.stat{display:inline-block;min-width:90px;padding:7px;background:#1a324a;border-radius:7px;margin:4px 6px 4px 0}
 @media(max-width:620px){.kpis,.cards{grid-template-columns:1fr}}
@@ -62,6 +75,19 @@ function formstrip(items,code,count=10){
  return '<div class="formline"><span class="formlabel">'+esc(code)+' L'+count+' · '+record.W+'-'+record.L+'-'+record.OTL+'</span>'+
  subset.map(x=>'<span class="formtoken '+esc(x.result)+'" title="'+esc(x.date+' vs '+x.opponent+' · '+x.score+' ('+x.finish+')')+'">'+esc(x.result==='OTL'?'OT':x.result)+'</span>').join('')+'</div>';
 }
+function interestBadge(info){
+ const allowed=['strong','mixed','watch','neutral','unavailable'];
+ const level=allowed.includes(info?.level)?info.level:'unavailable';
+ const label=info?.label||'Data incomplete';
+ return '<span class="interest '+level+'"><span class="interest-dot" aria-hidden="true"></span>'+esc(label)+'</span>';
+}
+function interestDetail(info){
+ if(!info)return '';
+ const reasons=(info.reasons||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+ return '<div class="interest-detail">'+interestBadge(info)+
+ (reasons?'<ul class="small">'+reasons+'</ul>':'')+
+ '<p class="small muted">Review priority only. No sportsbook prices, calibrated win probabilities or expected returns are implied.</p></div>';
+}
 const labels={sog2:'2+ shots',blocks2:'2+ blocks',points1:'1+ point',assists1:'1+ assist'};
 function roster(items){
  if(!items.length)return '<p class="muted">No screened candidates in this snapshot.</p>';
@@ -72,7 +98,8 @@ function render(){
  $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
  '<div class="teams-tile">'+logo(x.game.away,x.team_logos?.away)+'<span class="versus">@</span>'+logo(x.game.home,x.team_logos?.home,true)+'</div>'+
  '<div class="small muted">'+dateFmt(x.game.start_utc)+' ET</div>'+
- formstrip(x.last10_form?.away,x.game.away,5)+formstrip(x.last10_form?.home,x.game.home,5)+'</button>').join('');
+ formstrip(x.last10_form?.away,x.game.away,5)+formstrip(x.last10_form?.home,x.game.home,5)+
+ interestBadge(x.review_interest)+'</button>').join('');
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
  if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
@@ -91,7 +118,7 @@ function render(){
  '<p class="muted">'+dateFmt(g.start_utc)+' ET · '+esc(g.venue||'Venue unavailable')+' · <span class="badge">'+esc(g.game_state)+'</span></p>'+
  formstrip(game.last10_form?.away,g.away)+formstrip(game.last10_form?.home,g.home)+warning+
  '<div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
- assessmentHTML+
+ assessmentHTML+interestDetail(game.review_interest)+
  '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
  '</section><section class="panel"><h2>Historical player-opportunity screen</h2><p class="small muted">Shortlist: ≥6 hits in the last 10 recorded games. Sorted by historical hits. NOT a projected hit rate or value-bet ranking.</p>'+
  '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[])+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[])+'</div></div></section>';
