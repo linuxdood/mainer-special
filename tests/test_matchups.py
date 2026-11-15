@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime,timezone
-from src.matchups import parse_games, build, choose_players, percent_rank
+from src.matchups import parse_games, build, choose_players, percent_rank, classify_for_shots
 
 def game(state="FUT",when="2026-11-16T01:00:00Z",gid=2026020327):
     return {"id":gid,"gameType":2,"gameState":state,"startTimeUTC":when,
@@ -48,6 +48,17 @@ class MatchupTests(unittest.TestCase):
         feed=build(old,{"games":[game()]},"2026-11-15",self.now)
         self.assertEqual(feed["games"][0]["data_status"],"stale_or_incomplete")
         self.assertEqual(feed["games"][0]["player_opportunities"]["EDM"],[])
+
+    def test_league_relative_tactical_signals(self):
+        offense={"cf60":70,"xgf60":3.5,"ff60":56,"hdf60":14}
+        defense={"ca60":72,"xga60":3.6,"fa60":55,"hda60":15}
+        peer_values={"cf60":[40,50,60,70],"ca60":[40,50,60,72],
+                     "xgf60":[1,2,3,3.5],"xga60":[1,2,3,3.6],
+                     "ff60":[35,40,50,56],"fa60":[35,40,50,55],
+                     "hdf60":[4,7,10,14],"hda60":[4,7,10,15]}
+        signals=classify_for_shots(offense,defense,peer_values)
+        self.assertEqual(len(signals),4)
+        self.assertIn("shot-attempt pressure",signals[0])
 
     def test_malformed_schedule_not_treated_as_empty(self):
         with self.assertRaisesRegex(ValueError,"games array"):
