@@ -78,12 +78,21 @@ function render(){
  const game=DATA.games[selected];const g=game.game;
  const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
  const signals=[...game.tactical_signals.away_attacking_home.map(x=>g.away+': '+x),...game.tactical_signals.home_attacking_away.map(x=>g.home+': '+x)];
+ const assessment=game.matchup_assessment||{status:'insufficient_data',lean:null,notes:[]};
+ const assessmentHTML=assessment.status==='descriptive_only'
+   ? '<h3 style="margin-top:16px">Overall matchup assessment</h3>'+
+     '<p><strong>'+(assessment.lean?'Recent 5v5 advantage: '+esc(assessment.lean):
+      'No clear L10 5v5 advantage under the current comparison rules')+'</strong></p>'+
+     '<ul>'+assessment.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+     '<p class="small muted">'+esc(assessment.limitations)+'</p>'
+   : '<p class="warn">Insufficient verified team data for an overall assessment.</p>';
  $('report').innerHTML='<section class="panel"><div class="teams-tile">'+logo(g.away,game.team_logos?.away)+
  '<span class="versus">@</span>'+logo(g.home,game.team_logos?.home,true)+'</div>'+
  '<p class="muted">'+dateFmt(g.start_utc)+' ET · '+esc(g.venue||'Venue unavailable')+' · <span class="badge">'+esc(g.game_state)+'</span></p>'+
  formstrip(game.last10_form?.away,g.away)+formstrip(game.last10_form?.home,g.home)+warning+
  '<div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
- '<h3 style="margin-top:16px">Tactical contrasts</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No threshold-based contrast met the defined gates. This is not a prediction of a low-event game.</p>')+
+ assessmentHTML+
+ '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
  '</section><section class="panel"><h2>Historical player-opportunity screen</h2><p class="small muted">Shortlist: ≥6 hits in the last 10 recorded games. Sorted by historical hits. NOT a projected hit rate or value-bet ranking.</p>'+
  '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[])+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[])+'</div></div></section>';
 }
