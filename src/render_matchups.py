@@ -161,6 +161,10 @@ header h1{font-size:23px}
 .crossmarket-item p{font-size:11px;color:#b9c9da}
 #build-provenance{display:block;margin:15px 0}
 @media(max-width:720px){main{padding:12px}.shortlist-table{min-width:650px}.shortlist-scroll{overflow-x:auto}.research-controls select{flex:1}}
+
+.tactical-evidence{border-top:1px solid #3a5064;margin-top:12px;padding-top:12px}
+.tactical-readout{border-radius:8px;background:#142738;border:1px solid #2d465c;margin:8px 0;padding:11px;font-size:12px}
+.tactical-readout ul{margin:6px 0;padding-left:19px}.tactical-readout li{margin:5px 0}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="intro" class="panel"></div><div class="slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></div>
@@ -412,8 +416,10 @@ function renderSlateShortlist(){
 const PROTECTED_METRICS=[
  ['xgf60','Expected goals for / 60',5],
  ['xga60','Expected goals conceded / 60',5],
- ['cf60','Shot attempts for / 60',100],
- ['ca60','Shot attempts conceded / 60',100],
+ ['cf60','Corsi attempts for / 60',100],
+ ['ca60','Corsi attempts conceded / 60',100],
+ ['ff60','Fenwick unblocked for / 60',85],
+ ['fa60','Fenwick unblocked conceded / 60',85],
  ['hdf60','High-danger chances for / 60',25],
  ['hda60','High-danger chances conceded / 60',25]
 ];
@@ -459,6 +465,38 @@ function lensCard(team,code){
    '<div class="lens-meter" role="img" aria-label="'+esc(label+' '+code+': '+(x===null?'unavailable':x.toFixed(2)))+'"><div class="lens-meter-fill" style="width:'+length+'%"></div></div></div>';
  }).join('')+'</div>';
 }
+function tacticalAssessment(game){
+ const away=game.game.away,home=game.game.home;
+ const A=game.away_team?.l10,H=game.home_team?.l10;
+ function teamEvidence(att,def,code,opponent){
+  if(!att||!def)return '<p class="small muted">'+esc(code)+' versus '+esc(opponent)+': complete L10 5v5 team profiles unavailable.</p>';
+  const lines=[];
+  const aCF=verifiedRate(att,'cf60'),dCA=verifiedRate(def,'ca60');
+  const aFF=verifiedRate(att,'ff60'),dFA=verifiedRate(def,'fa60');
+  const ax=verifiedRate(att,'xgf60'),dx=verifiedRate(def,'xga60');
+  const ah=verifiedRate(att,'hdf60'),dh=verifiedRate(def,'hda60');
+  if(aCF!==null&&dCA!==null){
+   lines.push('Corsi: '+code+' generated '+aCF.toFixed(1)+' attempts/60; '+opponent+
+    ' allowed '+dCA.toFixed(1)+'/60. Shot-volume environment may influence shooting and blocking opportunities, but neither measure predicts a skater outcome.');
+  }
+  if(aFF!==null&&dFA!==null){
+   lines.push('Fenwick: '+code+' generated '+aFF.toFixed(1)+' unblocked attempts/60; '+opponent+
+    ' conceded '+dFA.toFixed(1)+'/60. Compare with Corsi to distinguish all attempts from unblocked volume.');
+  }
+  if(ax!==null&&dx!==null&&ah!==null&&dh!==null){
+   lines.push('Chance quality: '+code+' xGF/60 '+ax.toFixed(2)+' versus '+opponent+' xGA/60 '+dx.toFixed(2)+
+    '; high-danger chances for/60 '+ah.toFixed(1)+' against '+opponent+' conceded '+dh.toFixed(1)+
+    '. These characterize quality, not goals expected in this specific game.');
+  }
+  return '<div class="tactical-readout"><strong>'+esc(code)+' attacking '+esc(opponent)+'</strong>'+
+   (lines.length?'<ul>'+lines.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':
+   '<p class="small muted">Verified directional tactical metrics unavailable.</p>')+'</div>';
+ }
+ return '<div class="tactical-evidence"><h3>How their observed systems interact · statistical evidence</h3>'+
+ '<p class="small muted">Observed team tendencies, not confirmed coaching instructions. Corsi includes blocked attempts; Fenwick excludes them. MoneyPuck values are 5v5 L10 per 60.</p>'+
+ teamEvidence(A,H,away,home)+teamEvidence(H,A,home,away)+
+ '<p class="small muted">Potential player impact: attempts generated can support shots; attempts faced may create blocks. Individual role, matchups and deployment need separate verified evidence before attributing a causal effect or projecting a scoring result.</p></div>';
+}
 function renderProtectedSections(game){
  const away=game.game.away,home=game.game.home;
  const pressure=game.all_situations_pressure||{};
@@ -479,6 +517,7 @@ function renderProtectedSections(game){
   :'Insufficient verified team data for a directional assessment')+'</strong>'+
  (notes.length?'<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="small muted">No verified comparison notes available.</p>')+
  (signals.length?'<details><summary>Offense-versus-defense pressure signals</summary><ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'')+
+ tacticalAssessment(game)+
  '<div class="coach-status"><strong>Coaching style &amp; system matchup — verification required.</strong> '+
  'The existing source snapshot does not verify head coach, forecheck, neutral-zone scheme, defensive coverage or deployment. No coach/system narrative is generated from assumptions. Add dated, sourced coach profiles before enabling tactical commentary.</div>'+
  '<p class="small muted">Descriptive historical comparisons, not calibrated probabilities, odds analysis or betting advice.</p></div>';
