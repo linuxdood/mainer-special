@@ -29,7 +29,13 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes('Historical player-opportunity screen'),'Matchup detail panel missing');
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
  if(data.games[0].last10_form?.away?.length===10){
-   assert(element('choices').innerHTML.includes('formtoken'),'L10 result chips missing on matchup tiles');
+   const firstTile=element('choices').innerHTML.split('</button>')[0];
+   const countTiles=(firstTile.match(/class="formtoken /g)||[]).length;
+   const countDetail=(element('report').innerHTML.match(/class="formtoken /g)||[]).length;
+   assert.equal(countTiles,10,'Each tile must contain exactly five result chips per team');
+   assert.equal(countDetail,20,'Expanded matchup must retain ten result chips per team');
+   assert(firstTile.includes('L5 ·'),'Tile form strip must show L5');
+   assert(element('report').innerHTML.includes('L10 ·'),'Expanded matchup form must show L10');
  }
  if(data.games[0].team_logos?.away){
    assert(element('choices').innerHTML.includes('data:image/svg+xml;base64,'),'Team logo missing from matchup tiles');
