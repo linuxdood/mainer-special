@@ -107,10 +107,10 @@ function interestDetail(info){
 const playerTierIcons={aligned:'✦',history:'●',context:'◆',mixed:'△'};
 const playerTierLabels={aligned:'History + matchup aligned',history:'History-led',context:'Matchup-supported',mixed:'Mixed / monitor'};
 const playerTierHelp={
- aligned:'The player recorded at least 8 hits in L10 and 4 in L5. Their team has supportive 5v5 production and the opponent\'s recent team defensive event rate is in at least the league\'s 60th percentile. This is a historical screening signal, not a hit probability.',
- history:'The player recorded at least 8 hits in L10 and 4 in L5, but the opponent or team 5v5 context does not fully agree. Strong recent history alone is not proof of a favorable matchup.',
- context:'The player recorded at least 7 hits in L10 and 3 in L5, with an opponent 5v5 event rate in at least the 60th percentile. Team-level defensive weakness is not a player-specific forecast.',
- mixed:'The player passed the minimum 6/10 historical threshold, but recent individual results, team context, or opponent defensive conditions are weaker or incomplete. Expand Why this candidate? for details.'
+ aligned:"The player recorded at least 8 hits in L10 and 4 in L5. Their team has supportive 5v5 production and the opponent's recent defensive event rate ranks in at least the league's 60th percentile. This is historical screening, not a hit probability.",
+ history:"The player recorded at least 8 hits in L10 and 4 in L5, but the opponent or team 5v5 context does not fully agree. Strong recent history alone is not proof of a favorable matchup.",
+ context:"The player recorded at least 7 hits in L10 and 3 in L5, with an opponent 5v5 defensive rate in at least the 60th percentile. Team-level weaknesses are not player-specific forecasts.",
+ mixed:"The player passed the minimum 6/10 historical threshold, but recent results or team context are weaker or incomplete. Open Why this candidate? for details."
 };
 function playerTierIcon(tier){
  const safe=Object.prototype.hasOwnProperty.call(playerTierIcons,tier)?tier:'mixed';
