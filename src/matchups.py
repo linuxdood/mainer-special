@@ -53,17 +53,27 @@ def percent_rank(value, peers: list[float]):
         return None
     return round(100*sum(x<=value for x in peers)/len(peers),1)
 
-def classify_for_shots(off: dict, defensive: dict) -> list[str]:
-    """Plain-language matchup contrasts, using only observed rates."""
-    signals=[]
+def classify_for_shots(off: dict, defensive: dict, peers: dict) -> list[str]:
+    """League-relative concordance of recent offensive and defensive pressure.
+
+    Percentile ranks describe team history among 32 teams, not future win/hit odds.
+    """
     if not off or not defensive:
-        return signals
-    if off.get("cf60") is not None and defensive.get("ca60") is not None:
-        if off["cf60"]>=65 and defensive["ca60"]>=65:
-            signals.append("Both offenses' attempts and opponent attempts against are at least 65 per 60")
-    if off.get("xgf60") is not None and defensive.get("xga60") is not None:
-        if off["xgf60"]>=3 and defensive["xga60"]>=3:
-            signals.append("Recent xG generation and opponent xG conceded are both at least 3.0 per 60")
+        return []
+    checks=[
+       ("cf60","ca60","shot-attempt pressure"),
+       ("xgf60","xga60","expected-goal pressure"),
+       ("ff60","fa60","unblocked-attempt pressure"),
+       ("hdf60","hda60","high-danger chance pressure"),
+    ]
+    signals=[]
+    for offensive_col,defensive_col,label in checks:
+        o=percent_rank(off.get(offensive_col),peers.get(offensive_col,[]))
+        d=percent_rank(defensive.get(defensive_col),peers.get(defensive_col,[]))
+        if o is not None and d is not None and o>=60 and d>=60:
+            signals.append(f"{label}: attacking team at league P{o:g} in {offensive_col}, "
+                           f"defending opponent at P{d:g} in {defensive_col} "
+                           "(higher against means more permissive)")
     return signals
 
 def choose_players(players: list[dict], team: str, opponent: str,
@@ -111,7 +121,7 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime) -> dict:
         raise ValueError("Snapshot claims future data relative to slate")
     teams=snapshot["teams"]
     peers={}
-    for metric in set(col for pair in METRIC_FIT.values() for col in pair):
+    for metric in {"cf60","ca60","xgf60","xga60","ff60","fa60","hdf60","hda60"}:
         peers[metric]=[t["l10"][metric] for t in teams.values()
                        if t.get("l10") is not None and isinstance(t["l10"].get(metric),(int,float))]
     out=[]
@@ -134,8 +144,8 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime) -> dict:
                  "away_team":{"l5":a.get("l5"),"l10":away5},
                  "home_team":{"l5":h.get("l5"),"l10":home5},
                  "tactical_signals":{
-                   "away_attacking_home":classify_for_shots(away5,home5) if data_ready else [],
-                   "home_attacking_away":classify_for_shots(home5,away5) if data_ready else []},
+                   "away_attacking_home":classify_for_shots(away5,home5,peers) if data_ready else [],
+                   "home_attacking_away":classify_for_shots(home5,away5,peers) if data_ready else []},
                  "player_opportunities":{
                    game["away"]:choose_players(snapshot["players"],game["away"],game["home"],away5,home5,peers) if data_ready else [],
                    game["home"]:choose_players(snapshot["players"],game["home"],game["away"],home5,away5,peers) if data_ready else []},
