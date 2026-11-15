@@ -10,6 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from src.collect import canonical, fetch
 from src.team_assets import collect as collect_team_assets
+from src.deployment import gather as gather_deployment
 
 NHL_SCORE="https://api-web.nhle.com/v1/score"
 EASTERN=ZoneInfo("America/Toronto")
@@ -227,7 +228,7 @@ def screen_player_evidence(ten: dict, five: dict|None, opponent_percentile: floa
 
 def choose_players(players: list[dict], team: str, opponent: str,
                    team_5v5: dict|None, opp_5v5: dict|None, peers: dict,
-                   limit_per_market: int=8) -> list[dict]:
+                   limit_per_market: int=8, deployment:dict|None=None) -> list[dict]:
     """Select strongest candidate histories within each market, not just globally.
 
     A market-specific cap prevents points from crowding out SOG or blocks.
@@ -249,6 +250,7 @@ def choose_players(players: list[dict], team: str, opponent: str,
             opp_p=percent_rank(dval,peers.get(defensive_col,[]))
             team_p=percent_rank(aval,peers.get(offensive_col,[]))
             screening=screen_player_evidence(ten,five,opp_p,team_p,market)
+            usage=(deployment or {}).get(f"{team}:{player['source_player_id']}")
             grouped[market].append({
                 "player":player["player"],"source_player_id":player["source_player_id"],
                 "team":team,"opponent":opponent,"market":market,
@@ -261,6 +263,7 @@ def choose_players(players: list[dict], team: str, opponent: str,
                 "own_team_5v5_column":offensive_col,"own_team_5v5_value":aval,
                 "own_team_league_percentile":team_p,
                 "screening":screening,
+                "deployment":usage,
                 "opportunity_notes":[
                     "History threshold: at least 6 of last 10 recorded appearances",
                     "Opponent and own-team 5v5 rates are contextual, not player-level predictions",
@@ -278,7 +281,8 @@ def choose_players(players: list[dict], team: str, opponent: str,
                                  x["player"],x["market"]))
     return selected
 
-def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: dict|None=None) -> dict:
+def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: dict|None=None,
+          usage_data:dict|None=None) -> dict:
     if snapshot.get("schema_version")!="mainer-collector-v1":
         raise ValueError("Invalid source snapshot version")
     if date.fromisoformat(snapshot["as_of"])>date.fromisoformat(day):
@@ -289,6 +293,7 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
         peers[metric]=[t["l10"][metric] for t in teams.values()
                        if t.get("l10") is not None and isinstance(t["l10"].get(metric),(int,float))]
     out=[]
+    usage=(usage_data or {}).get("players",{})
     assets=team_assets or {"teams":{},"logo_assets":{},"audit":{"form_ok":[],"form_missing":{},"logos_ok":[],"logos_missing":{}}}
     for game in parse_games(payload,day,now):
         a=teams.get(game["away"],{})
@@ -328,8 +333,8 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
                  "matchup_assessment":assessment,
                  "review_interest":interest,
                  "player_opportunities":{
-                   game["away"]:choose_players(snapshot["players"],game["away"],game["home"],away5,home5,peers) if data_ready else [],
-                   game["home"]:choose_players(snapshot["players"],game["home"],game["away"],home5,away5,peers) if data_ready else []},
+                   game["away"]:choose_players(snapshot["players"],game["away"],game["home"],away5,home5,peers,deployment=usage) if data_ready else [],
+                   game["home"]:choose_players(snapshot["players"],game["home"],game["away"],home5,away5,peers,deployment=usage) if data_ready else []},
                  "unverified":["confirmed starting goalies","injury report","line combinations",
                                "power-play usage","sportsbook lines/odds"]}
         out.append(matchup)
@@ -339,6 +344,7 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
             "schedule_source":f"{NHL_SCORE}/{day}",
             "screening_definition":"at least 6/10 observed hits; not a prediction, recommendation, or bet",
             "team_asset_audit":assets["audit"],
+            "deployment_audit":(usage_data or {}).get("audit",{"status":"unavailable"}),
             "games":out,"games_upcoming":len(out)}
 
 def main():
@@ -357,7 +363,15 @@ def main():
     season=snapshot["season"][:4]
     assets=collect_team_assets(codes,season,day)
     print("Team form/logo asset coverage:",json.dumps(assets["audit"],separators=(",",":")))
-    result=build(snapshot,payload,day,now,team_assets=assets)
+    try:
+        usage=gather_deployment(snapshot,games)
+        print("Official player deployment coverage:",json.dumps(usage["audit"],separators=(",",":"))[:1800])
+    except Exception as exc:
+        # Deployment is supplemental; a source outage cannot fabricate values or
+        # invalidate an otherwise verified game/team snapshot.
+        usage={"players":{},"audit":{"status":"unavailable","error":str(exc)[:180]}}
+        print("Official player deployment unavailable:",str(exc)[:180])
+    result=build(snapshot,payload,day,now,team_assets=assets,usage_data=usage)
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     print(json.dumps({"date_et":day,"games_upcoming":result["games_upcoming"],
