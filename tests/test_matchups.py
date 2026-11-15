@@ -1,0 +1,56 @@
+import unittest
+from datetime import datetime,timezone
+from src.matchups import parse_games, build, choose_players, percent_rank
+
+def game(state="FUT",when="2026-11-16T01:00:00Z",gid=2026020327):
+    return {"id":gid,"gameType":2,"gameState":state,"startTimeUTC":when,
+            "awayTeam":{"abbrev":"EDM"},"homeTeam":{"abbrev":"PHI"},
+            "venue":{"default":"Wells Fargo Center"}}
+
+def window(n):
+    return {"games":n,"xgf60":3.2,"xga60":2.9,"cf60":67.0,"ca60":69.0,
+            "ff60":50.0,"fa60":48.0,"hdf60":12.0,"hda60":11.0}
+
+def snapshot():
+    return {"schema_version":"mainer-collector-v1","as_of":"2026-11-15",
+            "teams":{"EDM":{"l5":window(5),"l10":window(10),"last_date":"2026-11-14"},
+                     "PHI":{"l5":window(5),"l10":window(10),"last_date":"2026-11-14"}},
+            "players":[{"player":"Demo Player","source_player_id":"1","latest_team":"EDM",
+                        "l5":{"sog2":{"hits":4,"games":5}},
+                        "l10":{"sog2":{"hits":7,"games":10}}}]}
+class MatchupTests(unittest.TestCase):
+    def setUp(self):
+        self.now=datetime(2026,11,15,18,0,tzinfo=timezone.utc)
+
+    def test_date_uses_eastern_not_utc(self):
+        schedule={"games":[game("FUT","2026-11-16T01:00:00Z")]}
+        found=parse_games(schedule,"2026-11-15",self.now)
+        self.assertEqual(len(found),1)
+        self.assertIn("2026-11-15",found[0]["start_eastern"])
+
+    def test_live_final_and_past_excluded(self):
+        schedule={"games":[game("LIVE"),game("FINAL"),game("FUT","2026-11-15T17:00:00Z")]}
+        self.assertEqual(parse_games(schedule,"2026-11-15",self.now),[])
+
+    def test_future_games_screened_and_zero_otherwise(self):
+        feed=build(snapshot(),{"games":[game()]},"2026-11-15",self.now)
+        self.assertEqual(feed["games_upcoming"],1)
+        m=feed["games"][0]
+        self.assertEqual(m["data_status"],"ready")
+        sog=[x for x in m["player_opportunities"]["EDM"] if x["market"]=="sog2"]
+        self.assertEqual(sog[0]["l10_hits"],7)
+        self.assertEqual(sog[0]["opponent_5v5_column"],"ca60")
+        self.assertEqual(percent_rank(69,[40,69,90]),66.7)
+
+    def test_stale_source_suppresses_opportunities(self):
+        old=snapshot()
+        old["teams"]["PHI"]["last_date"]="2026-10-30"
+        feed=build(old,{"games":[game()]},"2026-11-15",self.now)
+        self.assertEqual(feed["games"][0]["data_status"],"stale_or_incomplete")
+        self.assertEqual(feed["games"][0]["player_opportunities"]["EDM"],[])
+
+    def test_malformed_schedule_not_treated_as_empty(self):
+        with self.assertRaisesRegex(ValueError,"games array"):
+            parse_games({},"2026-11-15",self.now)
+if __name__=="__main__":
+    unittest.main()
