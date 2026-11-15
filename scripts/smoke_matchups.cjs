@@ -1,0 +1,34 @@
+/** Offline HTML smoke test: catches JavaScript parsing and blank dashboard regressions. */
+'use strict';
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const path = process.argv[2] || 'dist/Mainer_Special_Matchups.html';
+const html = fs.readFileSync(path,'utf8');
+const tags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+assert(tags.length>=2,'Expected embedded JSON and executable dashboard script');
+const dataTag=tags.find(([,attrs])=>attrs.includes('id="snapshot"'));
+assert(dataTag,'Embedded matchup JSON not found');
+const data=JSON.parse(dataTag[2]);
+assert.equal(data.schema_version,'mainer-matchups-v1');
+const executable=tags.filter(([,attrs])=>!attrs.includes('application/json')).map(x=>x[2]).join('\n');
+new vm.Script(executable,{filename:'Mainer_Special_Matchups.inline.js'});
+const elements=new Map();
+function element(id){
+ if(!elements.has(id)){
+   elements.set(id,{innerHTML:'',textContent:'',querySelectorAll(){return []},addEventListener(){}});
+ }
+ return elements.get(id);
+}
+element('snapshot').textContent=dataTag[2];
+vm.runInNewContext(executable,{document:{getElementById:element},Date,JSON,Number,String,Array,Object,Math},
+                   {timeout:3000,filename:'Mainer_Special_Matchups.inline.js'});
+assert(element('intro').innerHTML.includes('upcoming games'),'Intro did not render');
+if(data.games_upcoming){
+ assert(element('choices').innerHTML.includes('button'),'Game-selector buttons missing');
+ assert(element('report').innerHTML.includes('Historical player-opportunity screen'),'Matchup detail panel missing');
+ assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
+}else{
+ assert(element('report').innerHTML.includes('No upcoming'),'No-game state did not render');
+}
+console.log(`PASS: HTML JavaScript executes; ${data.games_upcoming} games; report rendered; ${html.length} chars`);
