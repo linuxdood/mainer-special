@@ -130,6 +130,12 @@ function candidateDetails(p){
  const good=(screen.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
  const caution=(screen.cautions||[]).map(x=>'<li class="caution">'+esc(x)+'</li>').join('');
  const usage=p.deployment;
+ const situation=usage&&typeof usage.avg_5v5_toi_last5_min==='number'&&
+   typeof usage.avg_pp_5v4_toi_last5_min==='number'
+   ? '<li>Verified situation split (recent player appearances): 5v5 '+usage.avg_5v5_toi_last5_min.toFixed(1)+
+     ' min; power play (5v4) '+usage.avg_pp_5v4_toi_last5_min.toFixed(1)+' min per game ('+
+     usage.situational_recent_appearances+' appearances with both values)</li>'
+   : '<li class="caution">5v5 versus 5v4 ice-time split unavailable or insufficiently verified</li>';
  const history=usage&&usage.avg_toi_last5_team_games_min!==null
    ? '<li>Official all-situations TOI: '+Number(usage.avg_toi_last5_team_games_min).toFixed(1)+
      ' min over '+usage.recent_5_team_games_appearances+' appearances in the last five TEAM games'+
@@ -137,8 +143,8 @@ function candidateDetails(p){
        ? ' ('+(usage.toi_recent_change_min>=0?'+':'')+usage.toi_recent_change_min.toFixed(1)+' min vs previous five team games)'
        : '; prior period has insufficient appearances')+'</li>'
    : '<li class="caution">Official player ice time is not available for this screening window</li>';
- return '<details class="candidate-detail"><summary>Why this candidate?</summary><ul>'+good+history+caution+'</ul>'+
- '<div class="muted">Official total TOI does not verify line assignment or PP time. Individual historical consistency and team 5v5 context are not a projected player hit rate or betting edge.</div></details>';
+ return '<details class="candidate-detail"><summary>Why this candidate?</summary><ul>'+good+history+situation+caution+'</ul>'+
+ '<div class="muted">Situational TOI is sourced separately from MoneyPuck and refers only to 5v5 and 5v4, not all forms of even-strength or special-teams play. Ice time does not verify line assignments. Individual historical consistency and team 5v5 context are not a projected player hit rate or betting edge.</div></details>';
 }
 function deploymentCell(info){
  if(!info||info.recent_5_team_games_appearances<3||
@@ -153,11 +159,19 @@ function deploymentCell(info){
  return '<span title="Official NHL all-situations average TOI across player appearances in the last 5 team games">'+
    info.avg_toi_last5_team_games_min.toFixed(1)+'m</span>'+trend;
 }
+function situationCell(info){
+ if(!info||typeof info.avg_5v5_toi_last5_min!=='number'||
+    typeof info.avg_pp_5v4_toi_last5_min!=='number'){
+   return '<span class="muted" title="Situational time on ice unavailable or insufficient verified coverage">—</span>';
+ }
+ return '<span title="MoneyPuck observed per-appearance average 5v5 time on ice / 5v4 power-play time on ice, from recent team-game window">'+
+   info.avg_5v5_toi_last5_min.toFixed(1)+' / '+info.avg_pp_5v4_toi_last5_min.toFixed(1)+'m</span>';
+}
 function roster(items,filter){
  const filtered=items.filter(p=>filter==='all'||p.market===filter);
  const shown=filter==='all'?filtered.slice(0,12):filtered;
  if(!shown.length)return '<p class="muted">No candidates met the historical screening threshold for this market.</p>';
- return '<div class="scroll"><table><thead><tr><th>Player / evidence</th><th>Market</th><th>L10</th><th>L5</th><th>TOI L5</th><th>Opp. context</th></tr></thead><tbody>'+
+ return '<div class="scroll"><table><thead><tr><th>Player / evidence</th><th>Market</th><th>L10</th><th>L5</th><th>TOI L5</th><th>5v5 / PP</th><th>Opp. context</th></tr></thead><tbody>'+
  shown.map(p=>{
    const screening=p.screening||{};
    const tier=screening.tier||'mixed';
@@ -168,6 +182,7 @@ function roster(items,filter){
    '<td>'+p.l10_hits+'/'+p.l10_games+'</td>'+
    '<td>'+(p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games)+'</td>'+
    '<td>'+deploymentCell(p.deployment)+'</td>'+
+   '<td>'+situationCell(p.deployment)+'</td>'+
    '<td>'+esc(p.opponent_5v5_column)+'<div class="muted">'+percentile+'</div></td></tr>';
  }).join('')+'</tbody></table></div>';
 }
@@ -203,7 +218,7 @@ function render(){
  '<div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
  assessmentHTML+interestDetail(game.review_interest)+
  '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
- '</section><section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare against the preceding five team games. Not a projected probability or betting-value ranking.</p>'+
+ '</section><section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare with the preceding five team games. 5v5 / PP shows MoneyPuck 5v5 and 5v4 minutes, never inferred from total TOI. Not a projected probability or betting-value ranking.</p>'+
  marketTabs()+playerEvidenceLegend()+
  '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter)+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter)+'</div></div>'+
  '<p class="muted small">Line combinations, playing time, special-teams roles, injuries, goalies and sportsbook prices remain unverified. An all-market view displays at most 12 candidates per team; choose a market to see its full shortlist.</p></section>';
