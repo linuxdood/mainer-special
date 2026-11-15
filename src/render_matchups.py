@@ -81,12 +81,26 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 .momentum-mark.unavailable{color:#b3c1ce;background:#25313e}
 .momentum-readout{font-size:10px;color:#b5c7d7;margin-top:7px;line-height:1.5}
 .momentum-readout span{display:inline-block;margin-right:11px;white-space:nowrap}
+.slate-brief{margin:16px 0 18px;padding:18px;border:1px solid #425b70;border-radius:12px;background:#132438}
+.slate-brief-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.slate-brief-head h2{margin-bottom:4px}.slate-brief-head p{max-width:750px}
+.slate-brief-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:9px}
+.slate-pick{min-width:0;background:#1b3044;border:1px solid #344e65;border-radius:9px;padding:12px}
+.slate-pick-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.slate-pick-name{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:700}
+.slate-pick-game{color:#a8bfd2;font-size:10px;white-space:nowrap}
+.slate-pick-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0;color:#afc3d5;font-size:11px}
+.slate-pick-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.slate-pick button{font-size:11px;padding:6px 9px;background:#24415b}
+.slate-help{margin-top:12px;font-size:11px;color:#a9bdcf;line-height:1.5}
+.slate-empty{font-size:12px;color:#a9bdcf;padding:12px;background:#192b3e;border-radius:7px}
+
 
 @media(max-width:900px){.cards{grid-template-columns:1fr}}
 @media(max-width:620px){.kpis{grid-template-columns:1fr}.player-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="report"></div>
+<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><div id="report"></div>
 <div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
@@ -242,6 +256,47 @@ function marketTabs(){
  .map(([id,label])=>'<button type="button" data-market="'+id+'" class="'+(marketFilter===id?'active':'')+'">'+esc(label)+'</button>').join('')+
  '</div>';
 }
+function renderSlateShortlist(){
+ const entries=DATA.slate_shortlist||[];
+ if(!DATA.games.length){
+   $('shortlist').innerHTML='';
+   return;
+ }
+ const html=entries.length?'<div class="slate-brief-grid">'+entries.map(p=>{
+   const game=DATA.games[p.game_index];
+   if(!game||game.game.id!==p.game_id)return '';
+   const l5=typeof p.l5_hits==='number'?p.l5_hits+'/'+p.l5_games:'—';
+   const opp=typeof p.opponent_percentile==='number'
+     ?esc(p.opponent_metric)+' · P'+Number(p.opponent_percentile).toFixed(0)
+     :'Opponent context unavailable';
+   return '<article class="slate-pick">'+
+     '<div class="slate-pick-top"><span class="slate-pick-game">'+esc(p.away)+' @ '+esc(p.home)+'</span>'+
+     '<span class="player-market">'+esc(labels[p.market]||p.market)+'</span></div>'+
+     '<div class="slate-pick-name">'+playerTierIcon(p.evidence_tier)+'<span>'+esc(p.player)+'</span></div>'+
+     '<div class="slate-pick-meta"><span>L10 '+p.l10_hits+'/'+p.l10_games+'</span><span>L5 '+l5+'</span>'+
+     '<span>'+opp+'</span></div>'+
+     '<div class="slate-pick-footer">'+momentumBadge({level:p.momentum})+
+     '<button type="button" data-shortlist-game="'+p.game_index+'" data-shortlist-market="'+esc(p.market)+'"'+
+     ' aria-label="Inspect '+esc(p.player)+' '+esc(labels[p.market]||p.market)+' in '+esc(p.away)+' at '+esc(p.home)+'">Inspect matchup</button></div>'+
+     '</article>';
+ }).join('')+'</div>':
+ '<div class="slate-empty">No eligible historical candidates in the current upcoming slate. Nothing is fabricated for unavailable games.</div>';
+ $('shortlist').innerHTML='<section class="slate-brief"><div class="slate-brief-head"><div>'+
+ '<h2>Daily research shortlist</h2>'+
+ '<p class="muted small">A balanced cross-slate starting point. Select any candidate to inspect the full player history and matchup context.</p></div>'+
+ '<span class="badge">'+entries.length+' candidates</span></div>'+html+
+ '<p class="slate-help">Selection: evidence tier, momentum, then historical L10/L5 consistency. One per player; at most two per matchup and three per market, with one per eligible matchup first. These are research leads, not ranked bet values. Odds, lineups and starting goalies are not verified.</p></section>';
+ $('shortlist').querySelectorAll('button[data-shortlist-game]').forEach(button=>{
+   button.onclick=()=>{
+     const index=Number(button.dataset.shortlistGame);
+     if(!Number.isInteger(index)||index<0||index>=DATA.games.length)return;
+     selected=index;
+     marketFilter=button.dataset.shortlistMarket;
+     render();
+     $('report').scrollIntoView?.({behavior:'smooth',block:'start'});
+   };
+ });
+}
 function render(){
  $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
  '<div class="teams-tile">'+logo(x.game.away,x.team_logos?.away)+'<span class="versus">@</span>'+logo(x.game.home,x.team_logos?.home,true)+'</div>'+
@@ -249,6 +304,7 @@ function render(){
  formstrip(x.last10_form?.away,x.game.away,5)+formstrip(x.last10_form?.home,x.game.home,5)+
  interestBadge(x.review_interest)+'</button>').join('');
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
+ renderSlateShortlist();
  if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
  const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
