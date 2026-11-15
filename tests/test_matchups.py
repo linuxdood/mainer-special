@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime,timezone
-from src.matchups import parse_games, build, choose_players, percent_rank, classify_for_shots, assess_matchup
+from src.matchups import parse_games, build, choose_players, percent_rank, classify_for_shots, assess_matchup, classify_interest
 
 def game(state="FUT",when="2026-11-16T01:00:00Z",gid=2026020327):
     return {"id":gid,"gameType":2,"gameState":state,"startTimeUTC":when,
@@ -71,6 +71,28 @@ class MatchupTests(unittest.TestCase):
         self.assertEqual(assessment["lean"],"VGK")
         self.assertTrue(any("51.4%" in note for note in assessment["notes"]))
         self.assertTrue(any("below 50%" in note for note in assessment["notes"]))
+
+    def test_interest_requires_agreeing_recent_and_longer_term_data(self):
+        baseline={"status":"descriptive_only","lean":"VGK"}
+        win5=[{"result":"W"} for _ in range(5)]
+        loss5=[{"result":"L"} for _ in range(5)]
+        strong=classify_interest(baseline,{"xg_share":.37},{"xg_share":.58},
+                                 loss5+loss5,loss5+win5,{},"VAN","VGK")
+        self.assertEqual(strong["level"],"strong")
+        mixed=classify_interest(baseline,{"xg_share":.3989},{"xg_share":.4574},
+                                loss5+loss5,loss5+win5,{},"VAN","VGK")
+        self.assertEqual(mixed["level"],"mixed")
+        self.assertTrue(any("L5" in x for x in mixed["reasons"]))
+        empty=classify_interest({"status":"insufficient_data","lean":None},
+                                 None,None,None,None,{},"VAN","VGK")
+        self.assertEqual(empty["level"],"unavailable")
+
+    def test_interest_is_not_a_betting_probability(self):
+        signal=classify_interest({"status":"descriptive_only","lean":None},
+                                 None,None,None,None,{"away_attacking_home":["x"],
+                                                      "home_attacking_away":[]},"VAN","VGK")
+        self.assertEqual(signal["level"],"watch")
+        self.assertNotIn("probability",signal["label"].lower())
 
     def test_malformed_schedule_not_treated_as_empty(self):
         with self.assertRaisesRegex(ValueError,"games array"):
