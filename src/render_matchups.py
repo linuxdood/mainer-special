@@ -114,9 +114,20 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 
 @media(max-width:900px){.cards{grid-template-columns:1fr}}
 @media(max-width:620px){.kpis{grid-template-columns:1fr}.player-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v2 consolidation: source-gated, preview-preserved intelligence */
+.consolidated-section{margin:14px 0}.lens-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lens-panel{background:#172a3c;border:1px solid #35495f;border-radius:10px;padding:13px;min-width:0}
+.lens-metric{margin-top:11px}.lens-metric-title{display:flex;justify-content:space-between;gap:7px;font-size:12px}
+.lens-metric-title span{color:#b8c9d8}.lens-meter{height:7px;border-radius:6px;background:#2b3d51;margin-top:5px;overflow:hidden}
+.lens-meter-fill{height:100%;background:#71b7e8;border-radius:6px}
+.lens-panel:nth-child(2) .lens-meter-fill{background:#e5b777}
+.consolidated-verdict{border:1px solid #456078;border-radius:9px;padding:13px;background:#172c3d}
+.consolidated-verdict li{margin:5px 0}.coach-status{border-left:3px solid #e5b777;background:#2d291f;padding:10px 12px;margin-top:11px;font-size:12px}
+@media(max-width:680px){.lens-pair{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><div id="validation"></div><div id="report"></div>
+<main><section class="panel consolidated-section" id="recent-tactical-pressure"><h2>Recent tactical pressure · rolling team results</h2><div class="small muted">Verified MoneyPuck 5v5 team-game rates (L5/L10). All-situations skater-boxscore pressure from the Sites preview is separately archived and not substituted into this dataset.</div><div id="protected-pressure"></div></section><section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Side-by-side bars use the same fixed scale for both teams. Defensive rates measure events conceded; longer is not necessarily better.</p><div id="protected-lens"></div></section><section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><div id="validation"></div><div id="report"></div>
 <div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
@@ -348,6 +359,59 @@ function renderSlateShortlist(){
    };
  });
 }
+
+const PROTECTED_METRICS=[
+ ['xgf60','Expected goals for / 60',5],
+ ['xga60','Expected goals conceded / 60',5],
+ ['cf60','Shot attempts for / 60',100],
+ ['ca60','Shot attempts conceded / 60',100],
+ ['hdf60','High-danger chances for / 60',25],
+ ['hda60','High-danger chances conceded / 60',25]
+];
+function verifiedRate(data,key){
+ return data&&typeof data[key]==='number'&&Number.isFinite(data[key])?data[key]:null;
+}
+function pressureCard(team,code,window){
+ const data=team&&team['l'+window];
+ if(!data)return '<div class="lens-panel"><strong>'+esc(code)+'</strong><p class="warn">L'+window+' 5v5 coverage unavailable</p></div>';
+ return '<div class="lens-panel"><strong>'+esc(code)+' · L'+window+'</strong><p class="small muted">Verified 5-on-5 event rates, per 60</p>'+
+ PROTECTED_METRICS.map(([key,label])=>{
+  const x=verifiedRate(data,key);
+  return '<div class="lens-metric"><div class="lens-metric-title"><span>'+esc(label)+'</span><strong>'+(x===null?'—':x.toFixed(2))+'</strong></div></div>';
+ }).join('')+'</div>';
+}
+function lensCard(team,code){
+ const data=team&&team.l10;
+ return '<div class="lens-panel"><strong>'+esc(code)+' · L10 5v5</strong>'+
+ PROTECTED_METRICS.map(([key,label,max])=>{
+  const x=verifiedRate(data,key);
+  const length=x===null?0:Math.max(0,Math.min(100,100*x/max));
+  return '<div class="lens-metric"><div class="lens-metric-title"><span>'+esc(label)+'</span><strong>'+(x===null?'—':x.toFixed(2))+'</strong></div>'+
+   '<div class="lens-meter" role="img" aria-label="'+esc(label+' '+code+': '+(x===null?'unavailable':x.toFixed(2)))+'"><div class="lens-meter-fill" style="width:'+length+'%"></div></div></div>';
+ }).join('')+'</div>';
+}
+function renderProtectedSections(game){
+ const away=game.game.away,home=game.game.home;
+ const compare=window=>'<div class="lens-pair">'+pressureCard(game.away_team,away,window)+pressureCard(game.home_team,home,window)+'</div>';
+ $('protected-pressure').innerHTML='<details open><summary>Last 5 games · 5v5 pressure</summary>'+compare(5)+'</details>'+
+ '<details><summary>Last 10 games · 5v5 pressure</summary>'+compare(10)+'</details>'+
+ '<p class="small muted">This source-backed release reports 5v5 rates; it does not claim to reproduce the preview’s separate all-situations shot/block totals.</p>';
+ $('protected-lens').innerHTML='<div class="lens-pair">'+lensCard(game.away_team,away)+lensCard(game.home_team,home)+'</div>';
+ const report=game.matchup_assessment||{};
+ const notes=Array.isArray(report.notes)?report.notes:[];
+ const signals=[...(game.tactical_signals?.away_attacking_home||[]).map(x=>away+': '+x),
+  ...(game.tactical_signals?.home_attacking_away||[]).map(x=>home+': '+x)];
+ $('protected-interpretation').innerHTML='<div class="consolidated-verdict">'+
+ '<strong>'+(report.status==='descriptive_only'
+  ?(report.lean?'Recent 5v5 statistical lean: '+esc(report.lean):'No clear 5v5 advantage under current screening rules')
+  :'Insufficient verified team data for a directional assessment')+'</strong>'+
+ (notes.length?'<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="small muted">No verified comparison notes available.</p>')+
+ (signals.length?'<details><summary>Offense-versus-defense pressure signals</summary><ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'')+
+ '<div class="coach-status"><strong>Coaching style &amp; system matchup — verification required.</strong> '+
+ 'The existing source snapshot does not verify head coach, forecheck, neutral-zone scheme, defensive coverage or deployment. No coach/system narrative is generated from assumptions. Add dated, sourced coach profiles before enabling tactical commentary.</div>'+
+ '<p class="small muted">Descriptive historical comparisons, not calibrated probabilities, odds analysis or betting advice.</p></div>';
+}
+
 function render(){
  $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
  '<div class="teams-tile">'+logo(x.game.away,x.team_logos?.away)+'<span class="versus">@</span>'+logo(x.game.home,x.team_logos?.home,true)+'</div>'+
@@ -359,6 +423,7 @@ function render(){
  renderValidation();
  if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
+ renderProtectedSections(game);
  const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
  const signals=[...game.tactical_signals.away_attacking_home.map(x=>g.away+': '+x),...game.tactical_signals.home_attacking_away.map(x=>g.home+': '+x)];
  const assessment=game.matchup_assessment||{status:'insufficient_data',lean:null,notes:[]};
