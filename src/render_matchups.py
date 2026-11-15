@@ -300,9 +300,14 @@ function playerMetric(label,value,description=''){
  return '<div class="player-metric"'+(description?' title="'+esc(description)+'"':'')+'><div class="player-metric-label">'+esc(label)+'</div>'+
  '<div class="player-metric-value">'+value+'</div></div>';
 }
+let playerTeam='both', playerMinimum=6, playerSort='l10', playerSearch='', playerShowAll=false;
 function roster(items,filter){
- const filtered=items.filter(p=>filter==='all'||p.market===filter);
- const shown=filter==='all'?filtered.slice(0,12):filtered;
+ const filtered=items.filter(p=>(filter==='all'||p.market===filter)&&p.l10_hits>=playerMinimum&&
+ (playerSearch===''||p.player.toLowerCase().includes(playerSearch.toLowerCase())));
+ const ordered=filtered.slice().sort((a,b)=>playerSort==='name'?a.player.localeCompare(b.player)
+ :playerSort==='l5'?(b.l5_hits??-1)-(a.l5_hits??-1)||b.l10_hits-a.l10_hits
+ :b.l10_hits-a.l10_hits||(b.l5_hits??-1)-(a.l5_hits??-1));
+ const shown=playerShowAll||filter!=='all'?ordered:ordered.slice(0,12);
  if(!shown.length)return '<p class="muted">No candidates met the historical screening threshold for this market.</p>';
  return '<div class="player-list" role="list">'+shown.map(p=>{
    const tier=p.screening?.tier||'mixed';
@@ -479,6 +484,25 @@ function renderProtectedSections(game){
  '<p class="small muted">Descriptive historical comparisons, not calibrated probabilities, odds analysis or betting advice.</p></div>';
 }
 
+function renderCrossmarket(game){
+ const markets={sog2:'Shots',blocks2:'Blocks',points1:'Points',assists1:'Assists'};
+ const candidates=Object.entries(game.player_opportunities||{}).flatMap(([team,items])=>
+   (items||[]).map(p=>({...p,team})));
+ const grouped=new Map();
+ for(const item of candidates){
+   const key=item.team+':'+item.source_player_id;
+   if(!grouped.has(key))grouped.set(key,{player:item.player,team:item.team,markets:new Map()});
+   const existing=grouped.get(key);
+   if(!existing.markets.has(item.market)||existing.markets.get(item.market)<item.l10_hits)
+     existing.markets.set(item.market,item.l10_hits);
+ }
+ const multiple=[...grouped.values()].filter(x=>x.markets.size>=2).sort((a,b)=>
+  b.markets.size-a.markets.size||a.player.localeCompare(b.player)).slice(0,12);
+ if(!multiple.length)return '<p class="muted small">No screened player appears in more than one of the four historical markets.</p>';
+ return '<p class="small muted">Each entry independently met the 6/10 threshold for at least two event markets. These do not measure same-game joint probability or parlay correlation.</p>'+
+ '<div class="crossmarket-list">'+multiple.map(x=>'<div class="crossmarket-item"><strong>'+esc(x.player)+'</strong> <span class="badge">'+esc(x.team)+'</span><p>'+
+ [...x.markets].map(([key,hits])=>esc(markets[key]||key)+' '+hits+'/10').join(' · ')+'</p></div>').join('')+'</div>';
+}
 function render(){
  $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
  '<div class="teams-tile">'+logo(x.game.away,x.team_logos?.away)+'<span class="versus">@</span>'+logo(x.game.home,x.team_logos?.home,true)+'</div>'+
@@ -509,12 +533,34 @@ function render(){
  assessmentHTML+interestDetail(game.review_interest)+
  '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
  '</section><section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare with the preceding five team games. 5v5 / PP shows MoneyPuck 5v5 and 5v4 minutes, never inferred from total TOI. Opportunity Momentum compares verified recent and prior-window usage and shots. Not a projected probability or betting-value ranking.</p>'+
- marketTabs()+playerEvidenceLegend()+
- '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter)+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter)+'</div></div>'+
+ marketTabs()+
+ '<div class="research-controls" aria-label="Player candidate filters">'+
+ '<label class="small muted">Team <select id="player-team"><option value="both"'+(playerTeam==='both'?' selected':'')+'>Both teams</option>'+
+ '<option value="'+esc(g.away)+'"'+(playerTeam===g.away?' selected':'')+'>'+esc(g.away)+'</option>'+
+ '<option value="'+esc(g.home)+'"'+(playerTeam===g.home?' selected':'')+'>'+esc(g.home)+'</option></select></label>'+
+ '<label class="small muted">L10 minimum <select id="player-minimum">'+[6,7,8,9,10].map(n=>'<option value="'+n+'"'+(playerMinimum===n?' selected':'')+'>'+n+'/10</option>').join('')+'</select></label>'+
+ '<label class="small muted">Sort <select id="player-sort">'+[['l10','Highest L10'],['l5','Highest L5'],['name','Name']].map(([v,label])=>'<option value="'+v+'"'+(playerSort===v?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+ '<input type="search" id="player-search" aria-label="Search historical player candidates" placeholder="Search players…" value="'+esc(playerSearch)+'">'+
+ '<button type="button" id="player-more">'+(playerShowAll?'Show top candidates':'Show all screened candidates')+'</button></div>'+
+ playerEvidenceLegend()+
+ '<div class="cards">'+(playerTeam==='both'||playerTeam===g.away?'<div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter)+'</div>':'')+
+ (playerTeam==='both'||playerTeam===g.home?'<div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter)+'</div>':'')+'</div>'+
+ '<details class="crossmarket"><summary>Cross-market opportunities · multiple historical thresholds</summary>'+renderCrossmarket(game)+'</details>'+
  '<p class="muted small">Historical player TOI and 5v5 / 5v4 minutes are observed where source coverage is sufficient; future playing time, line combinations, confirmed power-play units, injuries, goalies and sportsbook prices remain unverified. The all-market view shows up to 12 candidates per team; select a market for its full shortlist.</p></section>';
  $('report').querySelectorAll('button[data-market]').forEach(button=>{
    button.onclick=()=>{marketFilter=button.dataset.market;render()};
  });
+ for(const [id,update] of [
+  ['player-team',x=>{playerTeam=x}],
+  ['player-minimum',x=>{playerMinimum=Number(x)}],
+  ['player-sort',x=>{playerSort=x}],
+  ['player-search',x=>{playerSearch=x}]
+ ]){
+   const control=$(id);
+   if(control)control.onchange=()=>{update(control.value);render()};
+ }
+ const expand=$('player-more');
+ if(expand)expand.onclick=()=>{playerShowAll=!playerShowAll;render()};
 }
 render();
 </script></body></html>'''
