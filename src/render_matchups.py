@@ -371,7 +371,27 @@ const PROTECTED_METRICS=[
 function verifiedRate(data,key){
  return data&&typeof data[key]==='number'&&Number.isFinite(data[key])?data[key]:null;
 }
+const ALL_PRESSURE_METRICS=[
+ ['shots_for','Shots on goal / game',42,false],
+ ['shots_against','Shots allowed / game',42,true],
+ ['blocks_for','Blocks / game',28,false],
+ ['blocks_against','Opponent blocks / game',28,true],
+ ['goals_for','Goals / game',7,false],
+ ['goals_against','Goals conceded / game',7,true]
+];
 function pressureCard(team,code,window){
+ const data=team&&team['l'+window];
+ if(!data||!data.complete||!data.metrics)return '<div class="lens-panel"><strong>'+esc(code)+'</strong><p class="warn">L'+window+' official all-situations boxscore coverage unavailable ('+
+  (typeof data?.covered==='number'?data.covered:0)+'/'+window+' verified). No rolling values inferred.</p></div>';
+ return '<div class="lens-panel"><strong>'+esc(code)+' · L'+window+'</strong><p class="small muted">Official NHL skater boxscores, all situations</p>'+
+ ALL_PRESSURE_METRICS.map(([key,label,max,conceded])=>{
+  const x=verifiedRate(data.metrics,key);
+  const width=x===null?0:Math.min(100,Math.max(0,x/max*100));
+  return '<div class="lens-metric"><div class="lens-metric-title"><span>'+esc(label)+'</span><strong>'+(x===null?'—':x.toFixed(1))+'</strong></div>'+
+   '<div class="lens-meter"><div class="lens-meter-fill" style="width:'+width+'%;background:'+(conceded?'#e5a069':'#71b7e8')+'"></div></div></div>';
+ }).join('')+'</div>';
+}
+function fivePressureCard(team,code,window){
  const data=team&&team['l'+window];
  if(!data)return '<div class="lens-panel"><strong>'+esc(code)+'</strong><p class="warn">L'+window+' 5v5 coverage unavailable</p></div>';
  return '<div class="lens-panel"><strong>'+esc(code)+' · L'+window+'</strong><p class="small muted">Verified 5-on-5 event rates, per 60</p>'+
@@ -392,10 +412,13 @@ function lensCard(team,code){
 }
 function renderProtectedSections(game){
  const away=game.game.away,home=game.game.home;
- const compare=window=>'<div class="lens-pair">'+pressureCard(game.away_team,away,window)+pressureCard(game.home_team,home,window)+'</div>';
- $('protected-pressure').innerHTML='<details open><summary>Last 5 games · 5v5 pressure</summary>'+compare(5)+'</details>'+
- '<details><summary>Last 10 games · 5v5 pressure</summary>'+compare(10)+'</details>'+
- '<p class="small muted">This source-backed release reports 5v5 rates; it does not claim to reproduce the preview’s separate all-situations shot/block totals.</p>';
+ const pressure=game.all_situations_pressure||{};
+ const compare=window=>'<div class="lens-pair">'+pressureCard(pressure.away,away,window)+pressureCard(pressure.home,home,window)+'</div>';
+ const compare5=window=>'<div class="lens-pair">'+fivePressureCard(game.away_team,away,window)+fivePressureCard(game.home_team,home,window)+'</div>';
+ $('protected-pressure').innerHTML='<details open><summary>Last 5 games · all-situations pressure</summary>'+compare(5)+'</details>'+
+ '<details><summary>Last 10 games · all-situations pressure</summary>'+compare(10)+'</details>'+
+ '<p class="small muted">NHL official gamecenter skater-boxscore sums: all situations, verified against reported team SOG; no substitution of missing games. Blue bars show production, orange bars show events against. Longer orange bars do not mean better defense.</p>'+
+ '<details><summary>5v5 tactical context · L5 / L10</summary>'+compare5(5)+compare5(10)+'</details>';
  $('protected-lens').innerHTML='<div class="lens-pair">'+lensCard(game.away_team,away)+lensCard(game.home_team,home)+'</div>';
  const report=game.matchup_assessment||{};
  const notes=Array.isArray(report.notes)?report.notes:[];
