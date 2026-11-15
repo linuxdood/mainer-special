@@ -12,7 +12,7 @@ h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;m
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:14px 0}
 .games button{min-width:0;text-align:left;padding:11px}
 .games .teams-tile{margin:0 0 6px}.games .club{font-size:14px;gap:4px}.games .club img{width:27px;height:27px}
-.games .formline{margin:4px 0;gap:2px}.games .formlabel{font-size:9px}
+.games .formline{margin:5px 0;gap:3px;flex-wrap:nowrap;white-space:nowrap}.games .formlabel{font-size:10px;min-width:74px}
 .games .formtoken{width:17px;height:17px;font-size:9px;border-radius:3px}
 .games .formmissing{font-size:10px}
 button{padding:9px 12px;background:#1c334b;border:1px solid #43607e;border-radius:8px;color:#e9f2fb;cursor:pointer}
@@ -54,12 +54,13 @@ function logo(code,src,road=false){
  const image=src?'<img src="'+esc(src)+'" alt="'+esc(code)+' team logo" loading="eager">':'';
  return '<div class="club'+(road?' road':'')+'">'+image+'<span>'+esc(code)+'</span></div>';
 }
-function formstrip(items,code){
- if(!items||items.length!==10)return '<div class="formline"><span class="formlabel">'+esc(code)+' L10</span><span class="formmissing">Unverified or incomplete — no result strip</span></div>';
+function formstrip(items,code,count=10){
+ if(!items||items.length<10)return '<div class="formline"><span class="formlabel">'+esc(code)+' L'+count+'</span><span class="formmissing">Unverified or incomplete</span></div>';
+ const subset=items.slice(-count);
  const record={W:0,L:0,OTL:0};
- for(const item of items)record[item.result]=(record[item.result]||0)+1;
- return '<div class="formline"><span class="formlabel">'+esc(code)+' L10 · '+record.W+'-'+record.L+'-'+record.OTL+'</span>'+
- items.map(x=>'<span class="formtoken '+esc(x.result)+'" title="'+esc(x.date+' vs '+x.opponent+' · '+x.score+' ('+x.finish+')')+'">'+esc(x.result==='OTL'?'OT':x.result)+'</span>').join('')+'</div>';
+ for(const item of subset)record[item.result]=(record[item.result]||0)+1;
+ return '<div class="formline"><span class="formlabel">'+esc(code)+' L'+count+' · '+record.W+'-'+record.L+'-'+record.OTL+'</span>'+
+ subset.map(x=>'<span class="formtoken '+esc(x.result)+'" title="'+esc(x.date+' vs '+x.opponent+' · '+x.score+' ('+x.finish+')')+'">'+esc(x.result==='OTL'?'OT':x.result)+'</span>').join('')+'</div>';
 }
 const labels={sog2:'2+ shots',blocks2:'2+ blocks',points1:'1+ point',assists1:'1+ assist'};
 function roster(items){
@@ -71,7 +72,7 @@ function render(){
  $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
  '<div class="teams-tile">'+logo(x.game.away,x.team_logos?.away)+'<span class="versus">@</span>'+logo(x.game.home,x.team_logos?.home,true)+'</div>'+
  '<div class="small muted">'+dateFmt(x.game.start_utc)+' ET</div>'+
- formstrip(x.last10_form?.away,x.game.away)+formstrip(x.last10_form?.home,x.game.home)+'</button>').join('');
+ formstrip(x.last10_form?.away,x.game.away,5)+formstrip(x.last10_form?.home,x.game.home,5)+'</button>').join('');
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
  if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
