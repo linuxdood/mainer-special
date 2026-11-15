@@ -58,8 +58,23 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 .candidate-detail summary{cursor:pointer;color:#94caff}
 .candidate-detail ul{padding-left:16px;margin:5px 0}
 .candidate-detail .caution{color:#e8bf8b}
-
-@media(max-width:620px){.kpis,.cards{grid-template-columns:1fr}}
+.player-list{display:grid;gap:9px}
+.player-card{background:#192a3b;border:1px solid #364a5c;border-radius:9px;padding:12px;min-width:0}
+.player-card:hover{border-color:#56728b}
+.player-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-bottom:9px}
+.player-card .player-name{font-size:13px;min-width:0;white-space:normal}
+.player-market{font-size:10px;font-weight:650;white-space:nowrap;color:#b9d4e8;background:#20384c;border:1px solid #395671;padding:3px 7px;border-radius:5px}
+.player-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.player-metric{min-width:0;background:#122334;border:1px solid #2b4357;border-radius:6px;padding:7px 6px}
+.player-metric-label{font-size:9px;color:#94abc0;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap}
+.player-metric-value{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;line-height:1.4}
+.player-metric .muted{font-size:10px}
+.player-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;color:#99b2c7;font-size:10px}
+.player-card .candidate-detail{margin:8px 0 0;border-top:1px solid #304559;padding-top:7px;max-width:none}
+.player-card .candidate-detail summary{font-size:11px}
+.player-card .candidate-detail[open]{padding-bottom:4px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+@media(max-width:620px){.kpis{grid-template-columns:1fr}.player-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="report"></div>
@@ -167,24 +182,30 @@ function situationCell(info){
  return '<span title="MoneyPuck observed per-appearance average 5v5 time on ice / 5v4 power-play time on ice, from recent team-game window">'+
    info.avg_5v5_toi_last5_min.toFixed(1)+' / '+info.avg_pp_5v4_toi_last5_min.toFixed(1)+'m</span>';
 }
+function playerMetric(label,value,description=''){
+ return '<div class="player-metric"'+(description?' title="'+esc(description)+'"':'')+'><div class="player-metric-label">'+esc(label)+'</div>'+
+ '<div class="player-metric-value">'+value+'</div></div>';
+}
 function roster(items,filter){
  const filtered=items.filter(p=>filter==='all'||p.market===filter);
  const shown=filter==='all'?filtered.slice(0,12):filtered;
  if(!shown.length)return '<p class="muted">No candidates met the historical screening threshold for this market.</p>';
- return '<div class="scroll"><table><thead><tr><th>Player / evidence</th><th>Market</th><th>L10</th><th>L5</th><th>TOI L5</th><th>5v5 / PP</th><th>Opp. context</th></tr></thead><tbody>'+
- shown.map(p=>{
-   const screening=p.screening||{};
-   const tier=screening.tier||'mixed';
+ return '<div class="player-list" role="list">'+shown.map(p=>{
+   const tier=p.screening?.tier||'mixed';
    const percentile=typeof p.opponent_league_percentile==='number'?'P'+p.opponent_league_percentile.toFixed(0):'N/A';
-   return '<tr><td><div class="player-name">'+playerTierIcon(tier)+'<span>'+esc(p.player)+'</span></div>'+
-   candidateDetails(p)+'</td>'+
-   '<td>'+esc(labels[p.market]||p.market)+'</td>'+
-   '<td>'+p.l10_hits+'/'+p.l10_games+'</td>'+
-   '<td>'+(p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games)+'</td>'+
-   '<td>'+deploymentCell(p.deployment)+'</td>'+
-   '<td>'+situationCell(p.deployment)+'</td>'+
-   '<td>'+esc(p.opponent_5v5_column)+'<div class="muted">'+percentile+'</div></td></tr>';
- }).join('')+'</tbody></table></div>';
+   const opponent=esc(p.opponent_5v5_column)+' · '+percentile;
+   return '<article class="player-card" role="listitem">'+
+     '<div class="player-card-top"><div class="player-name">'+playerTierIcon(tier)+'<span>'+esc(p.player)+'</span></div>'+
+     '<span class="player-market">'+esc(labels[p.market]||p.market)+'</span></div>'+
+     '<div class="player-metrics">'+
+     playerMetric('L10',p.l10_hits+'/'+p.l10_games,'Observed hits in last 10 recorded games')+
+     playerMetric('L5',p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games,'Observed hits in last 5 recorded games')+
+     playerMetric('Total TOI',deploymentCell(p.deployment),'Official NHL all-situations average in last 5 team games, with change versus previous five')+
+     playerMetric('5v5 / PP',situationCell(p.deployment),'MoneyPuck 5v5 and 5v4 average minutes per player appearance')+
+     '</div>'+
+     '<div class="player-card-footer"><span title="Opponent recent team 5v5 defensive metric and league percentile">Opponent context: '+opponent+'</span></div>'+
+     candidateDetails(p)+'</article>';
+ }).join('')+'</div>';
 }
 function marketTabs(){
  return '<div class="market-tools"><span class="muted small">Market</span>'+
@@ -221,7 +242,7 @@ function render(){
  '</section><section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare with the preceding five team games. 5v5 / PP shows MoneyPuck 5v5 and 5v4 minutes, never inferred from total TOI. Not a projected probability or betting-value ranking.</p>'+
  marketTabs()+playerEvidenceLegend()+
  '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter)+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter)+'</div></div>'+
- '<p class="muted small">Line combinations, playing time, special-teams roles, injuries, goalies and sportsbook prices remain unverified. An all-market view displays at most 12 candidates per team; choose a market to see its full shortlist.</p></section>';
+ '<p class="muted small">Historical player TOI and 5v5 / 5v4 minutes are observed where source coverage is sufficient; future playing time, line combinations, confirmed power-play units, injuries, goalies and sportsbook prices remain unverified. The all-market view shows up to 12 candidates per team; select a market for its full shortlist.</p></section>';
  $('report').querySelectorAll('button[data-market]').forEach(button=>{
    button.onclick=()=>{marketFilter=button.dataset.market;render()};
  });
