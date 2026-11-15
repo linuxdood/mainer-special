@@ -104,6 +104,10 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 .backtest-strip summary{cursor:pointer;color:#a8d4f2}
 .backtest-markets{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .backtest-markets span{font-size:11px;color:#b9c9dc}
+.backtest-results{overflow-x:auto;max-height:290px;overflow-y:auto;margin-top:9px}
+.backtest-results table{min-width:590px;font-size:11px}
+.backtest-results .hit{color:#8be1b4}.backtest-results .miss{color:#eda9af}
+.backtest-results .pending,.backtest-results .unverified{color:#b6c6d6}
 @media(max-width:620px){.backtest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
@@ -283,6 +287,12 @@ function renderValidation(){
  const markets=Object.entries(bt.by_market||{}).map(([key,m])=>
   '<span>'+esc(labels[key]||key)+': '+count(m.hits)+'/'+count(m.resolved)+
    (m.resolved>0&&typeof m.observed_hit_rate==='number'?' ('+(m.observed_hit_rate*100).toFixed(0)+'%)':' (not yet measured)')+'</span>').join('');
+ const entries=(bt.entries||[]).slice(-30).reverse();
+ const rows=entries.map(entry=>
+  '<tr><td>'+esc(entry.slate_date_eastern)+'</td><td>'+esc(entry.player)+'</td>'+
+  '<td>'+esc(entry.away)+' @ '+esc(entry.home)+'</td><td>'+esc(labels[entry.market]||entry.market)+'</td>'+
+  '<td class="'+esc(entry.status)+'">'+esc(entry.status)+'</td>'+
+  '<td>'+(typeof entry.actual==='number'?entry.actual:'—')+'</td></tr>').join('');
  $('validation').innerHTML='<section class="backtest-strip"><div class="backtest-head">'+
  '<strong>Prospective screening audit</strong><span class="badge">Historical outcomes only</span></div>'+
  '<p class="small muted">Frozen pregame selections are compared with independently verified final-game records. No odds, calibrated probabilities or profitability claims.</p>'+
@@ -293,7 +303,9 @@ function renderValidation(){
  '</p><div class="backtest-markets">'+markets+'</div>'+
  '<p class="small muted">Awaiting verification: '+count(v.pending)+
  ' · Unverified player appearances: '+count(v.unverified)+
- '. Excluded from hit-frequency denominator. Small samples are not statistically reliable; results can change as more pregame slates accumulate.</p></details></section>';
+ '. Excluded from hit-frequency denominator. Small samples are not statistically reliable; results can change as more pregame slates accumulate.</p>'+
+ (rows?'<div class="backtest-results"><table><thead><tr><th>ET date</th><th>Player</th><th>Matchup</th><th>Market</th><th>Outcome</th><th>Actual</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
+ '</details></section>';
 }
 function renderSlateShortlist(){
  const entries=DATA.slate_shortlist||[];
