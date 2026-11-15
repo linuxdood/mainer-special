@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from src.collect import canonical, fetch
 from src.team_assets import collect as collect_team_assets
 from src.deployment import gather as gather_deployment
+from src.situational_toi import gather_situational
 
 NHL_SCORE="https://api-web.nhle.com/v1/score"
 EASTERN=ZoneInfo("America/Toronto")
@@ -371,6 +372,15 @@ def main():
         # invalidate an otherwise verified game/team snapshot.
         usage={"players":{},"audit":{"status":"unavailable","error":str(exc)[:180]}}
         print("Official player deployment unavailable:",str(exc)[:180])
+    if usage.get("players"):
+        try:
+            split_audit=gather_situational(snapshot,games,usage)
+            usage["audit"]["situational"]=split_audit
+            print("5v5/PP deployment coverage:",json.dumps(split_audit,separators=(",",":"))[:2000])
+        except Exception as exc:
+            usage["audit"]["situational"]={"status":"unavailable","error":str(exc)[:160]}
+            for record in usage["players"].values():
+                record.pop("_appearances",None)
     result=build(snapshot,payload,day,now,team_assets=assets,usage_data=usage)
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
