@@ -30,6 +30,10 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
  assert(element('report').innerHTML.includes('data-market="sog2"'),'Player market filter missing');
  assert(element('report').innerHTML.includes('Why this candidate?'),'Evidence explanations missing');
+ assert(element('report').innerHTML.includes('Player evidence legend'),'Player evidence legend is missing');
+ assert(element('report').innerHTML.includes('History + matchup aligned'),'Evidence key is incomplete');
+ assert(element('report').innerHTML.includes('evidence-icon'),'Candidate icons are missing');
+ assert(!element('report').innerHTML.includes('screen-tier'),'Old repeated text badges remain');
  if(data.games[0].review_interest){
    assert(element('choices').innerHTML.includes('interest-dot'),'Evidence badge missing from tiles');
    assert(element('report').innerHTML.includes('Review priority only'),'Evidence caveat missing from detail');
