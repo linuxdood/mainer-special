@@ -12,6 +12,7 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from collections import defaultdict
@@ -43,11 +44,24 @@ HEADERS = {"User-Agent":"MainerSpecial/1.0 (personal NHL research)", "Accept":"a
 
 def fetch(url: str, timeout: int = 35) -> bytes:
     request = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        data = response.read(14_000_000)
-        if len(data) >= 14_000_000:
-            raise ValueError("Source exceeds 14 MB safety limit")
-        return data
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                data = response.read(14_000_000)
+                if len(data) >= 14_000_000:
+                    raise ValueError("Source exceeds 14 MB safety limit")
+                return data
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt == 3:
+                raise
+            retry_header = exc.headers.get("Retry-After")
+            try:
+                delay = min(60, max(1, float(retry_header))) if retry_header else (5, 15, 35)[attempt]
+            except (ValueError, TypeError):
+                delay = (5, 15, 35)[attempt]
+            print(f"Rate-limited by source: retrying after {delay:g}s ({attempt+1}/3)", file=sys.stderr, flush=True)
+            time.sleep(delay)
+    raise RuntimeError("Unexpected download retry exhaustion")
 
 def canonical(name: str) -> str:
     return ALIASES.get(name.strip().upper(), name.strip().upper())
@@ -233,7 +247,10 @@ def build(season: str, asof: str | None=None, money_root: str=MONEY_ROOT,
            "skater_rows":len(skaters),"goalie_rows":len(goalie_rows),
            "team_5v5_sources":{},"warnings":[]}
     teams={}
-    for team in TEAMS:
+    for index, team in enumerate(TEAMS):
+        # MoneyPuck throttles bursts: pace the 32 team downloads.
+        if index:
+            time.sleep(1.15)
         url=f"{money_root}/{season}/regular/{team}.csv"
         try:
             games=parse_team_games(read_csv_bytes(download(url)),team,season,asof)
@@ -254,8 +271,25 @@ def main():
     parser.add_argument("--season",default="2026",help="Starting season year, e.g. 2026")
     parser.add_argument("--as-of",default=None,help="Maximum game date YYYY-MM-DD")
     parser.add_argument("--output",default="data/latest.json")
+    parser.add_argument("--reuse-current-day",action="store_true",
+                        help="For code-only pushes, avoid redownloading an existing valid same-day snapshot")
     args=parser.parse_args()
-    result=build(args.season,args.as_of)
+    result=None
+    expected_asof=args.as_of or datetime.now(timezone.utc).date().isoformat()
+    existing=Path(args.output)
+    if args.reuse_current_day and existing.exists():
+        try:
+            candidate=json.loads(existing.read_text(encoding="utf-8"))
+            good_count=sum(x["status"]=="ok" for x in candidate["audit"]["team_5v5_sources"].values())
+            if (candidate.get("as_of")==expected_asof and
+                candidate.get("season")==f"{args.season}-{int(args.season[-2:])+1:02d}" and
+                good_count==32 and len(candidate["players"])>=100):
+                print("Reusing verified same-day source snapshot for code-only validation")
+                result=candidate
+        except (ValueError, KeyError, TypeError):
+            pass
+    if result is None:
+        result=build(args.season,args.as_of)
     Path(args.output).parent.mkdir(parents=True,exist_ok=True)
     Path(args.output).write_text(json.dumps(result,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     print(json.dumps({"player_count":len(result["players"]),"skater_rows":result["audit"]["skater_rows"],
