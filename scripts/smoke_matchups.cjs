@@ -37,6 +37,11 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes('tabindex="0"'),'Legend icons are not keyboard focusable');
  assert(element('report').innerHTML.includes('TOI L5'),'Official deployment column missing');
  assert(element('report').innerHTML.includes('Official all-situations'),'Deployment scope explanation missing');
+ assert(element('report').innerHTML.includes('class="player-card"'),'Player card layout missing');
+ assert(element('report').innerHTML.includes('class="player-metrics"'),'Compact metrics grouping missing');
+ assert(element('report').innerHTML.includes('Opponent context:'),'Opponent statistical context missing');
+ assert(element('report').innerHTML.includes('5v5 / PP'),'Situational TOI split missing');
+ assert(element('report').innerHTML.includes('Total TOI'),'All-situations TOI missing');
  assert(!element('report').innerHTML.includes('screen-tier'),'Old repeated text badges remain');
  if(data.games[0].review_interest){
    assert(element('choices').innerHTML.includes('interest-dot'),'Evidence badge missing from tiles');
