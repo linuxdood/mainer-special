@@ -32,7 +32,7 @@ class CollectorTests(unittest.TestCase):
         rows=[]
         for i in range(1,11):
             rows.append({"gameId":str(i),"gameDate":f"202611{i:02d}","season":"2026",
-                         "situation":"5on5","position":"Team Level","icetime":"3000",
+                         "situation":"5on5","position":"Team Level","iceTime":"3000",
                          "xGoalsFor":"2","xGoalsAgainst":"1",
                          "shotAttemptsFor":"40","shotAttemptsAgainst":"30",
                          "unblockedShotAttemptsFor":"30","unblockedShotAttemptsAgainst":"20",
@@ -44,6 +44,16 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(l10["xg_share"],round(2/3,4))
         self.assertEqual(l10["games"],10)
         self.assertIsNone(team_window(games[:4],5))
+
+    def test_player_style_icetime_alias(self):
+        row={"gameId":"2026020010","gameDate":"20261014","season":"2026",
+             "situation":"5on5","position":"Team Level","icetime":"3000",
+             "xGoalsFor":"2","xGoalsAgainst":"1",
+             "shotAttemptsFor":"40","shotAttemptsAgainst":"30",
+             "unblockedShotAttemptsFor":"30","unblockedShotAttemptsAgainst":"20",
+             "highDangerShotsFor":"5","highDangerShotsAgainst":"3"}
+        games=parse_team_games([row],"ANA","2026","2026-11-15")
+        self.assertEqual(games[0]["seconds"],3000.0)
 
 if __name__ == "__main__":
     unittest.main()
