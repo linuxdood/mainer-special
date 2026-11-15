@@ -42,6 +42,9 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes('Opponent context:'),'Opponent statistical context missing');
  assert(element('report').innerHTML.includes('5v5 / PP'),'Situational TOI split missing');
  assert(element('report').innerHTML.includes('Total TOI'),'All-situations TOI missing');
+ assert(element('report').innerHTML.includes('momentum-mark'),'Opportunity momentum indicators missing');
+ assert(element('report').innerHTML.includes('momentum-readout'),'TOI/PP/shot change strip missing');
+ assert(element('report').innerHTML.includes('Opportunity momentum:'),'Detailed momentum evidence missing');
  assert(!element('report').innerHTML.includes('screen-tier'),'Old repeated text badges remain');
  if(data.games[0].review_interest){
    assert(element('choices').innerHTML.includes('interest-dot'),'Evidence badge missing from tiles');
