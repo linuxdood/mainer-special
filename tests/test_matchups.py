@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime,timezone
-from src.matchups import parse_games, build, choose_players, percent_rank, classify_for_shots, assess_matchup, classify_interest
+from src.matchups import parse_games, build, choose_players, percent_rank, classify_for_shots, assess_matchup, classify_interest, screen_player_evidence
 
 def game(state="FUT",when="2026-11-16T01:00:00Z",gid=2026020327):
     return {"id":gid,"gameType":2,"gameState":state,"startTimeUTC":when,
@@ -93,6 +93,33 @@ class MatchupTests(unittest.TestCase):
                                                       "home_attacking_away":[]},"VAN","VGK")
         self.assertEqual(signal["level"],"watch")
         self.assertNotIn("probability",signal["label"].lower())
+
+    def test_player_evidence_alignment_and_counter_signals(self):
+        aligned=screen_player_evidence({"hits":9,"games":10},{"hits":5,"games":5},75,65,"sog2")
+        self.assertEqual(aligned["tier"],"aligned")
+        self.assertEqual(aligned["cautions"],[])
+        caution=screen_player_evidence({"hits":9,"games":10},{"hits":2,"games":5},22,60,"sog2")
+        self.assertEqual(caution["tier"],"mixed")
+        self.assertGreaterEqual(len(caution["cautions"]),2)
+        special=screen_player_evidence({"hits":9,"games":10},{"hits":5,"games":5},80,60,"points1")
+        self.assertEqual(special["tier"],"aligned")
+        self.assertTrue(any("special teams" in x for x in special["cautions"]))
+
+    def test_balanced_market_shortlist_and_sort(self):
+        players=[]
+        for i in range(12):
+            players.append({
+              "player":f"Example {i:02d}","source_player_id":str(i),"latest_team":"EDM",
+              "l5":{m:{"hits":4,"games":5} for m in ("sog2","blocks2","points1","assists1")},
+              "l10":{m:{"hits":8,"games":10} for m in ("sog2","blocks2","points1","assists1")}})
+        peers={key:[10,20,30] for key in ("cf60","ca60","xgf60","xga60")}
+        listed=choose_players(players,"EDM","PHI",
+                              {"cf60":30,"ca60":30,"xgf60":30,"xga60":30},
+                              {"cf60":30,"ca60":30,"xgf60":30,"xga60":30},peers)
+        self.assertEqual(len(listed),32)
+        for market in ("sog2","blocks2","points1","assists1"):
+            self.assertEqual(sum(x["market"]==market for x in listed),8)
+        self.assertIn("screening",listed[0])
 
     def test_malformed_schedule_not_treated_as_empty(self):
         with self.assertRaisesRegex(ValueError,"games array"):
