@@ -62,6 +62,14 @@ if(data.games_upcoming){
 if(data.games_upcoming){
  assert(element('choices').innerHTML.includes('button'),'Game-selector buttons missing');
  assert(element('report').innerHTML.includes('Player opportunity intelligence'),'Matchup detail panel missing');
+ assert(html.includes('Recent tactical pressure · rolling team results'),'Protected recent tactical pressure heading missing');
+ assert(html.includes('Team profile · contextual matchup lens'),'Protected contextual matchup lens heading missing');
+ assert(html.includes('Matchup interpretation · evidence-based, not a bet'),'Protected interpretation heading missing');
+ assert(element('protected-pressure').innerHTML.includes('5v5 pressure'),'Source-labeled recent pressure comparison absent');
+ assert(element('protected-lens').innerHTML.includes('lens-pair'),'Contextual team comparison not rendered');
+ assert(element('protected-interpretation').innerHTML.includes('Coaching style &amp; system matchup'),'Coaching verification gate missing');
+ assert(element('protected-interpretation').innerHTML.includes('No coach/system narrative is generated from assumptions'),'Coaching safeguard missing');
+
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
  assert(element('report').innerHTML.includes('data-market="sog2"'),'Player market filter missing');
  assert(element('report').innerHTML.includes('Why this candidate?'),'Evidence explanations missing');
