@@ -141,9 +141,14 @@ def player_windows(records: list[dict], minimum: int = 10):
 def parse_team_games(rows: list[dict], team: str, season: str, asof: str):
     if not rows:
         raise ValueError("Empty MoneyPuck CSV")
-    required={"gameId","gameDate","icetime"}
+    required={"gameId","gameDate"}
     if not required.issubset(rows[0]):
-        raise ValueError(f"Missing MoneyPuck columns: {sorted(required-set(rows[0]))}")
+        raise ValueError(f"Missing MoneyPuck columns: {sorted(required-set(rows[0]))}; available={list(rows[0])[:55]}")
+    # MoneyPuck team-by-game uses iceTime (camelCase); player-by-game uses icetime.
+    time_column=next((column for column in ("iceTime","icetime","timeOnIce","time_on_ice")
+                      if column in rows[0]), None)
+    if time_column is None:
+        raise ValueError(f"No recognized 5v5 time column; available={list(rows[0])[:75]}")
     selected={}
     for r in rows:
         if r.get("situation") != "5on5":
@@ -164,7 +169,7 @@ def parse_team_games(rows: list[dict], team: str, season: str, asof: str):
         gameid=r["gameId"]
         if gameid in selected:
             raise ValueError(f"Duplicate 5v5 row for {team} game {gameid}")
-        seconds=number(r["icetime"])
+        seconds=number(r[time_column])
         if not seconds or seconds <= 0:
             raise ValueError(f"Missing 5v5 TOI for {team} {gameid}")
         selected[gameid]={"date":parsed,"game_id":gameid,"seconds":seconds,"raw":r}
@@ -176,6 +181,13 @@ def parse_team_games(rows: list[dict], team: str, season: str, asof: str):
             f"situations={situations[:12]}, positions={positions[:12]}, "
             f"columns={list(rows[0])[:35]}"
         )
+    sample=next(iter(selected.values()))["raw"]
+    needed=("xGoalsFor","xGoalsAgainst","shotAttemptsFor","shotAttemptsAgainst",
+            "unblockedShotAttemptsFor","unblockedShotAttemptsAgainst",
+            "highDangerShotsFor","highDangerShotsAgainst")
+    absent=[column for column in needed if column not in sample]
+    if absent:
+        raise ValueError(f"Missing mandatory MoneyPuck tactical metrics {absent}; available={list(sample)[:75]}")
     return sorted(selected.values(), key=lambda r:(r["date"],r["game_id"]))
 
 def team_window(games: list[dict], n: int):
