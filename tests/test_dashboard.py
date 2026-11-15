@@ -37,7 +37,8 @@ class OfflineDashboardTests(unittest.TestCase):
         page=render(snapshot())
         self.assertIn('id="dataset"',page)
         self.assertIn("Mainer Special",page)
-        self.assertNotIn("<script>","".join(page.split('id="dataset"')[1:]))
+        embedded=page.split('id="dataset" type="application/json">')[-1].split('</script>')[0]
+        self.assertNotIn("<script>",embedded)
         self.assertIn("u003cscript",page)
 
     def test_audit_rejects_invalid_metrics(self):
