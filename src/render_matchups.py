@@ -94,13 +94,25 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 .slate-pick button{font-size:11px;padding:6px 9px;background:#24415b}
 .slate-help{margin-top:12px;font-size:11px;color:#a9bdcf;line-height:1.5}
 .slate-empty{font-size:12px;color:#a9bdcf;padding:12px;background:#192b3e;border-radius:7px}
+.backtest-strip{background:#152637;border:1px solid #3d536a;border-radius:10px;padding:14px 17px;margin:12px 0}
+.backtest-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.backtest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.backtest-stat{border-radius:7px;background:#1d3043;border:1px solid #344b61;padding:9px}
+.backtest-number{font-size:19px;font-weight:730;font-variant-numeric:tabular-nums}
+.backtest-label{color:#abc1d5;font-size:10px}
+.backtest-strip details{font-size:12px}
+.backtest-strip summary{cursor:pointer;color:#a8d4f2}
+.backtest-markets{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.backtest-markets span{font-size:11px;color:#b9c9dc}
+@media(max-width:620px){.backtest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 
 
 @media(max-width:900px){.cards{grid-template-columns:1fr}}
 @media(max-width:620px){.kpis{grid-template-columns:1fr}.player-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><div id="report"></div>
+<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="shortlist"></div><div id="validation"></div><div id="report"></div>
 <div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
@@ -256,6 +268,33 @@ function marketTabs(){
  .map(([id,label])=>'<button type="button" data-market="'+id+'" class="'+(marketFilter===id?'active':'')+'">'+esc(label)+'</button>').join('')+
  '</div>';
 }
+function renderValidation(){
+ const bt=DATA.backtest_results;
+ if(!bt||bt.schema_version!=='mainer-backtest-v1'){
+   $('validation').innerHTML='';
+   return;
+ }
+ const v=bt.summary||{};
+ const percent=v.resolved>0&&typeof v.observed_hit_rate==='number'
+   ?(v.observed_hit_rate*100).toFixed(1)+'%':'—';
+ const count=n=>typeof n==='number'?String(n):'0';
+ const grid=[['Frozen days',count(bt.archive_days)],['Verified outcomes',count(v.resolved)],
+             ['Observed hits',count(v.hits)],['Hit frequency',percent]];
+ const markets=Object.entries(bt.by_market||{}).map(([key,m])=>
+  '<span>'+esc(labels[key]||key)+': '+count(m.hits)+'/'+count(m.resolved)+
+   (m.resolved>0&&typeof m.observed_hit_rate==='number'?' ('+(m.observed_hit_rate*100).toFixed(0)+'%)':' (not yet measured)')+'</span>').join('');
+ $('validation').innerHTML='<section class="backtest-strip"><div class="backtest-head">'+
+ '<strong>Prospective screening audit</strong><span class="badge">Historical outcomes only</span></div>'+
+ '<p class="small muted">Frozen pregame selections are compared with independently verified final-game records. No odds, calibrated probabilities or profitability claims.</p>'+
+ '<div class="backtest-grid">'+grid.map(([label,value])=>
+  '<div class="backtest-stat"><div class="backtest-number">'+esc(value)+'</div>'+
+  '<div class="backtest-label">'+esc(label)+'</div></div>').join('')+'</div>'+
+ '<details><summary>Method and market breakdown</summary><p class="small muted">'+esc(bt.evaluation)+
+ '</p><div class="backtest-markets">'+markets+'</div>'+
+ '<p class="small muted">Awaiting verification: '+count(v.pending)+
+ ' · Unverified player appearances: '+count(v.unverified)+
+ '. Excluded from hit-frequency denominator. Small samples are not statistically reliable; results can change as more pregame slates accumulate.</p></details></section>';
+}
 function renderSlateShortlist(){
  const entries=DATA.slate_shortlist||[];
  if(!DATA.games.length){
@@ -305,6 +344,7 @@ function render(){
  interestBadge(x.review_interest)+'</button>').join('');
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
  renderSlateShortlist();
+ renderValidation();
  if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
  const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
@@ -343,8 +383,12 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",default="data/matchups.json")
     p.add_argument("--output",default="dist/Mainer_Special_Matchups.html")
+    p.add_argument("--backtest",default="data/backtest_results.json")
     args=p.parse_args()
     data=json.loads(Path(args.input).read_text(encoding="utf-8"))
+    backtest_path=Path(args.backtest)
+    if backtest_path.exists():
+        data["backtest_results"]=json.loads(backtest_path.read_text(encoding="utf-8"))
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(render(data),encoding="utf8")
     print(f"Offline matchup screen generated: {dest} ({dest.stat().st_size:,} bytes)")
