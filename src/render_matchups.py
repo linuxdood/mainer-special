@@ -9,7 +9,12 @@ HTML='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
 *{box-sizing:border-box}body{margin:0}header{padding:23px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid #304154;background:#132232}main{max-width:1160px;margin:auto;padding:20px}
 h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}p{margin:6px 0}
 .muted{color:#adbbcd}.panel{border:1px solid #344558;border-radius:12px;padding:18px;background:#132031;margin:14px 0}
-.games{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:14px 0}
+.games button{min-width:0;text-align:left;padding:11px}
+.games .teams-tile{margin:0 0 6px}.games .club{font-size:14px;gap:4px}.games .club img{width:27px;height:27px}
+.games .formline{margin:4px 0;gap:2px}.games .formlabel{font-size:9px}
+.games .formtoken{width:17px;height:17px;font-size:9px;border-radius:3px}
+.games .formmissing{font-size:10px}
 button{padding:9px 12px;background:#1c334b;border:1px solid #43607e;border-radius:8px;color:#e9f2fb;cursor:pointer}
 button.active{background:#2e587d;border-color:#8ccafa}
 .kpis,.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:1px solid #35495f;background:#192a3c;padding:15px;border-radius:9px}
@@ -63,8 +68,10 @@ function roster(items){
  items.map(p=>'<tr><td>'+esc(p.player)+'</td><td>'+esc(labels[p.market]||p.market)+'</td><td>'+p.l10_hits+'/'+p.l10_games+'</td><td>'+(p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games)+'</td><td>'+esc(p.opponent_5v5_column)+': '+(typeof p.opponent_5v5_value==='number'?p.opponent_5v5_value.toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function render(){
- $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+esc(x.game.away)+' @ '+esc(x.game.home)+' • '+dateFmt(x.game.start_utc)+
- '<span class="small" style="display:block;opacity:.85">'+(x.last10_form?.away?.length===10?'L10 ✓':'L10 ?')+' / '+(x.last10_form?.home?.length===10?'L10 ✓':'L10 ?')+'</span></button>').join('');
+ $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
+ '<div class="teams-tile">'+logo(x.game.away,x.team_logos?.away)+'<span class="versus">@</span>'+logo(x.game.home,x.team_logos?.home,true)+'</div>'+
+ '<div class="small muted">'+dateFmt(x.game.start_utc)+' ET</div>'+
+ formstrip(x.last10_form?.away,x.game.away)+formstrip(x.last10_form?.home,x.game.home)+'</button>').join('');
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
  if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
