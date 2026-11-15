@@ -34,6 +34,14 @@ jobs:
           name: mainer-latest-json
           path: data/latest.json
           retention-days: 7
+      - name: Upload failed-run diagnostic snapshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-diagnostics-do-not-use-for-picks
+          path: data/latest.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Commit verified snapshot
         run: |
           git config user.name "github-actions[bot]"
