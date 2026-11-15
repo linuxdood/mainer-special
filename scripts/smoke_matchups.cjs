@@ -26,7 +26,8 @@ function element(id){
 element('snapshot').textContent=dataTag[2];
 vm.runInNewContext(executable,{document:{getElementById:element},Date,JSON,Number,String,Array,Object,Math},
                    {timeout:3000,filename:'Mainer_Special_Matchups.inline.js'});
-assert(element('intro').innerHTML.includes('upcoming games'),'Intro did not render');
+assert(element('intro').innerHTML.includes('Snapshot overview'),'Compact snapshot summary missing');
+assert(element('slate-date').textContent.includes(data.slate_date_eastern),'Slate date not rendered');
 if(data.backtest_results){
  assert(element('validation').innerHTML.includes('Prospective screening audit'),'Retrospective audit panel missing');
  assert(element('validation').innerHTML.includes('Verified outcomes'),'Outcome tally missing');
@@ -42,7 +43,9 @@ if(data.games_upcoming){
  assert(element('shortlist').innerHTML.includes('Daily research shortlist'),'Cross-slate shortlist missing');
  const entries=data.slate_shortlist||[];
  const chips=(element('shortlist').innerHTML.match(/class="slate-pick"/g)||[]).length;
- assert.equal(chips,entries.length,'Shortlist must render one card per verified candidate');
+ assert.equal(chips,entries.length,'Shortlist must render one row per verified candidate');
+ assert(element('shortlist').innerHTML.includes('data-short-market="sog2"'),'Shot event buttons missing');
+ assert(element('shortlist').innerHTML.includes('id="shortlist-minimum"'),'Shortlist threshold selector missing');
  assert(entries.length<=8,'Shortlist must remain compact');
  const games=new Map(),markets=new Map(),players=new Set();
  for(const row of entries){
@@ -70,9 +73,15 @@ if(data.games_upcoming){
  assert(html.includes('Matchup interpretation · evidence-based, not a bet'),'Protected interpretation heading missing');
  assert(element('protected-pressure').innerHTML.includes('all-situations pressure'),'Official all-situations pressure section absent');
  assert(element('protected-pressure').innerHTML.includes('5v5 tactical context'),'Supporting 5v5 pressure analysis absent');
- assert(element('protected-pressure').innerHTML.includes('No rolling values inferred'),'Missing source should not fabricate pressure data');
+ if(!data.games[0].all_situations_pressure?.away?.l5?.complete){
+  assert(element('protected-pressure').innerHTML.includes('No rolling values inferred'),'Missing source should not fabricate pressure data');
+ }
  assert(element('protected-lens').innerHTML.includes('lens-pair'),'Contextual team comparison not rendered');
  assert(element('protected-interpretation').innerHTML.includes('Coaching style &amp; system matchup'),'Coaching verification gate missing');
+ assert(element('protected-interpretation').innerHTML.includes('Corsi:') || element('protected-interpretation').innerHTML.includes('complete L10 5v5 team profiles unavailable'),'Evidence-gated Corsi explanation missing');
+ assert(element('report').innerHTML.includes('id="player-search"'),'Historical candidate search missing');
+ assert(element('report').innerHTML.includes('id="player-team"'),'Historical candidate team filter missing');
+ assert(element('report').innerHTML.includes('Cross-market opportunities'),'Cross-market intelligence missing');
  assert(element('protected-interpretation').innerHTML.includes('No coach/system narrative is generated from assumptions'),'Coaching safeguard missing');
 
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
