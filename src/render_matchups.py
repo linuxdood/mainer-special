@@ -46,12 +46,14 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 .market-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}
 .market-tools button{font-size:11px;padding:6px 10px}
 .market-tools button.active{background:#2e587d;border-color:#8ccafa}
-.screen-tier{display:inline-block;padding:3px 6px;border:1px solid #4d6076;border-radius:5px;color:#c4d6e7;background:#233344;font-size:10px;white-space:nowrap}
-.screen-tier.aligned{color:#91e4b9;background:#19382f;border-color:#396c55}
-.screen-tier.history{color:#a8cee8;background:#1a3448;border-color:#41627c}
-.screen-tier.context{color:#d4c1ea;background:#342e46;border-color:#635176}
-.screen-tier.mixed{color:#e0c494;background:#393126;border-color:#756343}
-.player-name{font-weight:650}
+.player-name{font-weight:650;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.evidence-icon{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:none;border:1px solid #4d6076;border-radius:5px;font-size:12px;line-height:1;color:#c4d6e7;background:#233344}
+.evidence-icon.aligned{color:#91e4b9;background:#19382f;border-color:#396c55}
+.evidence-icon.history{color:#a8cee8;background:#1a3448;border-color:#41627c}
+.evidence-icon.context{color:#d4c1ea;background:#342e46;border-color:#635176}
+.evidence-icon.mixed{color:#e0c494;background:#393126;border-color:#756343}
+.evidence-legend{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:6px 0 14px;color:#b5c4d5;font-size:11px}
+.legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .candidate-detail{margin:6px 0;font-size:11px;max-width:440px}
 .candidate-detail summary{cursor:pointer;color:#94caff}
 .candidate-detail ul{padding-left:16px;margin:5px 0}
@@ -102,6 +104,18 @@ function interestDetail(info){
  (reasons?'<ul class="small">'+reasons+'</ul>':'')+
  '<p class="small muted">Review priority only. No sportsbook prices, calibrated win probabilities or expected returns are implied.</p></div>';
 }
+const playerTierIcons={aligned:'✦',history:'●',context:'◆',mixed:'△'};
+const playerTierLabels={aligned:'History + matchup aligned',history:'History-led',context:'Matchup-supported',mixed:'Mixed / monitor'};
+function playerTierIcon(tier){
+ const safe=Object.prototype.hasOwnProperty.call(playerTierIcons,tier)?tier:'mixed';
+ const label=playerTierLabels[safe];
+ return '<span class="evidence-icon '+safe+'" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+playerTierIcons[safe]+'</span>';
+}
+function playerEvidenceLegend(){
+ return '<div class="evidence-legend" aria-label="Player evidence legend"><strong>Evidence key</strong>'+
+ ['aligned','history','context','mixed'].map(tier=>
+ '<span class="legend-item">'+playerTierIcon(tier)+'<span>'+esc(playerTierLabels[tier])+'</span></span>').join('')+'</div>';
+}
 const labels={sog2:'2+ shots',blocks2:'2+ blocks',points1:'1+ point',assists1:'1+ assist'};
 let marketFilter='all';
 function candidateDetails(p){
@@ -120,8 +134,7 @@ function roster(items,filter){
    const screening=p.screening||{};
    const tier=screening.tier||'mixed';
    const percentile=typeof p.opponent_league_percentile==='number'?'P'+p.opponent_league_percentile.toFixed(0):'N/A';
-   return '<tr><td><div class="player-name">'+esc(p.player)+'</div>'+
-   '<span class="screen-tier '+esc(tier)+'">'+esc(screening.label||'Historical screen')+'</span>'+
+   return '<tr><td><div class="player-name">'+playerTierIcon(tier)+'<span>'+esc(p.player)+'</span></div>'+
    candidateDetails(p)+'</td>'+
    '<td>'+esc(labels[p.market]||p.market)+'</td>'+
    '<td>'+p.l10_hits+'/'+p.l10_games+'</td>'+
@@ -162,7 +175,7 @@ function render(){
  assessmentHTML+interestDetail(game.review_interest)+
  '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
  '</section><section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. NOT a projected probability or betting-value ranking.</p>'+
- marketTabs()+
+ marketTabs()+playerEvidenceLegend()+
  '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter)+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter)+'</div></div>'+
  '<p class="muted small">Line combinations, playing time, special-teams roles, injuries, goalies and sportsbook prices remain unverified. An all-market view displays at most 12 candidates per team; choose a market to see its full shortlist.</p></section>';
  $('report').querySelectorAll('button[data-market]').forEach(button=>{
