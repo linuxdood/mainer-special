@@ -28,6 +28,8 @@ vm.runInNewContext(executable,{document:{getElementById:element},Date,JSON,Numbe
                    {timeout:3000,filename:'Mainer_Special_Matchups.inline.js'});
 assert(element('intro').innerHTML.includes('Snapshot overview'),'Compact snapshot summary missing');
 assert(element('slate-date').textContent.includes(data.slate_date_eastern),'Slate date not rendered');
+assert(html.indexOf('id="match-form"')<html.indexOf('id="contextual-matchup-lens"'),'Selected L10 form must precede flagship lens');
+assert(html.indexOf('id="report"')<html.indexOf('id="recent-tactical-pressure"'),'Recent pressure must follow player intelligence');
 if(data.backtest_results){
  assert(element('validation').innerHTML.includes('Prospective screening audit'),'Retrospective audit panel missing');
  assert(element('validation').innerHTML.includes('Verified outcomes'),'Outcome tally missing');
@@ -105,17 +107,17 @@ if(data.games_upcoming){
  assert(!element('report').innerHTML.includes('screen-tier'),'Old repeated text badges remain');
  if(data.games[0].review_interest){
    assert(element('choices').innerHTML.includes('interest-dot'),'Evidence badge missing from tiles');
-   assert(element('report').innerHTML.includes('Review priority only'),'Evidence caveat missing from detail');
-   assert(element('report').innerHTML.includes(data.games[0].review_interest.label),'Detailed evidence label is missing');
+   assert(element('match-form').innerHTML.includes('Review priority only'),'Evidence caveat missing from detailed matchup');
+   assert(element('match-form').innerHTML.includes(data.games[0].review_interest.label),'Detailed evidence label is missing');
  }
  if(data.games[0].last10_form?.away?.length===10){
    const firstTile=element('choices').innerHTML.split('</button>')[0];
    const countTiles=(firstTile.match(/class="formtoken /g)||[]).length;
-   const countDetail=(element('report').innerHTML.match(/class="formtoken /g)||[]).length;
+   const countDetail=(element('match-form').innerHTML.match(/class="formtoken /g)||[]).length;
    assert.equal(countTiles,10,'Each tile must contain exactly five result chips per team');
    assert.equal(countDetail,20,'Expanded matchup must retain ten result chips per team');
    assert(firstTile.includes('L5 ·'),'Tile form strip must show L5');
-   assert(element('report').innerHTML.includes('L10 ·'),'Expanded matchup form must show L10');
+   assert(element('match-form').innerHTML.includes('L10 ·'),'Expanded matchup form must show L10');
  }
  if(data.games[0].team_logos?.away){
    assert(element('choices').innerHTML.includes('data:image/svg+xml;base64,'),'Team logo missing from matchup tiles');
