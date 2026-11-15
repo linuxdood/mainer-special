@@ -176,43 +176,107 @@ def classify_interest(assessment: dict, away_l5: dict|None, home_l5: dict|None,
             "reasons":[f"{lean} leads multiple L10 5v5 comparisons"]+reasons}
 
 
+def screen_player_evidence(ten: dict, five: dict|None, opponent_percentile: float|None,
+                           own_team_percentile: float|None, market: str) -> dict:
+    """Auditable sorting label, never a predicted hit probability or value assessment.
+
+    Percentiles refer to TEAM 5v5 rates; skater histories are individual all-situations
+    games. These data cannot establish TOI, shifts, lineup status or pricing edges.
+    """
+    ten_hits=ten["hits"]
+    five_hits=five["hits"] if five else None
+    notes=[f"Recorded {ten_hits}/{ten['games']} hits in L10 appearances"]
+    cautions=[]
+    if five_hits is not None:
+        notes.append(f"Recent L5: {five_hits}/{five['games']} hits")
+        if five_hits<=2:
+            cautions.append("Recent L5 results do not reinforce longer-term consistency")
+    else:
+        cautions.append("L5 skater history unavailable")
+    if opponent_percentile is not None:
+        notes.append(f"Opponent defensive context: league P{opponent_percentile:g} in relevant 5v5 event rate")
+        if opponent_percentile<40:
+            cautions.append("Opponent's recent team rate is less permissive than most of the league")
+    else:
+        cautions.append("Opponent 5v5 context unavailable")
+    if own_team_percentile is not None:
+        notes.append(f"Own-team supporting 5v5 rate: league P{own_team_percentile:g}")
+    else:
+        cautions.append("Own-team supporting rate unavailable")
+    # Avoid treating 5v5 team pressure as a player-level projection.
+    strong_history=ten_hits>=8 and five_hits is not None and five_hits>=4
+    defensive_support=opponent_percentile is not None and opponent_percentile>=60
+    team_support=own_team_percentile is not None and own_team_percentile>=50
+    if strong_history and defensive_support and team_support and not cautions:
+        tier="aligned"
+        label="History + matchup aligned"
+    elif strong_history:
+        tier="history"
+        label="History-led"
+    elif defensive_support and ten_hits>=7 and five_hits is not None and five_hits>=3:
+        tier="context"
+        label="Matchup-supported"
+    else:
+        tier="mixed"
+        label="Mixed / monitor"
+    if market in ("points1","assists1"):
+        cautions.append("Points/assists may occur on special teams; matchup context is only 5v5")
+    return {"tier":tier,"label":label,"evidence":notes,"cautions":cautions,
+            "method":"Qualitative screening based on actual L10/L5 game hits plus team 5v5 league percentiles. No probability or odds calibration."}
+
+
 def choose_players(players: list[dict], team: str, opponent: str,
                    team_5v5: dict|None, opp_5v5: dict|None, peers: dict,
-                   limit: int=14) -> list[dict]:
-    records=[]
+                   limit_per_market: int=8) -> list[dict]:
+    """Select strongest candidate histories within each market, not just globally.
+
+    A market-specific cap prevents points from crowding out SOG or blocks.
+    """
+    grouped={market:[] for market in METRIC_FIT}
+    tier_rank={"aligned":0,"history":1,"context":2,"mixed":3}
     for player in players:
         if player.get("latest_team")!=team or player.get("l10") is None:
             continue
-        for market, (defensive_col, offensive_col) in METRIC_FIT.items():
+        for market,(defensive_col,offensive_col) in METRIC_FIT.items():
             ten=player["l10"].get(market)
             five=(player.get("l5") or {}).get(market)
-            if ten is None:
+            if ten is None or ten["games"]!=10 or ten["hits"]<6:
                 continue
-            rate=ten["hits"]/ten["games"]
-            # An evidence-first cutoff, not a projected probability.
-            if rate<.6:
-                continue
+            if five is not None and five["games"]!=5:
+                five=None
             dval=(opp_5v5 or {}).get(defensive_col)
             aval=(team_5v5 or {}).get(offensive_col)
-            records.append({
+            opp_p=percent_rank(dval,peers.get(defensive_col,[]))
+            team_p=percent_rank(aval,peers.get(offensive_col,[]))
+            screening=screen_player_evidence(ten,five,opp_p,team_p,market)
+            grouped[market].append({
                 "player":player["player"],"source_player_id":player["source_player_id"],
                 "team":team,"opponent":opponent,"market":market,
                 "l10_hits":ten["hits"],"l10_games":ten["games"],
                 "l5_hits":five["hits"] if five else None,
                 "l5_games":five["games"] if five else None,
-                "historical_rate_l10":round(rate,3),
+                "historical_rate_l10":round(ten["hits"]/ten["games"],3),
                 "opponent_5v5_column":defensive_col,"opponent_5v5_value":dval,
-                "opponent_league_percentile":percent_rank(dval,peers.get(defensive_col,[])),
+                "opponent_league_percentile":opp_p,
                 "own_team_5v5_column":offensive_col,"own_team_5v5_value":aval,
+                "own_team_league_percentile":team_p,
+                "screening":screening,
                 "opportunity_notes":[
                     "History threshold: at least 6 of last 10 recorded appearances",
-                    "Opponent 5v5 profile is descriptive, not a player-specific projection",
+                    "Opponent and own-team 5v5 rates are contextual, not player-level predictions",
                     "Lineup, minutes, PP deployment, goalie and odds unverified"
                 ]})
-    # Sort by observed consistency and sample-strength; not a model edge.
-    return sorted(records,key=lambda x:(-x["l10_hits"],
-                 -(x["l5_hits"] if x["l5_hits"] is not None else -1),
-                 x["player"],x["market"]))[:limit]
+    selected=[]
+    for market,records in grouped.items():
+        records.sort(key=lambda x:(tier_rank[x["screening"]["tier"]],
+                                   -x["l10_hits"],
+                                   -(x["l5_hits"] if x["l5_hits"] is not None else -1),
+                                   x["player"],x["source_player_id"]))
+        selected.extend(records[:limit_per_market])
+    selected.sort(key=lambda x:(tier_rank[x["screening"]["tier"]],-x["l10_hits"],
+                                 -(x["l5_hits"] if x["l5_hits"] is not None else -1),
+                                 x["player"],x["market"]))
+    return selected
 
 def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: dict|None=None) -> dict:
     if snapshot.get("schema_version")!="mainer-collector-v1":
