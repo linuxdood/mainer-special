@@ -180,8 +180,16 @@ def main():
     today=feed["slate_date_eastern"]
     past_ids={str(x["game_id"]) for a in archives if a["slate_date_eastern"]<today
               for x in a["candidates"]}
-    final_games=set()
-    for gid in sorted(past_ids):
+    prior_path=Path(args.output)
+    prior={}
+    if prior_path.exists():
+        try:
+            prior=json.loads(prior_path.read_text(encoding="utf-8"))
+        except (ValueError,OSError):
+            prior={}
+    # A game already verified as final can be safely reused forever.
+    final_games=set(prior.get("verified_final_game_ids",[])) & past_ids if prior.get("schema_version")=="mainer-backtest-v1" else set()
+    for gid in sorted(past_ids-final_games):
         try:
             game=json.loads(fetch(f"https://api-web.nhle.com/v1/gamecenter/{gid}/boxscore").decode("utf-8"))
             if game.get("gameState") in FINAL_STATES and str(game.get("id"))==gid:
@@ -200,6 +208,7 @@ def main():
     result=report(archives,rows,final_games,today)
     result["source_as_of"]=snapshot.get("as_of")
     result["final_games_verified"]=len(final_games)
+    result["verified_final_game_ids"]=sorted(final_games)
     output=Path(args.output)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
