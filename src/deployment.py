@@ -145,10 +145,11 @@ def gather(snapshot:dict, slate_games:list[dict], download=fetch, pause=0.25):
                 if obs is not None and (team,key) in unique_names:
                     player=unique_names[(team,key)]
                     records[(team,player["source_player_id"])].append({
-                        "game_id":gid,"minutes":obs["minutes"],"shifts":obs["shifts"]})
+                        "game_id":gid,"minutes":obs["minutes"],"shifts":obs["shifts"],"nhl_player_id":obs["nhl_player_id"]})
     output={}
     for (team,pid),rows in records.items():
         output[f"{team}:{pid}"]=summarize_usage(rows,wanted[team])
+        output[f"{team}:{pid}"]["_appearances"]=rows
     return {"source":BOX_ROOT,
             "team_game_window":"latest 10 team 5v5 regular-season games",
             "player_identity":"unique initial + surname on team; no guessed IDs",
