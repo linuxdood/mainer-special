@@ -1,0 +1,75 @@
+"""Render a private offline matchup screen from NHL schedule and tactical feeds."""
+import argparse
+import json
+from pathlib import Path
+
+HTML='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mainer Special | Matchup Screen</title><style>
+:root{color-scheme:dark;font:14px/1.5 system-ui,Arial;background:#0a111b;color:#e9f2fb}
+*{box-sizing:border-box}body{margin:0}header{padding:23px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid #304154;background:#132232}main{max-width:1160px;margin:auto;padding:20px}
+h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}p{margin:6px 0}
+.muted{color:#adbbcd}.panel{border:1px solid #344558;border-radius:12px;padding:18px;background:#132031;margin:14px 0}
+.games{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+button{padding:9px 12px;background:#1c334b;border:1px solid #43607e;border-radius:8px;color:#e9f2fb;cursor:pointer}
+button.active{background:#2e587d;border-color:#8ccafa}
+.kpis,.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:1px solid #35495f;background:#192a3c;padding:15px;border-radius:9px}
+.badge{font-size:11px;color:#b8d1e8;border:1px solid #47617b;padding:3px 6px;border-radius:6px}.warn{color:#edc484}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:7px;border-bottom:1px solid #304154}th{color:#b9c9da}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:12px}.scroll{overflow-x:auto}.stat{display:inline-block;min-width:90px;padding:7px;background:#1a324a;border-radius:7px;margin:4px 6px 4px 0}
+@media(max-width:620px){.kpis,.cards{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
+<main><div id="intro" class="panel"></div><div id="choices" class="games"></div><div id="report"></div>
+<div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
+<script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
+<script>
+const DATA=JSON.parse(document.getElementById('snapshot').textContent);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;':'&quot;',"'":'&#39;'}[c]));
+let selected=0;
+const dateFmt=x=>new Date(x).toLocaleString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'});
+document.getElementById('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source snapshot '+DATA.data_snapshot_as_of+' • Data collection '+DATA.generated_at_utc;
+document.getElementById('intro').innerHTML='<strong>'+DATA.games_upcoming+' upcoming games in this snapshot</strong><p class="muted">Games that already started are excluded. Cards show observed 5v5 trends and player historical consistency, not betting recommendations.</p>';
+const $=x=>document.getElementById(x);
+function profile(team,code,label){
+ const w=team.l10,l5=team.l5;
+ if(!w)return '<div class="card"><h3>'+esc(code)+' • '+label+'</h3><p class="warn">Incomplete L10 team profile</p></div>';
+ const rows=[['xGF/60','xgf60'],['xGA/60','xga60'],['Corsi for/60','cf60'],['Corsi against/60','ca60'],['Fenwick for/60','ff60'],['Fenwick against/60','fa60'],['High-danger for/60','hdf60'],['High-danger against/60','hda60']];
+ return '<div class="card"><h3>'+esc(code)+' • '+label+'</h3><p class="small muted">L10 '+esc(w.first_date||'')+' to '+esc(w.last_date||'')+'</p><div class="scroll"><table><thead><tr><th>5v5 stat</th><th>L5</th><th>L10</th></tr></thead><tbody>'+rows.map(([name,key])=>'<tr><td>'+name+'</td><td>'+(typeof l5?.[key]==='number'?l5[key].toFixed(2):'—')+'</td><td>'+(typeof w?.[key]==='number'?w[key].toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table></div></div>';
+}
+const labels={sog2:'2+ shots',blocks2:'2+ blocks',points1:'1+ point',assists1:'1+ assist'};
+function roster(items){
+ if(!items.length)return '<p class="muted">No screened candidates in this snapshot.</p>';
+ return '<div class="scroll"><table><thead><tr><th>Player</th><th>Market</th><th>L10 hits</th><th>L5 hits</th><th>Opp. metric</th></tr></thead><tbody>'+
+ items.map(p=>'<tr><td>'+esc(p.player)+'</td><td>'+esc(labels[p.market]||p.market)+'</td><td>'+p.l10_hits+'/'+p.l10_games+'</td><td>'+(p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games)+'</td><td>'+esc(p.opponent_5v5_column)+': '+(typeof p.opponent_5v5_value==='number'?p.opponent_5v5_value.toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function render(){
+ $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+esc(x.game.away)+' @ '+esc(x.game.home)+' • '+dateFmt(x.game.start_utc)+'</button>').join('');
+ $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
+ if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
+ const game=DATA.games[selected];const g=game.game;
+ const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
+ const signals=[...game.tactical_signals.away_attacking_home.map(x=>g.away+': '+x),...game.tactical_signals.home_attacking_away.map(x=>g.home+': '+x)];
+ $('report').innerHTML='<section class="panel"><h2>'+esc(g.away)+' @ '+esc(g.home)+' <span class="badge">'+esc(g.game_state)+'</span></h2><p class="muted">'+dateFmt(g.start_utc)+' ET · '+esc(g.venue||'Venue unavailable')+'</p>'+warning+
+ '<div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
+ '<h3 style="margin-top:16px">Tactical contrasts</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No threshold-based contrast met the defined gates. This is not a prediction of a low-event game.</p>')+
+ '</section><section class="panel"><h2>Historical player-opportunity screen</h2><p class="small muted">Shortlist: ≥6 hits in the last 10 recorded games. Sorted by historical hits. NOT a projected hit rate or value-bet ranking.</p>'+
+ '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[])+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[])+'</div></div></section>';
+}
+render();
+</script></body></html>'''
+def render(data):
+    if data.get("schema_version")!="mainer-matchups-v1":
+        raise ValueError("Invalid matchup schema")
+    serialized=json.dumps(data,separators=(",",":"),ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+    return HTML.replace("__MATCHUP_DATA__",serialized)
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--input",default="data/matchups.json")
+    p.add_argument("--output",default="dist/Mainer_Special_Matchups.html")
+    args=p.parse_args()
+    data=json.loads(Path(args.input).read_text(encoding="utf-8"))
+    dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
+    dest.write_text(render(data),encoding="utf8")
+    print(f"Offline matchup screen generated: {dest} ({dest.stat().st_size:,} bytes)")
+if __name__=="__main__":
+    main()
