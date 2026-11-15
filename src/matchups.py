@@ -9,6 +9,7 @@ from datetime import datetime, timezone, date
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from src.collect import canonical, fetch
+from src.team_assets import collect as collect_team_assets
 
 NHL_SCORE="https://api-web.nhle.com/v1/score"
 EASTERN=ZoneInfo("America/Toronto")
@@ -114,7 +115,7 @@ def choose_players(players: list[dict], team: str, opponent: str,
                  -(x["l5_hits"] if x["l5_hits"] is not None else -1),
                  x["player"],x["market"]))[:limit]
 
-def build(snapshot: dict, payload: dict, day: str, now: datetime) -> dict:
+def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: dict|None=None) -> dict:
     if snapshot.get("schema_version")!="mainer-collector-v1":
         raise ValueError("Invalid source snapshot version")
     if date.fromisoformat(snapshot["as_of"])>date.fromisoformat(day):
@@ -125,6 +126,7 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime) -> dict:
         peers[metric]=[t["l10"][metric] for t in teams.values()
                        if t.get("l10") is not None and isinstance(t["l10"].get(metric),(int,float))]
     out=[]
+    assets=team_assets or {"teams":{},"logo_assets":{},"audit":{"form_ok":[],"form_missing":{},"logos_ok":[],"logos_missing":{}}}
     for game in parse_games(payload,day,now):
         a=teams.get(game["away"],{})
         h=teams.get(game["home"],{})
@@ -141,6 +143,10 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime) -> dict:
         matchup={"game":game,
                  "data_status":"ready" if data_ready else "stale_or_incomplete",
                  "source_freshness":freshness,
+                 "last10_form":{"away":assets["teams"].get(game["away"]),
+                                "home":assets["teams"].get(game["home"])},
+                 "team_logos":{"away":assets["logo_assets"].get(game["away"]),
+                               "home":assets["logo_assets"].get(game["home"])},
                  "away_team":{"l5":a.get("l5"),"l10":away5},
                  "home_team":{"l5":h.get("l5"),"l10":home5},
                  "tactical_signals":{
@@ -157,6 +163,7 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime) -> dict:
             "data_snapshot_as_of":snapshot["as_of"],
             "schedule_source":f"{NHL_SCORE}/{day}",
             "screening_definition":"at least 6/10 observed hits; not a prediction, recommendation, or bet",
+            "team_asset_audit":assets["audit"],
             "games":out,"games_upcoming":len(out)}
 
 def main():
@@ -169,7 +176,13 @@ def main():
     day=args.date or now.astimezone(EASTERN).date().isoformat()
     snapshot=json.loads(Path(args.input).read_text(encoding="utf-8"))
     payload=json.loads(fetch(f"{NHL_SCORE}/{day}").decode("utf-8"))
-    result=build(snapshot,payload,day,now)
+    games=parse_games(payload,day,now)
+    codes=sorted({code for g in games for code in (g["away"],g["home"])})
+    # Season always comes from the validated statistics, not calendar-year guessing.
+    season=snapshot["season"][:4]
+    assets=collect_team_assets(codes,season,day)
+    print("Team form/logo asset coverage:",json.dumps(assets["audit"],separators=(",",":")))
+    result=build(snapshot,payload,day,now,team_assets=assets)
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     print(json.dumps({"date_et":day,"games_upcoming":result["games_upcoming"],
