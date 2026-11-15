@@ -62,17 +62,30 @@ def attach_split(usage:dict, team:str, parsed:dict, recent_ids:list[str], team_u
         if result and "even_strength_5v5" in result and "power_play_5v4" in result:
             matched.append((str(entry["game_id"]),result))
     recent=set(recent_ids[-5:])
+    earlier=set(recent_ids[:-5])
     recent_matched=[r for gid,r in matched if gid in recent]
+    earlier_matched=[r for gid,r in matched if gid in earlier]
     from statistics import mean
     usage["situational_source"]="MoneyPuck published team skater game-by-game; ice time in seconds"
     usage["situational_games_verified"]=len(matched)
     usage["situational_recent_appearances"]=len(recent_matched)
+    usage["situational_prior_appearances"]=len(earlier_matched)
     if len(recent_matched)>=3:
         usage["avg_5v5_toi_last5_min"]=round(mean(r["even_strength_5v5"] for r in recent_matched)/60,2)
         usage["avg_pp_5v4_toi_last5_min"]=round(mean(r["power_play_5v4"] for r in recent_matched)/60,2)
     else:
         usage["avg_5v5_toi_last5_min"]=None
         usage["avg_pp_5v4_toi_last5_min"]=None
+    if len(recent_matched)>=3 and len(earlier_matched)>=3:
+        usage["pp_5v4_recent_change_min"]=round(
+            (mean(r["power_play_5v4"] for r in recent_matched)-
+             mean(r["power_play_5v4"] for r in earlier_matched))/60,2)
+        usage["toi_5v5_recent_change_min"]=round(
+            (mean(r["even_strength_5v5"] for r in recent_matched)-
+             mean(r["even_strength_5v5"] for r in earlier_matched))/60,2)
+    else:
+        usage["pp_5v4_recent_change_min"]=None
+        usage["toi_5v5_recent_change_min"]=None
     # Never report 'all other time' as necessarily PK: 4v4, 3v3, etc exist.
     return usage
 
