@@ -7,8 +7,8 @@ A minimal, on-demand NHL data pipeline. **No sportsbook recommendations are prod
 1. Open **Actions → Build NHL Data → Run workflow**.
 2. Leave the season at `2026` (2026–27), and run.
 3. Inspect the job logs, especially **Audit freshness, tactical metrics and coverage**.
-4. Download the **mainer-dashboard-offline** workflow artifact, unzip it and open `Mainer_Special_Data_Observatory.html` in your browser. It includes the private snapshot and works without network requests.
-5. The workflow also commits `data/latest.json` and `data/audit.json` to the default branch after validation.
+4. Download the **mainer-dashboard-offline** workflow artifact and unzip it. Open `Mainer_Special_Data_Observatory.html` for all-team/player historical stats, or `Mainer_Special_Matchups.html` for **today's upcoming games (Eastern Time)** and matchup-specific player screening. Both work offline and contain no login tokens.
+5. The workflow commits `data/latest.json`, `data/audit.json`, and `data/matchups.json` to the private default branch after validation.
 
 The workflow now runs **daily at 13:00 UTC** (8 AM EST / 9 AM EDT in Toronto), on demand, and when collector/workflow code changes. GitHub Actions schedules can run late; each snapshot includes its actual collection time. Data-only commits do not retrigger the workflow.
 
@@ -37,6 +37,8 @@ The workflow now runs **daily at 13:00 UTC** (8 AM EST / 9 AM EDT in Toronto), o
 python -m src.collect --season 2026 --output data/latest.json
 python -m src.audit --input data/latest.json --report data/audit.json
 python -m src.render_dashboard --input data/latest.json --output dist/Mainer_Special_Data_Observatory.html
+python -m src.matchups --input data/latest.json --output data/matchups.json
+python -m src.render_matchups --input data/matchups.json --output dist/Mainer_Special_Matchups.html
 python -m unittest discover -s tests -v
 ```
 
@@ -44,4 +46,4 @@ Python 3.11+ standard library only. Internet access is required for production c
 
 ## Next milestone
 
-The pipeline now passes structural audits across all 32 teams and produces a standalone tactical-data dashboard. The next step is to align the latest automatically collected data with **future game schedules, projected deployment, starter status and sportsbook markets**. Historical hit rates must not be interpreted as future betting probabilities. Verify the NHL/MoneyPuck game-by-game metrics independently before relying on them for wagering decisions.
+The pipeline now passes structural audits across all 32 teams and produces a standalone tactical-data dashboard. The daily NHL schedule is now joined by **Eastern-date and future game state**, with opponent/own-team 5v5 context and observed skater hit logs. The next step is to verify **line combinations, PP deployment, starting goalies, injuries and sportsbook markets** before attempting any actionable betting recommendations. Historical hit rates must not be interpreted as future betting probabilities. Verify the NHL/MoneyPuck game-by-game metrics independently before relying on them for wagering decisions.
