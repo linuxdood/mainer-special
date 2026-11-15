@@ -122,7 +122,6 @@ def resolve_candidate(candidate:dict,day:str,rows:dict,final_games:set[str],toda
     return result
 
 def report(archives:list[dict],rows:list[dict],final_games:set[str],today:str)->dict:
-    indexed=skater_index(rows,archives[0].get("season","") if False else "")
     # Source seasons differ by league year; derive exact season from first
     # published player-game records instead of using dates to guess.
     seasons={row.get("Season") for row in rows if row.get("Season")}
