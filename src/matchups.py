@@ -242,11 +242,11 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
         tactical={
             "away_attacking_home":classify_for_shots(away5,home5,peers) if data_ready else [],
             "home_attacking_away":classify_for_shots(home5,away5,peers) if data_ready else []}
-        assessment=assess_matchup(
+        assessment=(assess_matchup(
             away5,home5,a.get("l5"),h.get("l5"),
             assets["teams"].get(game["away"]),assets["teams"].get(game["home"]),
             game["away"],game["home"]) if data_ready else
-            {"status":"insufficient_data","lean":None,"notes":[]}
+            {"status":"insufficient_data","lean":None,"notes":[]})
         interest=classify_interest(
             assessment,a.get("l5"),h.get("l5"),
             assets["teams"].get(game["away"]),assets["teams"].get(game["home"]),
