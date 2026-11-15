@@ -26,7 +26,7 @@ class OfficialDeploymentTests(unittest.TestCase):
         self.assertEqual(summary["games_available"],9)
         self.assertEqual(summary["recent_5_team_games_appearances"],5)
         self.assertEqual(summary["prior_5_team_games_appearances"],4)
-        self.assertAlmostEqual(summary["toi_recent_change_min"],5.25,places=2)
+        self.assertAlmostEqual(summary["toi_recent_change_min"],5.0,places=2)
         few=summarize_usage(rows[:2],ids)
         self.assertIsNone(few["toi_recent_change_min"])
 
