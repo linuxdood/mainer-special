@@ -128,6 +128,54 @@ def assess_matchup(away5: dict|None, home5: dict|None,
             "notes":notes,
             "limitations":"Not a win probability, betting recommendation, or home/away-adjusted model. Goalies, injuries, lineups, and odds unverified."}
 
+def classify_interest(assessment: dict, away_l5: dict|None, home_l5: dict|None,
+                      away_form: list|None, home_form: list|None,
+                      tactical: dict, away: str, home: str) -> dict:
+    """Evidence alignment for review priority only; no betting probability or value claim.
+
+    Strong alignment requires a clear L10 lean (>=2 of 3 comparisons),
+    the same direction in recent L5 xG share, winner-side xG share >50%,
+    and supporting L5 game results. Conflicts stay visible.
+    """
+    if assessment.get("status")!="descriptive_only":
+        return {"level":"unavailable","label":"Data incomplete","reasons":[]}
+    lean=assessment.get("lean")
+    tactical_count=sum(len(v) for v in tactical.values())
+    if not lean:
+        if tactical_count:
+            return {"level":"watch","label":"Specific pressure signal",
+                    "reasons":[f"{tactical_count} offense-versus-defense pressure signal(s), but no clear overall L10 advantage"]}
+        return {"level":"neutral","label":"No strong alignment","reasons":["No clear multi-metric L10 advantage"]}
+    favored_is_home=lean==home
+    favored_l5=home_l5 if favored_is_home else away_l5
+    opposing_l5=away_l5 if favored_is_home else home_l5
+    form=home_form if favored_is_home else away_form
+    reasons=[]
+    favored_share=(favored_l5 or {}).get("xg_share")
+    opposing_share=(opposing_l5 or {}).get("xg_share")
+    recent_consistent=(isinstance(favored_share,(float,int)) and
+                       isinstance(opposing_share,(float,int)) and
+                       favored_share>0.5 and favored_share>opposing_share)
+    if not recent_consistent:
+        reasons.append("Recent L5 5v5 xG share does not strongly confirm the L10 advantage")
+    results_consistent=False
+    if form is not None and len(form)==10:
+        recent=form[-5:]
+        wins=sum(g.get("result")=="W" for g in recent)
+        results_consistent=wins>=3
+        if not results_consistent:
+            reasons.append(f"{lean} won only {wins} of its last five games")
+    else:
+        reasons.append("Last-five result record unavailable")
+    if recent_consistent and results_consistent:
+        return {"level":"strong","label":"Strong alignment",
+                "reasons":[f"{lean} leads multiple L10 5v5 comparisons",
+                           f"{lean} also controls more than 50% of L5 expected goals",
+                           "At least three wins in the last five completed games"]}
+    return {"level":"mixed","label":"Mixed evidence",
+            "reasons":[f"{lean} leads multiple L10 5v5 comparisons"]+reasons}
+
+
 def choose_players(players: list[dict], team: str, opponent: str,
                    team_5v5: dict|None, opp_5v5: dict|None, peers: dict,
                    limit: int=14) -> list[dict]:
@@ -191,6 +239,18 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
             freshness[code]={"last_game_date":last,"days_old":age,
                               "ok":age is not None and 0<=age<=7}
         data_ready=all(x["ok"] for x in freshness.values()) and away5 is not None and home5 is not None
+        tactical={
+            "away_attacking_home":classify_for_shots(away5,home5,peers) if data_ready else [],
+            "home_attacking_away":classify_for_shots(home5,away5,peers) if data_ready else []}
+        assessment=assess_matchup(
+            away5,home5,a.get("l5"),h.get("l5"),
+            assets["teams"].get(game["away"]),assets["teams"].get(game["home"]),
+            game["away"],game["home"]) if data_ready else
+            {"status":"insufficient_data","lean":None,"notes":[]}
+        interest=classify_interest(
+            assessment,a.get("l5"),h.get("l5"),
+            assets["teams"].get(game["away"]),assets["teams"].get(game["home"]),
+            tactical,game["away"],game["home"])
         matchup={"game":game,
                  "data_status":"ready" if data_ready else "stale_or_incomplete",
                  "source_freshness":freshness,
@@ -200,14 +260,9 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
                                "home":assets["logo_assets"].get(game["home"])},
                  "away_team":{"l5":a.get("l5"),"l10":away5},
                  "home_team":{"l5":h.get("l5"),"l10":home5},
-                 "tactical_signals":{
-                   "away_attacking_home":classify_for_shots(away5,home5,peers) if data_ready else [],
-                   "home_attacking_away":classify_for_shots(home5,away5,peers) if data_ready else []},
-                 "matchup_assessment":assess_matchup(
-                     away5,home5,a.get("l5"),h.get("l5"),
-                     assets["teams"].get(game["away"]),assets["teams"].get(game["home"]),
-                     game["away"],game["home"]) if data_ready else
-                     {"status":"insufficient_data","lean":None,"notes":[]},
+                 "tactical_signals":tactical,
+                 "matchup_assessment":assessment,
+                 "review_interest":interest,
                  "player_opportunities":{
                    game["away"]:choose_players(snapshot["players"],game["away"],game["home"],away5,home5,peers) if data_ready else [],
                    game["home"]:choose_players(snapshot["players"],game["home"],game["away"],home5,away5,peers) if data_ready else []},
