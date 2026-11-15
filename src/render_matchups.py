@@ -43,6 +43,20 @@ button.active{background:#2e587d;border-color:#8ccafa}
 
 table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:7px;border-bottom:1px solid #304154}th{color:#b9c9da}td.num{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:12px}.scroll{overflow-x:auto}.stat{display:inline-block;min-width:90px;padding:7px;background:#1a324a;border-radius:7px;margin:4px 6px 4px 0}
+.market-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.market-tools button{font-size:11px;padding:6px 10px}
+.market-tools button.active{background:#2e587d;border-color:#8ccafa}
+.screen-tier{display:inline-block;padding:3px 6px;border:1px solid #4d6076;border-radius:5px;color:#c4d6e7;background:#233344;font-size:10px;white-space:nowrap}
+.screen-tier.aligned{color:#91e4b9;background:#19382f;border-color:#396c55}
+.screen-tier.history{color:#a8cee8;background:#1a3448;border-color:#41627c}
+.screen-tier.context{color:#d4c1ea;background:#342e46;border-color:#635176}
+.screen-tier.mixed{color:#e0c494;background:#393126;border-color:#756343}
+.player-name{font-weight:650}
+.candidate-detail{margin:6px 0;font-size:11px;max-width:440px}
+.candidate-detail summary{cursor:pointer;color:#94caff}
+.candidate-detail ul{padding-left:16px;margin:5px 0}
+.candidate-detail .caution{color:#e8bf8b}
+
 @media(max-width:620px){.kpis,.cards{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
@@ -89,10 +103,37 @@ function interestDetail(info){
  '<p class="small muted">Review priority only. No sportsbook prices, calibrated win probabilities or expected returns are implied.</p></div>';
 }
 const labels={sog2:'2+ shots',blocks2:'2+ blocks',points1:'1+ point',assists1:'1+ assist'};
-function roster(items){
- if(!items.length)return '<p class="muted">No screened candidates in this snapshot.</p>';
- return '<div class="scroll"><table><thead><tr><th>Player</th><th>Market</th><th>L10 hits</th><th>L5 hits</th><th>Opp. metric</th></tr></thead><tbody>'+
- items.map(p=>'<tr><td>'+esc(p.player)+'</td><td>'+esc(labels[p.market]||p.market)+'</td><td>'+p.l10_hits+'/'+p.l10_games+'</td><td>'+(p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games)+'</td><td>'+esc(p.opponent_5v5_column)+': '+(typeof p.opponent_5v5_value==='number'?p.opponent_5v5_value.toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table></div>';
+let marketFilter='all';
+function candidateDetails(p){
+ const screen=p.screening||{};
+ const good=(screen.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+ const caution=(screen.cautions||[]).map(x=>'<li class="caution">'+esc(x)+'</li>').join('');
+ return '<details class="candidate-detail"><summary>Why this candidate?</summary><ul>'+good+caution+'</ul>'+
+ '<div class="muted">Individual historical consistency and team 5v5 context are not a projected player hit rate or betting edge.</div></details>';
+}
+function roster(items,filter){
+ const filtered=items.filter(p=>filter==='all'||p.market===filter);
+ const shown=filter==='all'?filtered.slice(0,12):filtered;
+ if(!shown.length)return '<p class="muted">No candidates met the historical screening threshold for this market.</p>';
+ return '<div class="scroll"><table><thead><tr><th>Player / evidence</th><th>Market</th><th>L10</th><th>L5</th><th>Opp. context</th></tr></thead><tbody>'+
+ shown.map(p=>{
+   const screening=p.screening||{};
+   const tier=screening.tier||'mixed';
+   const percentile=typeof p.opponent_league_percentile==='number'?'P'+p.opponent_league_percentile.toFixed(0):'N/A';
+   return '<tr><td><div class="player-name">'+esc(p.player)+'</div>'+
+   '<span class="screen-tier '+esc(tier)+'">'+esc(screening.label||'Historical screen')+'</span>'+
+   candidateDetails(p)+'</td>'+
+   '<td>'+esc(labels[p.market]||p.market)+'</td>'+
+   '<td>'+p.l10_hits+'/'+p.l10_games+'</td>'+
+   '<td>'+(p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games)+'</td>'+
+   '<td>'+esc(p.opponent_5v5_column)+'<div class="muted">'+percentile+'</div></td></tr>';
+ }).join('')+'</tbody></table></div>';
+}
+function marketTabs(){
+ return '<div class="market-tools"><span class="muted small">Market</span>'+
+ [['all','Top across all'],['sog2','2+ shots'],['blocks2','2+ blocks'],['points1','1+ point'],['assists1','1+ assist']]
+ .map(([id,label])=>'<button type="button" data-market="'+id+'" class="'+(marketFilter===id?'active':'')+'">'+esc(label)+'</button>').join('')+
+ '</div>';
 }
 function render(){
  $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
@@ -120,8 +161,13 @@ function render(){
  '<div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
  assessmentHTML+interestDetail(game.review_interest)+
  '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
- '</section><section class="panel"><h2>Historical player-opportunity screen</h2><p class="small muted">Shortlist: ≥6 hits in the last 10 recorded games. Sorted by historical hits. NOT a projected hit rate or value-bet ranking.</p>'+
- '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[])+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[])+'</div></div></section>';
+ '</section><section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. NOT a projected probability or betting-value ranking.</p>'+
+ marketTabs()+
+ '<div class="cards"><div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter)+'</div><div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter)+'</div></div>'+
+ '<p class="muted small">Line combinations, playing time, special-teams roles, injuries, goalies and sportsbook prices remain unverified. An all-market view displays at most 12 candidates per team; choose a market to see its full shortlist.</p></section>';
+ $('report').querySelectorAll('button[data-market]').forEach(button=>{
+   button.onclick=()=>{marketFilter=button.dataset.market;render()};
+ });
 }
 render();
 </script></body></html>'''
