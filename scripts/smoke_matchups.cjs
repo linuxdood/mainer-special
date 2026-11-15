@@ -65,7 +65,9 @@ if(data.games_upcoming){
  assert(html.includes('Recent tactical pressure · rolling team results'),'Protected recent tactical pressure heading missing');
  assert(html.includes('Team profile · contextual matchup lens'),'Protected contextual matchup lens heading missing');
  assert(html.includes('Matchup interpretation · evidence-based, not a bet'),'Protected interpretation heading missing');
- assert(element('protected-pressure').innerHTML.includes('5v5 pressure'),'Source-labeled recent pressure comparison absent');
+ assert(element('protected-pressure').innerHTML.includes('all-situations pressure'),'Official all-situations pressure section absent');
+ assert(element('protected-pressure').innerHTML.includes('5v5 tactical context'),'Supporting 5v5 pressure analysis absent');
+ assert(element('protected-pressure').innerHTML.includes('No rolling values inferred'),'Missing source should not fabricate pressure data');
  assert(element('protected-lens').innerHTML.includes('lens-pair'),'Contextual team comparison not rendered');
  assert(element('protected-interpretation').innerHTML.includes('Coaching style &amp; system matchup'),'Coaching verification gate missing');
  assert(element('protected-interpretation').innerHTML.includes('No coach/system narrative is generated from assumptions'),'Coaching safeguard missing');
