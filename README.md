@@ -10,7 +10,7 @@ A minimal, on-demand NHL data pipeline. **No sportsbook recommendations are prod
 4. Download the **mainer-dashboard-offline** workflow artifact, unzip it and open `Mainer_Special_Data_Observatory.html` in your browser. It includes the private snapshot and works without network requests.
 5. The workflow also commits `data/latest.json` and `data/audit.json` to the default branch after validation.
 
-The workflow is **manual-only** until validated. A scheduled trigger can be added later.
+The workflow now runs **daily at 13:00 UTC** (8 AM EST / 9 AM EDT in Toronto), on demand, and when collector/workflow code changes. GitHub Actions schedules can run late; each snapshot includes its actual collection time. Data-only commits do not retrigger the workflow.
 
 ## Sources
 
@@ -44,4 +44,4 @@ Python 3.11+ standard library only. Internet access is required for production c
 
 ## Next milestone
 
-Independently check source totals and actual newest-game dates, then verify matchup-specific data quality before connecting this output to the tactical dashboard.
+The pipeline now passes structural audits across all 32 teams and produces a standalone tactical-data dashboard. The next step is to align the latest automatically collected data with **future game schedules, projected deployment, starter status and sportsbook markets**. Historical hit rates must not be interpreted as future betting probabilities. Verify the NHL/MoneyPuck game-by-game metrics independently before relying on them for wagering decisions.
