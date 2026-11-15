@@ -8,7 +8,8 @@ from pathlib import Path
 
 HTML='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mainer Special | Matchup Screen</title><meta name="mainer-source-revision" content="__SOURCE_REVISION__"><style>
-:root{color-scheme:dark;font:14px/1.5 system-ui,Arial;background:#0a111b;color:#e9f2fb}
+:root{color-scheme:dark;font:14px/1.5 system-ui,Arial;background:#b5c2ce;color:#e9f2fb}
+body{background:linear-gradient(180deg,#aebdc9 0%,#c5cdd5 42%,#b8c5d0 100%);min-height:100vh}
 *{box-sizing:border-box}body{margin:0}header{padding:23px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid #304154;background:#132232}main{max-width:1360px;margin:auto;padding:15px 20px}
 h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}p{margin:6px 0}
 .muted{color:#adbbcd}.panel{border:1px solid #344558;border-radius:12px;padding:18px;background:#132031;margin:14px 0}
@@ -134,7 +135,20 @@ header{padding:13px max(20px,calc((100vw - 1320px)/2));background:#101b29}
 header h1{font-size:23px}
 #intro{padding:10px 14px;margin:8px 0 12px;background:#152435}
 #intro p{display:inline;margin-left:12px}
-.slate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+.slate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;flex-wrap:wrap;color:#14283d}
+.slate-head .muted{color:#345066}
+.slate-head .badge{background:#dde7ee;color:#23394e;border:1px solid #92a8ba}
+#build-provenance{color:#233b50}
+.coach-intel{margin:13px 0 2px;border:1px solid #48617a;border-radius:10px;background:#172b3d;padding:13px}
+.coach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.coach-profile{background:#1b3347;border:1px solid #3f5870;border-radius:8px;padding:12px}
+.coach-profile h4{margin:0 0 5px;font-size:13px;color:#dcebf6}
+.coach-style{font-size:12px;color:#9ed1ed;font-weight:650;margin:3px 0 7px}
+.coach-profile p{font-size:12px;margin:7px 0;color:#d3dfed}
+.coach-source{font-size:11px;color:#b4cfdf}
+.coach-source a{color:#9ad2fb;text-decoration:underline;text-underline-offset:3px}
+.coach-tactical-crossover{margin:9px 0;background:#102434;border:1px solid #34536a;border-radius:8px;padding:11px;font-size:12px}
+@media(max-width:750px){.coach-grid{grid-template-columns:1fr}}
 .slate-head h2{margin:0}.slate-head .small{font-size:11px}
 .games{grid-template-columns:repeat(auto-fit,minmax(245px,1fr));margin:6px 0 10px;gap:8px}
 .games button{padding:9px 11px;border-radius:9px}
@@ -502,6 +516,39 @@ function tacticalAssessment(game){
  teamEvidence(A,H,away,home)+teamEvidence(H,A,home,away)+
  '<p class="small muted">Potential player impact: attempts generated can support shots; attempts faced may create blocks. Individual role, matchups and deployment need separate verified evidence before attributing a causal effect or projecting a scoring result.</p></div>';
 }
+function coachIntelligence(game){
+ const sources=DATA.coaching_profiles;
+ if(!sources||sources.as_of!==DATA.slate_date_eastern){
+  return '<div class="coach-status"><strong>Coaching intelligence requires a source-matched slate.</strong> '+
+  'Verified coach and system profiles were not captured for this slate. No older team identity or system is carried forward.</div>';
+ }
+ const away=game.game.away,home=game.game.home;
+ const A=sources.teams?.[away],H=sources.teams?.[home];
+ if(!A||!H)return '<div class="coach-status">At least one coaching profile lacks verified sources for this slate.</div>';
+ const card=(code,p)=>'<div class="coach-profile"><h4>'+esc(code)+' · '+esc(p.name)+'</h4>'+
+  '<div class="coach-style">'+esc(p.style)+'</div><p>'+esc(p.commentary)+'</p>'+
+  '<p><strong>What to test in the numbers:</strong> '+esc(p.implication)+'</p>'+
+  '<div class="coach-source">Source: <a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+
+  esc(p.source_title)+'</a></div></div>';
+ const aCF=verifiedRate(game.away_team?.l10,'cf60'),hCA=verifiedRate(game.home_team?.l10,'ca60');
+ const hCF=verifiedRate(game.home_team?.l10,'cf60'),aCA=verifiedRate(game.away_team?.l10,'ca60');
+ const aHD=verifiedRate(game.away_team?.l10,'hdf60'),hHA=verifiedRate(game.home_team?.l10,'hda60');
+ const hHD=verifiedRate(game.home_team?.l10,'hdf60'),aHA=verifiedRate(game.away_team?.l10,'hda60');
+ const comparisons=[];
+ if(aCF!==null&&hCA!==null)comparisons.push(away+' generates '+aCF.toFixed(1)+' Corsi attempts/60; '+home+' concedes '+hCA.toFixed(1)+'/60');
+ if(hCF!==null&&aCA!==null)comparisons.push(home+' generates '+hCF.toFixed(1)+' Corsi attempts/60; '+away+' concedes '+aCA.toFixed(1)+'/60');
+ if(aHD!==null&&hHA!==null)comparisons.push(away+' creates '+aHD.toFixed(1)+' high-danger chances/60; '+home+' allows '+hHA.toFixed(1)+'/60');
+ if(hHD!==null&&aHA!==null)comparisons.push(home+' creates '+hHD.toFixed(1)+' high-danger chances/60; '+away+' allows '+aHA.toFixed(1)+'/60');
+ return '<div class="coach-intel"><h3>Coaching systems · sourced matchup intelligence</h3>'+
+  '<p class="small muted">As-of '+esc(sources.as_of)+' · Confirmed coach identities and published priorities. Strategic intentions are not proof of successful execution or current player deployment.</p>'+
+  '<div class="coach-grid">'+card(away,A)+card(home,H)+'</div>'+
+  '<div class="coach-tactical-crossover"><strong>System-versus-system assessment</strong>'+
+  '<p>'+esc(away)+' aims to '+esc(A.style.toLowerCase())+'; '+esc(home)+' emphasizes '+esc(H.style.toLowerCase())+
+  '. Those priorities can create different zones of shot volume and chance quality. Recent 5v5 evidence:</p>'+
+  (comparisons.length?'<ul>'+comparisons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':
+  '<p class="muted">Comparable verified 5v5 rates are unavailable.</p>')+
+  '<p class="small muted">Research implication: pressure may favour shot attempts or defending blocks; only verified role/TOI and the measured Corsi/Fenwick/xG splits can support individual opportunity research. No implied scoring probabilities.</p></div></div>';
+}
 function renderProtectedSections(game){
  const away=game.game.away,home=game.game.home;
  const pressure=game.all_situations_pressure||{};
@@ -523,8 +570,7 @@ function renderProtectedSections(game){
  (notes.length?'<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="small muted">No verified comparison notes available.</p>')+
  (signals.length?'<details><summary>Offense-versus-defense pressure signals</summary><ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'')+
  tacticalAssessment(game)+
- '<div class="coach-status"><strong>Coaching style &amp; system matchup — verification required.</strong> '+
- 'The existing source snapshot does not verify head coach, forecheck, neutral-zone scheme, defensive coverage or deployment. No coach/system narrative is generated from assumptions. Add dated, sourced coach profiles before enabling tactical commentary.</div>'+
+ coachIntelligence(game)+
  '<p class="small muted">Descriptive historical comparisons, not calibrated probabilities, odds analysis or betting advice.</p></div>';
 }
 
@@ -634,6 +680,13 @@ def main():
     backtest_path=Path(args.backtest)
     if backtest_path.exists():
         data["backtest_results"]=json.loads(backtest_path.read_text(encoding="utf-8"))
+    # Sourced coach analysis is snapshot-scoped: never silently reuse old coaching
+    # assertions for a future slate or a team with an unverified new coach.
+    coach_path=Path(__file__).resolve().parents[1]/"data/coaching_sources_2026-11-15.json"
+    if data.get("slate_date_eastern")=="2026-11-15" and coach_path.exists():
+        profiles=json.loads(coach_path.read_text(encoding="utf-8"))
+        if profiles.get("as_of")=="2026-11-15":
+            data["coaching_profiles"]=profiles
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(render(data),encoding="utf8")
     print(f"Offline matchup screen generated: {dest} ({dest.stat().st_size:,} bytes)")
