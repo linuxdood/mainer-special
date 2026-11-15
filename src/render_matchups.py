@@ -14,6 +14,15 @@ button{padding:9px 12px;background:#1c334b;border:1px solid #43607e;border-radiu
 button.active{background:#2e587d;border-color:#8ccafa}
 .kpis,.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:1px solid #35495f;background:#192a3c;padding:15px;border-radius:9px}
 .badge{font-size:11px;color:#b8d1e8;border:1px solid #47617b;padding:3px 6px;border-radius:6px}.warn{color:#edc484}
+.teams-tile{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:7px 0}
+.club{display:flex;align-items:center;gap:9px;min-width:0;font-weight:700;font-size:18px}
+.club img{width:42px;height:42px;object-fit:contain;flex-shrink:0}
+.club.road{flex-direction:row-reverse}.versus{font-size:11px;color:#9bb0c4}
+.formline{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 12px;align-items:center}
+.formlabel{font-size:11px;color:#a4bbcb;margin-right:3px}
+.formtoken{display:inline-flex;align-items:center;justify-content:center;font-size:10px;width:24px;height:23px;border-radius:5px;font-weight:750}
+.formtoken.W{background:#214b3f;color:#79e9bc}.formtoken.L{background:#562c33;color:#ffc0cb}.formtoken.OTL{background:#544527;color:#ffe6a3}
+.formmissing{font-size:11px;color:#bbcad9}
 table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:7px;border-bottom:1px solid #304154}th{color:#b9c9da}td.num{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:12px}.scroll{overflow-x:auto}.stat{display:inline-block;min-width:90px;padding:7px;background:#1a324a;border-radius:7px;margin:4px 6px 4px 0}
 @media(max-width:620px){.kpis,.cards{grid-template-columns:1fr}}
@@ -36,6 +45,17 @@ function profile(team,code,label){
  const rows=[['xGF/60','xgf60'],['xGA/60','xga60'],['Corsi for/60','cf60'],['Corsi against/60','ca60'],['Fenwick for/60','ff60'],['Fenwick against/60','fa60'],['High-danger for/60','hdf60'],['High-danger against/60','hda60']];
  return '<div class="card"><h3>'+esc(code)+' • '+label+'</h3><p class="small muted">L10 '+esc(w.first_date||'')+' to '+esc(w.last_date||'')+'</p><div class="scroll"><table><thead><tr><th>5v5 stat</th><th>L5</th><th>L10</th></tr></thead><tbody>'+rows.map(([name,key])=>'<tr><td>'+name+'</td><td>'+(typeof l5?.[key]==='number'?l5[key].toFixed(2):'—')+'</td><td>'+(typeof w?.[key]==='number'?w[key].toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table></div></div>';
 }
+function logo(code,src,road=false){
+ const image=src?'<img src="'+esc(src)+'" alt="'+esc(code)+' team logo" loading="eager">':'';
+ return '<div class="club'+(road?' road':'')+'">'+image+'<span>'+esc(code)+'</span></div>';
+}
+function formstrip(items,code){
+ if(!items||items.length!==10)return '<div class="formline"><span class="formlabel">'+esc(code)+' L10</span><span class="formmissing">Unverified or incomplete — no result strip</span></div>';
+ const record={W:0,L:0,OTL:0};
+ for(const item of items)record[item.result]=(record[item.result]||0)+1;
+ return '<div class="formline"><span class="formlabel">'+esc(code)+' L10 · '+record.W+'-'+record.L+'-'+record.OTL+'</span>'+
+ items.map(x=>'<span class="formtoken '+esc(x.result)+'" title="'+esc(x.date+' vs '+x.opponent+' · '+x.score+' ('+x.finish+')')+'">'+esc(x.result==='OTL'?'OT':x.result)+'</span>').join('')+'</div>';
+}
 const labels={sog2:'2+ shots',blocks2:'2+ blocks',points1:'1+ point',assists1:'1+ assist'};
 function roster(items){
  if(!items.length)return '<p class="muted">No screened candidates in this snapshot.</p>';
@@ -43,13 +63,17 @@ function roster(items){
  items.map(p=>'<tr><td>'+esc(p.player)+'</td><td>'+esc(labels[p.market]||p.market)+'</td><td>'+p.l10_hits+'/'+p.l10_games+'</td><td>'+(p.l5_hits===null?'—':p.l5_hits+'/'+p.l5_games)+'</td><td>'+esc(p.opponent_5v5_column)+': '+(typeof p.opponent_5v5_value==='number'?p.opponent_5v5_value.toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function render(){
- $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+esc(x.game.away)+' @ '+esc(x.game.home)+' • '+dateFmt(x.game.start_utc)+'</button>').join('');
+ $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+esc(x.game.away)+' @ '+esc(x.game.home)+' • '+dateFmt(x.game.start_utc)+
+ '<span class="small" style="display:block;opacity:.85">'+(x.last10_form?.away?.length===10?'L10 ✓':'L10 ?')+' / '+(x.last10_form?.home?.length===10?'L10 ✓':'L10 ?')+'</span></button>').join('');
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
  if(!DATA.games.length){$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
  const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
  const signals=[...game.tactical_signals.away_attacking_home.map(x=>g.away+': '+x),...game.tactical_signals.home_attacking_away.map(x=>g.home+': '+x)];
- $('report').innerHTML='<section class="panel"><h2>'+esc(g.away)+' @ '+esc(g.home)+' <span class="badge">'+esc(g.game_state)+'</span></h2><p class="muted">'+dateFmt(g.start_utc)+' ET · '+esc(g.venue||'Venue unavailable')+'</p>'+warning+
+ $('report').innerHTML='<section class="panel"><div class="teams-tile">'+logo(g.away,game.team_logos?.away)+
+ '<span class="versus">@</span>'+logo(g.home,game.team_logos?.home,true)+'</div>'+
+ '<p class="muted">'+dateFmt(g.start_utc)+' ET · '+esc(g.venue||'Venue unavailable')+' · <span class="badge">'+esc(g.game_state)+'</span></p>'+
+ formstrip(game.last10_form?.away,g.away)+formstrip(game.last10_form?.home,g.home)+warning+
  '<div class="kpis">'+profile(game.away_team,g.away,'Away')+profile(game.home_team,g.home,'Home')+'</div>'+
  '<h3 style="margin-top:16px">Tactical contrasts</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No threshold-based contrast met the defined gates. This is not a prediction of a low-event game.</p>')+
  '</section><section class="panel"><h2>Historical player-opportunity screen</h2><p class="small muted">Shortlist: ≥6 hits in the last 10 recorded games. Sorted by historical hits. NOT a projected hit rate or value-bet ranking.</p>'+
