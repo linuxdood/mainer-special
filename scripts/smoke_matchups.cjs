@@ -30,6 +30,7 @@ assert(element('intro').innerHTML.includes('Snapshot overview'),'Compact snapsho
 assert(element('slate-date').textContent.includes(data.slate_date_eastern),'Slate date not rendered');
 assert(html.indexOf('id="match-form"')<html.indexOf('id="contextual-matchup-lens"'),'Selected L10 form must precede flagship lens');
 assert(html.indexOf('id="report"')<html.indexOf('id="recent-tactical-pressure"'),'Recent pressure must follow player intelligence');
+assert(html.includes('background:linear-gradient(180deg,#aebdc9'),'Lighter contrast-corrected outer canvas missing');
 if(data.backtest_results){
  assert(element('validation').innerHTML.includes('Prospective screening audit'),'Retrospective audit panel missing');
  assert(element('validation').innerHTML.includes('Verified outcomes'),'Outcome tally missing');
@@ -79,12 +80,13 @@ if(data.games_upcoming){
   assert(element('protected-pressure').innerHTML.includes('No rolling values inferred'),'Missing source should not fabricate pressure data');
  }
  assert(element('protected-lens').innerHTML.includes('lens-pair'),'Contextual team comparison not rendered');
- assert(element('protected-interpretation').innerHTML.includes('Coaching style &amp; system matchup'),'Coaching verification gate missing');
+ assert(element('protected-interpretation').innerHTML.includes('Coaching systems · sourced matchup intelligence'),'Sourced coaching analysis missing');
  assert(element('protected-interpretation').innerHTML.includes('Corsi:') || element('protected-interpretation').innerHTML.includes('complete L10 5v5 team profiles unavailable'),'Evidence-gated Corsi explanation missing');
  assert(element('report').innerHTML.includes('id="player-search"'),'Historical candidate search missing');
  assert(element('report').innerHTML.includes('id="player-team"'),'Historical candidate team filter missing');
  assert(element('report').innerHTML.includes('Cross-market opportunities'),'Cross-market intelligence missing');
- assert(element('protected-interpretation').innerHTML.includes('No coach/system narrative is generated from assumptions'),'Coaching safeguard missing');
+ assert(element('protected-interpretation').innerHTML.includes('Source: <a href='),'Coaching primary-source links missing');
+ assert(element('protected-interpretation').innerHTML.includes('System-versus-system assessment'),'Coaching tactical crossover missing');
 
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
  assert(element('report').innerHTML.includes('data-market="sog2"'),'Player market filter missing');
