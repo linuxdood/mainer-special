@@ -25,6 +25,30 @@ vm.runInNewContext(executable,{document:{getElementById:element},Date,JSON,Numbe
                    {timeout:3000,filename:'Mainer_Special_Matchups.inline.js'});
 assert(element('intro').innerHTML.includes('upcoming games'),'Intro did not render');
 if(data.games_upcoming){
+ assert(element('shortlist').innerHTML.includes('Daily research shortlist'),'Cross-slate shortlist missing');
+ const entries=data.slate_shortlist||[];
+ const chips=(element('shortlist').innerHTML.match(/class="slate-pick"/g)||[]).length;
+ assert.equal(chips,entries.length,'Shortlist must render one card per verified candidate');
+ assert(entries.length<=8,'Shortlist must remain compact');
+ const games=new Map(),markets=new Map(),players=new Set();
+ for(const row of entries){
+   assert.equal(data.games[row.game_index].game.id,row.game_id,'Shortlist game link incorrect');
+   assert.equal(data.games[row.game_index].data_status,'ready','Stale matchup entered shortlist');
+   assert(row.l10_games===10&&row.l10_hits>=6,'Shortlist history threshold invalid');
+   games.set(row.game_index,(games.get(row.game_index)||0)+1);
+   markets.set(row.market,(markets.get(row.market)||0)+1);
+   const key=row.team+':'+row.source_player_id;
+   assert(!players.has(key),'Duplicate player across markets in shortlist');
+   players.add(key);
+ }
+ assert([...games.values()].every(x=>x<=2),'More than two candidates per game');
+ assert([...markets.values()].every(x=>x<=3),'More than three candidates per market');
+ if(entries.length){
+   assert(element('shortlist').innerHTML.includes('data-shortlist-game="'),'Drill-down controls absent');
+   assert(element('shortlist').innerHTML.includes('Inspect matchup'),'Drill-down button missing');
+ }
+}
+if(data.games_upcoming){
  assert(element('choices').innerHTML.includes('button'),'Game-selector buttons missing');
  assert(element('report').innerHTML.includes('Player opportunity intelligence'),'Matchup detail panel missing');
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
