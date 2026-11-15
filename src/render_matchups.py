@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
 const DATA=JSON.parse(document.getElementById('snapshot').textContent);
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;':'&quot;',"'":'&#39;'}[c]));
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selected=0;
 const dateFmt=x=>new Date(x).toLocaleString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'});
 document.getElementById('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source snapshot '+DATA.data_snapshot_as_of+' • Data collection '+DATA.generated_at_utc;
