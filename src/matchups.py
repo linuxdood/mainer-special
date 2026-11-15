@@ -77,6 +77,57 @@ def classify_for_shots(off: dict, defensive: dict, peers: dict) -> list[str]:
                            "(higher against means more permissive)")
     return signals
 
+def assess_matchup(away5: dict|None, home5: dict|None,
+                   away_l5: dict|None, home_l5: dict|None,
+                   away_form: list|None, home_form: list|None,
+                   away: str, home: str) -> dict:
+    """Descriptive, auditable comparison; NOT a prediction or estimated win probability."""
+    if not away5 or not home5:
+        return {"status":"insufficient_data","lean":None,"notes":[]}
+    notes=[]
+    # Compare direct, directionally interpretable 5v5 team metrics.
+    comparable=[
+        ("xg_share","expected-goal share",True,0.06),
+        ("xgf60","expected goals generated per 60",True,0.50),
+        ("xga60","expected goals conceded per 60",False,0.50),
+    ]
+    advantages={away:0,home:0}
+    for key,label,higher,threshold in comparable:
+        av=away5.get(key)
+        hv=home5.get(key)
+        if not isinstance(av,(int,float)) or not isinstance(hv,(int,float)):
+            continue
+        # positive means home team is better
+        delta=(hv-av) if higher else (av-hv)
+        if abs(delta)>=threshold:
+            favored=home if delta>0 else away
+            advantages[favored]+=1
+            if key=="xg_share":
+                notes.append(f"L10 5v5 {label}: {home} {hv*100:.1f}% vs {away} {av*100:.1f}%")
+            else:
+                notes.append(f"L10 5v5 {label}: {home} {hv:.2f} vs {away} {av:.2f}")
+    for code, form in ((away,away_form),(home,home_form)):
+        if form and len(form)==10:
+            last5=form[-5:]
+            wins=sum(x.get("result")=="W" for x in last5)
+            losses=sum(x.get("result")=="L" for x in last5)
+            otl=sum(x.get("result")=="OTL" for x in last5)
+            notes.append(f"{code} recent form: {wins}-{losses}-{otl} over last 5 games")
+    # Trends are context: an L5 downturn can undercut L10 superiority.
+    for code, recent in ((away,away_l5),(home,home_l5)):
+        if recent and isinstance(recent.get("xg_share"),(int,float)) and recent["xg_share"]<0.5:
+            notes.append(f"{code} L5 5v5 xG share is below 50% ({recent['xg_share']*100:.1f}%)")
+    away_score,home_score=advantages[away],advantages[home]
+    if home_score>=2 and home_score>away_score:
+        lean=home
+    elif away_score>=2 and away_score>home_score:
+        lean=away
+    else:
+        lean=None
+    return {"status":"descriptive_only","lean":lean,"advantages":advantages,
+            "notes":notes,
+            "limitations":"Not a win probability, betting recommendation, or home/away-adjusted model. Goalies, injuries, lineups, and odds unverified."}
+
 def choose_players(players: list[dict], team: str, opponent: str,
                    team_5v5: dict|None, opp_5v5: dict|None, peers: dict,
                    limit: int=14) -> list[dict]:
@@ -152,6 +203,11 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
                  "tactical_signals":{
                    "away_attacking_home":classify_for_shots(away5,home5,peers) if data_ready else [],
                    "home_attacking_away":classify_for_shots(home5,away5,peers) if data_ready else []},
+                 "matchup_assessment":assess_matchup(
+                     away5,home5,a.get("l5"),h.get("l5"),
+                     assets["teams"].get(game["away"]),assets["teams"].get(game["home"]),
+                     game["away"],game["home"]) if data_ready else
+                     {"status":"insufficient_data","lean":None,"notes":[]},
                  "player_opportunities":{
                    game["away"]:choose_players(snapshot["players"],game["away"],game["home"],away5,home5,peers) if data_ready else [],
                    game["home"]:choose_players(snapshot["players"],game["home"],game["away"],home5,away5,peers) if data_ready else []},
