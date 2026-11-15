@@ -13,6 +13,7 @@ from src.team_assets import collect as collect_team_assets
 from src.deployment import gather as gather_deployment
 from src.situational_toi import gather_situational
 from src.momentum import classify_momentum
+from src.shortlist import shortlist as build_shortlist
 
 NHL_SCORE="https://api-web.nhle.com/v1/score"
 EASTERN=ZoneInfo("America/Toronto")
@@ -349,6 +350,8 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
             "screening_definition":"at least 6/10 observed hits; not a prediction, recommendation, or bet",
             "team_asset_audit":assets["audit"],
             "deployment_audit":(usage_data or {}).get("audit",{"status":"unavailable"}),
+            "slate_shortlist":build_shortlist(out),
+            "slate_shortlist_method":"Up to 8 historical player-market screens: evidence alignment, usage momentum, then observed L10/L5; maximum 2 per matchup, 3 per market, 1 per player. No odds or projected probabilities.",
             "games":out,"games_upcoming":len(out)}
 
 def main():
