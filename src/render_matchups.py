@@ -363,48 +363,47 @@ function renderValidation(){
  (rows?'<div class="backtest-results"><table><thead><tr><th>ET date</th><th>Player</th><th>Matchup</th><th>Market</th><th>Outcome</th><th>Actual</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
  '</details></section>';
 }
+let shortlistMarket='all';
+let shortlistMinimum=6;
 function renderSlateShortlist(){
- const entries=DATA.slate_shortlist||[];
- if(!DATA.games.length){
-   $('shortlist').innerHTML='';
-   return;
- }
- const html=entries.length?'<div class="slate-brief-grid">'+entries.map(p=>{
+ const all=DATA.slate_shortlist||[];
+ if(!DATA.games.length){$('shortlist').innerHTML='';return;}
+ const filtered=all.filter(p=>(shortlistMarket==='all'||p.market===shortlistMarket)&&p.l10_hits>=shortlistMinimum);
+ const buttons=[['all','All'],['sog2','Shots'],['blocks2','Blocks'],['points1','Points'],['assists1','Assists']];
+ const tabs=buttons.map(([key,label])=>'<button type="button" data-short-market="'+key+'" class="'+(shortlistMarket===key?'active':'')+'">'+label+'</button>').join('');
+ const rows=filtered.map(p=>{
    const game=DATA.games[p.game_index];
    if(!game||game.game.id!==p.game_id)return '';
    const l5=typeof p.l5_hits==='number'?p.l5_hits+'/'+p.l5_games:'—';
-   const opp=typeof p.opponent_percentile==='number'
-     ?esc(p.opponent_metric)+' · P'+Number(p.opponent_percentile).toFixed(0)
-     :'Opponent context unavailable';
-   return '<article class="slate-pick">'+
-     '<div class="slate-pick-top"><span class="slate-pick-game">'+esc(p.away)+' @ '+esc(p.home)+'</span>'+
-     '<span class="player-market">'+esc(labels[p.market]||p.market)+'</span></div>'+
-     '<div class="slate-pick-name">'+playerTierIcon(p.evidence_tier)+'<span>'+esc(p.player)+'</span></div>'+
-     '<div class="slate-pick-meta"><span>L10 '+p.l10_hits+'/'+p.l10_games+'</span><span>L5 '+l5+'</span>'+
-     '<span>'+opp+'</span></div>'+
-     '<div class="slate-pick-footer">'+momentumBadge({level:p.momentum})+
-     '<button type="button" data-shortlist-game="'+p.game_index+'" data-shortlist-market="'+esc(p.market)+'"'+
-     ' aria-label="Inspect '+esc(p.player)+' '+esc(labels[p.market]||p.market)+' in '+esc(p.away)+' at '+esc(p.home)+'">Inspect matchup</button></div>'+
-     '</article>';
- }).join('')+'</div>':
- '<div class="slate-empty">No eligible historical candidates in the current upcoming slate. Nothing is fabricated for unavailable games.</div>';
- $('shortlist').innerHTML='<section class="slate-brief"><div class="slate-brief-head"><div>'+
- '<h2>Daily research shortlist</h2>'+
- '<p class="muted small">A balanced cross-slate starting point. Select any candidate to inspect the full player history and matchup context.</p></div>'+
- '<span class="badge">'+entries.length+' candidates</span></div>'+html+
- '<p class="slate-help">Selection: evidence tier, momentum, then historical L10/L5 consistency. One per player; at most two per matchup and three per market, with one per eligible matchup first. These are research leads, not ranked bet values. Odds, lineups and starting goalies are not verified.</p></section>';
+   const opp=typeof p.opponent_percentile==='number'?'P'+Number(p.opponent_percentile).toFixed(0):'—';
+   return '<tr class="slate-pick"><td><div class="slate-pick-name">'+playerTierIcon(p.evidence_tier)+'<span>'+esc(p.player)+'</span></div></td>'+
+    '<td>'+esc(p.away)+' @ '+esc(p.home)+'</td><td><span class="player-market">'+esc(labels[p.market]||p.market)+'</span></td>'+
+    '<td>'+p.l10_hits+'/'+p.l10_games+'</td><td>'+l5+'</td><td>'+opp+'</td><td>'+momentumBadge({level:p.momentum})+'</td>'+
+    '<td><button type="button" data-shortlist-game="'+p.game_index+'" data-shortlist-market="'+esc(p.market)+'">Inspect matchup</button></td></tr>';
+ }).join('');
+ $('shortlist').innerHTML='<section class="slate-brief"><div class="slate-brief-head"><div><h2>Daily research shortlist</h2>'+
+ '<p class="muted small">Slate-wide research leads. The event buttons filter observed candidates; the threshold controls historical L10 hits, not sportsbook lines.</p></div>'+
+ '<span class="badge">'+filtered.length+' / '+all.length+' candidates</span></div>'+
+ '<div class="shortlist-toolbar" aria-label="Shortlist research event">'+tabs+
+ '<label class="small muted" for="shortlist-minimum">L10 minimum</label><select id="shortlist-minimum" aria-label="Minimum historical L10 hits">'+
+ [6,7,8,9,10].map(n=>'<option value="'+n+'"'+(shortlistMinimum===n?' selected':'')+'>'+n+'/10</option>').join('')+'</select></div>'+
+ (rows?'<div class="shortlist-scroll"><table class="shortlist-table"><thead><tr><th>Player</th><th>Matchup</th><th>Event</th><th>L10</th><th>L5</th><th>Opp.</th><th>Momentum</th><th>Details</th></tr></thead><tbody>'+rows+'</tbody></table></div>':
+ '<p class="slate-empty">No eligible historical shortlist candidates for this filter. No additional candidates inferred.</p>')+
+ '<p class="slate-help">Selected prospectively: evidence tier, opportunity momentum and observed consistency; max 8, max 2 per game, max 3 per market, once per player. Not probabilities or betting recommendations.</p></section>';
+ $('shortlist').querySelectorAll('button[data-short-market]').forEach(button=>{
+  button.onclick=()=>{shortlistMarket=button.dataset.shortMarket;renderSlateShortlist()};
+ });
+ const minimum=$('shortlist-minimum');
+ if(minimum)minimum.onchange=()=>{shortlistMinimum=Number(minimum.value);renderSlateShortlist()};
  $('shortlist').querySelectorAll('button[data-shortlist-game]').forEach(button=>{
-   button.onclick=()=>{
-     const index=Number(button.dataset.shortlistGame);
-     if(!Number.isInteger(index)||index<0||index>=DATA.games.length)return;
-     selected=index;
-     marketFilter=button.dataset.shortlistMarket;
-     render();
-     $('report').scrollIntoView?.({behavior:'smooth',block:'start'});
-   };
+  button.onclick=()=>{
+   const index=Number(button.dataset.shortlistGame);
+   if(!Number.isInteger(index)||index<0||index>=DATA.games.length)return;
+   selected=index;marketFilter=button.dataset.shortlistMarket;
+   render();$('report').scrollIntoView?.({behavior:'smooth',block:'start'});
+  };
  });
 }
-
 const PROTECTED_METRICS=[
  ['xgf60','Expected goals for / 60',5],
  ['xga60','Expected goals conceded / 60',5],
