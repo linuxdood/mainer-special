@@ -12,6 +12,7 @@ from src.collect import canonical, fetch
 from src.team_assets import collect as collect_team_assets
 from src.deployment import gather as gather_deployment
 from src.situational_toi import gather_situational
+from src.momentum import classify_momentum
 
 NHL_SCORE="https://api-web.nhle.com/v1/score"
 EASTERN=ZoneInfo("America/Toronto")
@@ -252,6 +253,7 @@ def choose_players(players: list[dict], team: str, opponent: str,
             team_p=percent_rank(aval,peers.get(offensive_col,[]))
             screening=screen_player_evidence(ten,five,opp_p,team_p,market)
             usage=(deployment or {}).get(f"{team}:{player['source_player_id']}")
+            momentum=classify_momentum(player,usage)
             grouped[market].append({
                 "player":player["player"],"source_player_id":player["source_player_id"],
                 "team":team,"opponent":opponent,"market":market,
@@ -265,6 +267,7 @@ def choose_players(players: list[dict], team: str, opponent: str,
                 "own_team_league_percentile":team_p,
                 "screening":screening,
                 "deployment":usage,
+                "opportunity_momentum":momentum,
                 "opportunity_notes":[
                     "History threshold: at least 6 of last 10 recorded appearances",
                     "Opponent and own-team 5v5 rates are contextual, not player-level predictions",
