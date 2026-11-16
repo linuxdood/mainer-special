@@ -160,6 +160,8 @@ def main() -> None:
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Daily briefing ready: {result['ready_for_auto_publish']}; "
           f"issues: {len(result['issues'])}; report: {output}")
+    if not result["ready_for_auto_publish"]:
+        print(json.dumps({"readiness_issues": result["issues"], "teams": result["teams"]}, ensure_ascii=False))
     if args.require_complete and not result["ready_for_auto_publish"]:
         raise SystemExit("Incomplete daily briefing: publication blocked")
 
