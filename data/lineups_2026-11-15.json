@@ -7,7 +7,7 @@
     "publisher": "NHL.com",
     "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season"
   },
-  "notes": "The forward/defense 5v5 combinations and goaltenders are projected from NHL.com's dated report. The separate special-teams units reflect observed previous-game on-ice groupings from daily.hockey, not tonight's confirmed units. Each PP and PK unit is shown even when previous-game evidence is incomplete. No guess is used to fill missing units.",
+  "notes": "The forward/defense 5v5 combinations and goaltenders are projected from NHL.com's dated report. The separate special-teams units reflect observed previous-game on-ice groupings from daily.hockey, not tonight's confirmed units. Each PP and PK unit is shown even when previous-game evidence is incomplete. No guess is used to fill missing units. Florida PP2 is a separately labelled projection from IHM because the prior game source did not list an observed second power-play unit.",
   "teams": {
     "EDM": {
       "forwards": [
@@ -212,7 +212,13 @@
           "Sam Reinhart",
           "Seth Jones"
         ],
-        null,
+        [
+          "Sam Bennett",
+          "Eetu Luostarinen",
+          "Lars Eller",
+          "Anton Lundell",
+          "Aaron Ekblad"
+        ],
         [
           "Eetu Luostarinen",
           "Anton Lundell",
@@ -231,7 +237,15 @@
         "observed_date": "2026-11-14",
         "source_title": "Lines from last game: Power play and Penalty kill",
         "source_url": "https://daily.hockey/games/2026020327/fla-at-dal-2026-11-15",
-        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup.",
+        "unit_overrides": {
+          "PP2": {
+            "scope": "projected",
+            "source_title": "IHM projected PP2, November 15 2026",
+            "source_url": "https://icehockeyman.com/2026/11/15/nhl-projected-lineups-2026-11-15-ihm/",
+            "note": "Projection; Florida PP2 was not separately observed as a five-player unit in the previous-game source."
+          }
+        }
       }
     },
     "DAL": {
