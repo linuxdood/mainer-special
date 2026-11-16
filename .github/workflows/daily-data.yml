@@ -44,14 +44,14 @@ jobs:
         run: python -m src.render_dashboard --input data/latest.json --output dist/Mainer_Special_Data_Observatory.html
       - name: Collect official NHL pregame slate and build matchup screen
         run: python -m src.matchups --input data/latest.json --output data/matchups.json
+      - name: Independently verify current NHL skater rosters for slate
+        run: python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
       - name: Rebuild skater L10/L5 from reconciled official NHL boxscores
-        run: python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
+        run: python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --rosters dist/official_rosters.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
       - name: Re-screen matchups from independently verified player records
         run: python -m src.matchups --input dist/official_snapshot.json --output data/matchups.json
       - name: Attach time-bounded source-reviewed coaching research
         run: python -m src.verified_coaches --input data/matchups.json --output data/matchups.json
-      - name: Independently verify current NHL skater rosters for slate
-        run: python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
       - name: Capture dated, observed previous-game lineup and special-team units
         run: python -m src.observed_lineups --slate data/matchups.json --rosters dist/official_rosters.json --output dist/observed_lineups.json --audit-output dist/observed_lineups_audit.json --merge-into data/matchups.json
       - name: Audit daily briefing completeness (diagnostic, not permission to publish)
