@@ -207,6 +207,7 @@ def main():
     ap.add_argument("--rosters",required=True)
     ap.add_argument("--output",default="dist/observed_lineups.json")
     ap.add_argument("--audit-output",default="dist/observed_lineups_audit.json")
+    ap.add_argument("--merge-into",help="Optional existing slate JSON to enrich with sourced observed lines")
     args=ap.parse_args()
     slate=json.loads(Path(args.slate).read_text(encoding="utf-8"))
     rosters=json.loads(Path(args.rosters).read_text(encoding="utf-8"))
@@ -215,6 +216,11 @@ def main():
         target=Path(name)
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    if args.merge_into:
+        target=Path(args.merge_into)
+        merged=json.loads(target.read_text(encoding="utf-8"))
+        merged["lineup_profiles"]=output
+        target.write_text(json.dumps(merged,ensure_ascii=False,separators=(",", ":")),encoding="utf-8")
     print(json.dumps(audit))
 
 
