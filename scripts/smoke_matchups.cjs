@@ -85,6 +85,10 @@ if(data.games_upcoming){
  assert(html.indexOf('id="match-form"')<html.indexOf('id="lineups"'),'Lineups must follow selected matchup form');
  assert(html.indexOf('id="lineups"')<html.indexOf('id="contextual-matchup-lens"'),'Lineups must precede matchup research');
  assert(element('lineups').innerHTML.includes('Lineups · '),'Expandable lineup details missing');
+ const verifiedLineup = data.lineup_profiles?.as_of===data.slate_date_eastern &&
+   data.lineup_profiles?.teams?.[data.games[0].game.away] &&
+   data.lineup_profiles?.teams?.[data.games[0].game.home];
+ if(verifiedLineup){
  assert(element('lineups').innerHTML.includes('Projected · not confirmed'),'Projected lineup caution missing');
  assert(element('lineups').innerHTML.includes('NHL.com'),'Official lineup source attribution missing');
  assert(element('lineups').innerHTML.includes('Special teams'),'Special teams heading missing');
@@ -93,7 +97,16 @@ if(data.games_upcoming){
  assert(element('lineups').innerHTML.includes('daily.hockey'),'Special-teams source attribution missing');
  assert(element('lineups').innerHTML.includes('not tonight’s confirmed units'),'Special-teams confirmation gate missing');
  assert(element('lineups').innerHTML.includes('Goaltenders'),'Goalie rows missing');
+ }else{
+   assert(element('lineups').innerHTML.includes('No dated, source-verified projected lines'),
+          'Missing lineup provenance must fail closed visibly');
+ }
 
+
+ const verifiedCoaches = data.coaching_profiles?.as_of===data.slate_date_eastern &&
+   data.coaching_profiles?.teams?.[data.games[0].game.away] &&
+   data.coaching_profiles?.teams?.[data.games[0].game.home];
+ if(verifiedCoaches){
  assert(element('protected-interpretation').innerHTML.includes('Coaching systems · sourced matchup intelligence'),'Sourced coaching analysis missing');
  assert(element('protected-interpretation').innerHTML.includes('Corsi:') || element('protected-interpretation').innerHTML.includes('complete L10 5v5 team profiles unavailable'),'Evidence-gated Corsi explanation missing');
  assert(element('report').innerHTML.includes('id="player-search"'),'Historical candidate search missing');
@@ -101,6 +114,12 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes('Cross-market opportunities'),'Cross-market intelligence missing');
  assert(element('protected-interpretation').innerHTML.includes('Source: <a href='),'Coaching primary-source links missing');
  assert(element('protected-interpretation').innerHTML.includes('System-versus-system assessment'),'Coaching tactical crossover missing');
+ }else{
+   assert(element('protected-interpretation').innerHTML.includes('Coaching intelligence requires a source-matched slate.') ||
+          element('protected-interpretation').innerHTML.includes('lacks verified sources'),
+          'Missing coach verification must be clearly disclosed');
+ }
+
 
  assert(element('report').innerHTML.includes(data.games[0].game.away),'First matchup team missing');
  assert(element('report').innerHTML.includes('data-market="sog2"'),'Player market filter missing');
