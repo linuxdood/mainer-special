@@ -80,6 +80,15 @@ if(data.games_upcoming){
   assert(element('protected-pressure').innerHTML.includes('No rolling values inferred'),'Missing source should not fabricate pressure data');
  }
  assert(element('protected-lens').innerHTML.includes('lens-pair'),'Contextual team comparison not rendered');
+ assert(html.indexOf('id="match-form"')<html.indexOf('id="lineups"'),'Lineups must follow selected matchup form');
+ assert(html.indexOf('id="lineups"')<html.indexOf('id="contextual-matchup-lens"'),'Lineups must precede matchup research');
+ assert(element('lineups').innerHTML.includes('Lineups · '),'Expandable lineup details missing');
+ assert(element('lineups').innerHTML.includes('Projected · not confirmed'),'Projected lineup caution missing');
+ assert(element('lineups').innerHTML.includes('NHL.com'),'Official lineup source attribution missing');
+ assert(element('lineups').innerHTML.includes('Special teams'),'Special teams heading missing');
+ assert(element('lineups').innerHTML.includes('PP1 / PP2'),'Unavailable PP/PK must fail closed');
+ assert(element('lineups').innerHTML.includes('Goaltenders'),'Goalie rows missing');
+
  assert(element('protected-interpretation').innerHTML.includes('Coaching systems · sourced matchup intelligence'),'Sourced coaching analysis missing');
  assert(element('protected-interpretation').innerHTML.includes('Corsi:') || element('protected-interpretation').innerHTML.includes('complete L10 5v5 team profiles unavailable'),'Evidence-gated Corsi explanation missing');
  assert(element('report').innerHTML.includes('id="player-search"'),'Historical candidate search missing');
