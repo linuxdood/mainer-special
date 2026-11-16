@@ -47,6 +47,23 @@ jobs:
           assert all(x["status"]=="official_verified" for x in data["teams"].values()), "Live official player history incomplete"
           assert data["boxscores_requested"]>=10, "Insufficient official gamecenter coverage"
           PY
+      - name: Build and validate separately sourced official-history daily preview
+        run: |
+          python -m src.matchups --input dist/official_snapshot.json --output dist/official_matchups.json
+          python -m scripts.prepare_pr_preview --input dist/official_matchups.json --snapshot dist/official_snapshot.json --output dist/official_preview_enriched.json
+          python -m src.render_matchups --input dist/official_preview_enriched.json --backtest data/backtest_results.json --output dist/Mainer_Special_Daily_Official_Preview.html
+          node scripts/smoke_matchups.cjs dist/Mainer_Special_Daily_Official_Preview.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          slate=json.loads(Path("dist/official_matchups.json").read_text())
+          for game in slate["games"]:
+              for code, candidates in game["player_opportunities"].items():
+                  print(f"{code} official-source player market records: {len(candidates)}")
+          if slate.get("slate_date_eastern")=="2026-11-16":
+              mtl=next((g["player_opportunities"].get("MTL",[]) for g in slate["games"] if g["game"]["away"]=="MTL" or g["game"]["home"]=="MTL"),[])
+              assert mtl, "Regression: Canadiens official-source player opportunities still empty"
+          PY
       - name: Live NHL gamecenter schema compatibility (one team, historical date)
         run: |
           python - <<'PY'
@@ -58,6 +75,15 @@ jobs:
           assert windows["l5"]["complete"], "Official NHL boxscores did not reconcile a complete L5 window"
           assert windows["l10"]["complete"], "Official NHL boxscores did not reconcile a complete L10 window"
           PY
+      - name: Preserve separate official-history daily preview for visual QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-pr-daily-official-preview
+          path: |
+            dist/Mainer_Special_Daily_Official_Preview.html
+            dist/official_matchups.json
+            dist/official_player_audit.json
+          retention-days: 7
       - name: Preserve rendered preview artifact
         uses: actions/upload-artifact@v4
         with:
