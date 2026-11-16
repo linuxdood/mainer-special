@@ -238,6 +238,15 @@ header h1{font-size:23px}
 .major-section.slate-overview .major-content{padding:0}
 .major-section.slate-overview .major-summary .muted{color:#345066}
 .major-section.slate-overview .major-summary .badge{color:#23394e}
+/* These titles appear in the section headers; avoid repeating them below. */
+#section-shortlist #shortlist .slate-brief-head h2,
+#section-player-intelligence #report > .panel > h2,
+#section-validation #validation .backtest-head > strong{display:none}
+#section-shortlist #shortlist .slate-brief-head{margin-bottom:7px}
+.lineups-section.major-section{padding:0;margin:10px 0}
+.lineups-section.major-section > .major-summary{font-size:16px;list-style:none}
+.lineups-section.major-section > .major-summary h2{margin:0}
+.lineups-section.major-section > .major-content{padding:0 15px 14px}
 @media(prefers-reduced-motion:reduce){.major-summary::after{transition:none!important}}
 @media(max-width:620px){.major-section .major-summary{padding:11px 12px}.major-section .major-content{padding:0 10px 11px}.major-section.slate-overview .major-summary{flex-wrap:wrap}}
 </style></head><body>
@@ -708,11 +717,11 @@ function renderLineups(game){
   keys.map((key,i)=>(i===2?'<tr class="lineups-heading"><td colspan="3">Special teams · penalty kill</td></tr>':'')+
    '<tr class="special-team-row"><td>'+stCell(A,key,i)+'</td><td><strong>'+key+'</strong></td><td>'+stCell(H,key,i)+'</td></tr>').join('');
  const notes='<p class="small muted">Special-teams units show <strong>observed five-player/four-player combinations from each team’s most recent completed game</strong>, not tonight’s confirmed units. Where observed evidence was missing, a separately sourced projection is labelled as such. PP membership may change; PK exposure supports role context but does not predict blocked shots.</p>';
- $('lineups').innerHTML='<details class="panel lineups-section"'+(lineupsWasOpen?' open':'')+'><summary>Lineups · '+esc(away)+' vs '+esc(home)+'</summary>'+
+ $('lineups').innerHTML='<details class="major-section panel lineups-section"'+(lineupsWasOpen?' open':'')+'><summary class="major-summary"><h2>Lineups · '+esc(away)+' vs '+esc(home)+'</h2></summary><div class="major-content">'+
   '<div class="lineups-legend"><span class="badge">'+(safeDate?(previousObserved?'Observed previous game · not confirmed tonight':'Projected · not confirmed'):'Not verified')+'</span><span>'+(previousObserved?'Previous-game 5v5 and PP/PK observations; roster-listed goalies only.':'Even-strength lineup projections and latest observed special teams are sourced independently.')+'</span><span>'+source+'</span></div>'+
   '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+(safeDate&&A&&H?special:'')+'</tbody></table></div>'+
   (safeDate&&A&&H?notes:'<p class="empty-roster">Special-teams assignments unavailable without dated evidence.</p>')+
-  '<p class="small muted">'+(previousObserved?'Goalies are drawn from the current NHL team roster only, NOT from a starting-goalie prediction.':'Goalies appear in NHL.com listing order, not confirmed starting order.')+' Review scratches and updated lineup reports before game time.</p></details>';
+  '<p class="small muted">'+(previousObserved?'Goalies are drawn from the current NHL team roster only, NOT from a starting-goalie prediction.':'Goalies appear in NHL.com listing order, not confirmed starting order.')+' Review scratches and updated lineup reports before game time.</p></div></details>';
 }
 
 function renderCrossmarket(game){
