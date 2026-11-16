@@ -53,6 +53,7 @@ def _full_name(player: dict) -> str:
 def roster_map(roster: dict) -> tuple[dict,dict,list[str]]:
     jersey={}
     surnames={}
+    players=[]
     for position,category in (("F","forwards"),("D","defensemen")):
         for item in roster.get(category,[]):
             name=_full_name(item)
@@ -62,12 +63,21 @@ def roster_map(roster: dict) -> tuple[dict,dict,list[str]]:
             key=str(sweater)
             if key in jersey:
                 raise ValueError("Duplicate jersey number in NHL team roster")
-            jersey[key]=name
-            surname=normalized_name((item.get("lastName") or {}).get("default",""))
-            surnames.setdefault((surname,position),[]).append(name)
+            last=item.get("lastName") or {}
+            surname=normalized_name(last.get("default","") if isinstance(last,dict) else str(last))
+            players.append((name,key,surname,position))
+    # Two players may share an identical full display name (VAN: Elias
+    # Pettersson at forward and defense). Jersey numbers keep them distinct.
+    counts={}
+    for name,*_ in players:
+        norm=normalized_name(name)
+        counts[norm]=counts.get(norm,0)+1
+    for name,key,surname,position in players:
+        label=f"{name} (#{key})" if counts[normalized_name(name)]>1 else name
+        jersey[key]=label
+        surnames.setdefault((surname,position),[]).append(label)
     goalie_names=[_full_name(x) for x in roster.get("goalies",[]) if _full_name(x)]
     return jersey,surnames,goalie_names
-
 
 def observed_day(prefix: str, slate_date: str) -> str:
     matches=re.findall(
