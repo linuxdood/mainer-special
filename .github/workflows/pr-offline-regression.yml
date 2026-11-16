@@ -61,6 +61,7 @@ jobs:
           assert report["team_count"]==4, "Source-linked last-game lineups missing for at least one club"
           assert not report["issues"], "Prior-game lineup extraction incomplete"
           PY
+          python -m src.daily_readiness --snapshot dist/official_snapshot.json --slate dist/official_matchups_coached.json --rosters dist/official_rosters.json --history-audit dist/official_player_audit.json --output dist/daily_readiness.json --require-complete
           python -m scripts.prepare_pr_preview --input dist/official_matchups_coached.json --snapshot dist/official_snapshot.json --output dist/official_preview_enriched.json
           python -m src.render_matchups --input dist/official_preview_enriched.json --backtest data/backtest_results.json --output dist/Mainer_Special_Daily_Official_Preview.html
           node scripts/smoke_matchups.cjs dist/Mainer_Special_Daily_Official_Preview.html
@@ -117,6 +118,7 @@ jobs:
             dist/official_matchups.json
             dist/official_player_audit.json
             dist/observed_lineups_audit.json
+            dist/daily_readiness.json
           retention-days: 7
       - name: Preserve rendered preview artifact
         uses: actions/upload-artifact@v4
