@@ -109,23 +109,30 @@ def enrich(snapshot: dict, slate: dict, getter=None, min_eligible: int = 8) -> t
         if team in report["teams"]:
             continue
         missing = [g["id"] for g in games if boxes.get(g["id"]) is None]
+        # The last ten team games are non-negotiable. Earlier games are
+        # supplemental to obtain 10 *player appearances* and can be omitted
+        # if the NHL service has an isolated older schema/source failure.
+        recent_ids = {g["id"] for g in games[-10:]}
+        critical_missing = [gid for gid in missing if gid in recent_ids]
         team_entries = []
-        if len(games) >= 10 and not missing:
+        if len(games) >= 10 and not critical_missing:
             seen = set()
             for game in games:
+                if game["id"] in missing:
+                    continue
                 for entry in boxes[game["id"]]:
                     if entry["team"] != team:
                         continue
                     key = (game["id"], entry["source_player_id"])
                     if key in seen:
-                        missing.append(game["id"])
+                        critical_missing.append(game["id"])
                         break
                     seen.add(key)
                     team_entries.append(entry)
-        if missing or len(games) < 10:
+        if critical_missing or len(games) < 10:
             report["teams"][team] = {
                 "status": "incomplete", "games": len(games),
-                "unverified_game_ids": sorted(set(missing)),
+                "unverified_game_ids": sorted(set(critical_missing)),
             }
             continue
         official = player_windows(team_entries)
@@ -153,6 +160,7 @@ def enrich(snapshot: dict, slate: dict, getter=None, min_eligible: int = 8) -> t
             "status": "official_verified", "team_games": len(games),
             "players_with_l10": len(eligible),
             "official_players": len(official),
+            "older_game_ids_excluded": sorted(set(missing)),
             "last_game_date": games[-1]["date"],
         }
     result = dict(snapshot)
