@@ -61,6 +61,18 @@ No unsupported coach/system assertions, bookmaker value/odds, lineups, starting 
 - **Unpublished visual QA artifact:** `mainer-pr-daily-official-preview` ID `14255803504`, inside `Mainer_Special_Daily_Official_Preview.html`. It is not a published site; only the user can approve Sites preview/publishing. Subsequent docs commits must receive their own exact-SHA regression before release.
 - **Next:** load new artifact into existing Sites project as unpublished preview; visually verify every major section opens and closes independently, filters do not reset collapse states, expanded sections retain all prior features. Do not merge PR #1, publish, or enable production automation until authorized.
 
+## Production-hardening and Performance Lab foundation — development only (2026-11-16)
+
+**User-approved direction:** prioritize repository simplification and safe production consolidation, verified daily collection, unattended site refresh and later success notifications (Telegram/email), then a separate authenticated wager/parlay research journal. The user has visually approved the v2.6 collapsible interface; published-site version and refresh behavior remain unverified here.
+
+- Initial branch audit: `main` and `audit/sites-consolidation-v2` are diverged (**91 commits ahead, 1 behind** at audit). No destructive cleanup, merge or publication is authorized merely by documenting the plan.
+- `docs/PRODUCTION_CONSOLIDATION_PLAN.md` inventories production code, immutable historic reference files, generated data, governance and cleanup candidates. `README.md` now points to this plan and the authoritative state.
+- Strengthened the development workflow with `src.daily_readiness --require-complete`, **before** archival, page rendering or snapshot commit. Failed runs upload readiness and source diagnostics without committing an incomplete briefing.
+- Increased validation for four correctly sized source-linked PP/PK units and source-matched coaching. Both have offline failure regression tests.
+- New `src/briefing_evidence.py` freezes the first fully validated pregame research record per ET slate into `data/research_evidence/YYYY-MM-DD.json`, recording full screened matchup candidates, team context, dated lineup and coaching evidence, source metadata, plus an integrity SHA-256. No postgame hindsight substitution; no user wagers or private data stored here. Distinct from the existing shortlist-only `data/pregame_archive/`.
+- **Not yet deployed**: this is all on the development branch. The exact CI result of the latest head and actual production/Sites deployment must be independently checked before release.
+- **Next implementation gate:** reconcile the diverged branches, run the full data pipeline on a staging merge candidate, resolve no-game slate handling and schedule reliability, and separately verify an unattended Sites data delivery mechanism. Notifications must reflect a **verified page refresh**, not simply an Actions green check.
+
 ## Next authorized objective
 
 **Governance safeguards completed (2026-11-16):** Authoritative state, protected-feature and release-history docs, automated contract checks, and corrected PR metadata are in the development branch. The live site was not modified by governance work.
