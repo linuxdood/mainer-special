@@ -15,6 +15,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 | Production-hardening & future Performance Lab foundation | 2026-11-16 | Dev commit `9464d16fb1dda816dcfce3bd6149adc60d949b82`; successful [#43944933400](https://github.com/linuxdood/mainer-special/actions/runs/43944933400), **88 Python tests**, daily readiness 0 issues | **No Sites publication; development branch only** | Inventory and README cleanup, mandatory fail-closed completeness gate, stronger PP/PK/coach provenance and first verified pregame immutable evidence archive |
 | Governance handoff reconciliation | 2026-11-16 | Documentation updates after production-hardening baseline; verify latest exact HEAD and associated CI before advancing release | **Documentation only; not deployed** | Restores accurate approved v2.6, source milestone, pending automation and user-requested Performance Lab scope to permanent change log |
 
+| Canonical ChatGPT instructions and project bootstrap | 2026-11-16 | `docs/AI_PROJECT_INSTRUCTIONS.md` added on development branch and linked from README and PROJECT_STATE; latest exact-commit CI must be checked | **Governance only; not published** | Full instructions version-controlled in GitHub; short Project Instructions direct new conversations to fetch and verify the authoritative state |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
