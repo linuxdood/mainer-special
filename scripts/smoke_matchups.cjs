@@ -24,9 +24,20 @@ function element(id){
  return elements.get(id);
 }
 element('snapshot').textContent=dataTag[2];
-vm.runInNewContext(executable,{document:{getElementById:element},Date,JSON,Number,String,Array,Object,Math},
-                   {timeout:3000,filename:'Mainer_Special_Matchups.inline.js'});
+const sandbox={document:{getElementById:element},Date,JSON,Number,String,Array,Object,Math};
+vm.createContext(sandbox);
+vm.runInContext(executable,sandbox,{timeout:3000,filename:'Mainer_Special_Matchups.inline.js'});
 assert(element('intro').innerHTML.includes('Snapshot overview'),'Compact snapshot summary missing');
+const majorSections=['section-slate','section-shortlist','section-selected-matchup',
+ 'contextual-matchup-lens','matchup-interpretation','section-player-intelligence',
+ 'recent-tactical-pressure','section-validation'];
+for(const id of majorSections){
+ const match=html.match(new RegExp('<details\\\\s+open\\\\s+class="[^"]*major-section[^"]*"\\\\s+id="'+id+'"'));
+ assert(match,'Major section '+id+' must start expanded and be independently collapsible');
+}
+assert(html.includes('class="major-summary"'),'Major section summary controls missing');
+assert(html.includes(':focus-visible'),'Keyboard focus treatment missing for section summary');
+
 assert(element('slate-date').textContent.includes(data.slate_date_eastern),'Slate date not rendered');
 assert(html.indexOf('id="match-form"')<html.indexOf('id="contextual-matchup-lens"'),'Selected L10 form must precede flagship lens');
 assert(html.indexOf('id="report"')<html.indexOf('id="recent-tactical-pressure"'),'Recent pressure must follow player intelligence');
@@ -166,5 +177,14 @@ if(data.games_upcoming){
  }
 }else{
  assert(element('report').innerHTML.includes('No upcoming'),'No-game state did not render');
+}
+if(data.games_upcoming){
+ assert(element('lineups').innerHTML.includes('lineups-section" open'),
+        'Lineups must start expanded');
+ // Re-rendering player filters or changing matchups must not reopen a read/collapsed lineup.
+ element('lineups').querySelector=()=>({open:false});
+ vm.runInContext('render()',sandbox,{timeout:3000});
+ assert(!element('lineups').innerHTML.includes('lineups-section" open'),
+        'Collapsed lineup lost its state after a matchup re-render');
 }
 console.log(`PASS: HTML JavaScript executes; ${data.games_upcoming} games; report rendered; ${html.length} chars`);
