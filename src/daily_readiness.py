@@ -1,0 +1,161 @@
+"""Fail-closed, source-aware prepublication audit for daily NHL briefings.
+
+The collector and the approved v2.5 renderer have separate responsibilities.
+A green collector run does NOT establish a complete player/lineup/coach briefing.
+This module produces a machine-readable coverage report; only a separately
+approved publishing job should treat ready_for_auto_publish=True as permission
+to deploy. Never infer a role, a coach, or a roster member from a prior date.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+
+UNITS = ("PP1", "PP2", "PK1", "PK2")
+
+
+def normalized_name(value: str) -> str:
+    value = unicodedata.normalize("NFKD", str(value))
+    value = "".join(c for c in value if not unicodedata.combining(c)).casefold()
+    return re.sub(r"[^a-z0-9]+", " ", value).strip()
+
+
+def official_roster_names(roster: dict) -> set[str]:
+    """Extract skater names from an NHL /v1/roster/TEAM/current response."""
+    names = set()
+    for group in ("forwards", "defensemen"):
+        for player in roster.get(group, []):
+            first = player.get("firstName", {})
+            last = player.get("lastName", {})
+            if isinstance(first, dict):
+                first = first.get("default", "")
+            if isinstance(last, dict):
+                last = last.get("default", "")
+            if first and last:
+                names.add(normalized_name(f"{first} {last}"))
+    return names
+
+
+def audit(snapshot: dict, slate: dict, rosters: dict | None = None) -> dict:
+    date = slate.get("slate_date_eastern")
+    source_date = snapshot.get("as_of")
+    issues = []
+    teams = {}
+    roster_data = rosters or {}
+    for game in slate.get("games", []):
+        match = game.get("game", {})
+        for team in (match.get("away"), match.get("home")):
+            if not team or team in teams:
+                continue
+            candidates = (game.get("player_opportunities") or {}).get(team, [])
+            source_players = [
+                p for p in snapshot.get("players", [])
+                if p.get("latest_team") == team and p.get("l10")
+            ]
+            source_names = {normalized_name(p.get("player", "")) for p in source_players}
+            roster_names = official_roster_names(roster_data[team]) if team in roster_data else set()
+            candidate_names = {normalized_name(p.get("player", "")) for p in candidates}
+            overlap = len(source_names & roster_names) if roster_names else None
+            bad_candidates = sorted(candidate_names - roster_names) if roster_names else []
+            matched_ratio = round(overlap / len(roster_names), 3) if roster_names else None
+            player_status = "unverified"
+            if roster_names:
+                player_status = (
+                    "invalid" if bad_candidates or matched_ratio < 0.5
+                    else "verified"
+                )
+            if not source_players:
+                issues.append(f"{team}: no L10 skater histories in source")
+            if not candidates:
+                issues.append(
+                    f"{team}: zero players pass default screening; "
+                    "check source team assignments, freshness, and eligibility"
+                )
+            if bad_candidates:
+                issues.append(f"{team}: candidates not on verified official current roster: {bad_candidates}")
+            if roster_names and matched_ratio < 0.5:
+                issues.append(
+                    f"{team}: only {overlap}/{len(roster_names)} official skaters "
+                    "found in provider L10 player history"
+                )
+            if not roster_names:
+                issues.append(f"{team}: no independently verified current NHL roster")
+            teams[team] = {
+                "provider_l10_skaters": len(source_players),
+                "screened_player_market_records": len(candidates),
+                "screened_unique_players": len(candidate_names),
+                "official_roster_skaters": len(roster_names) if roster_names else None,
+                "provider_official_overlap": overlap,
+                "provider_official_ratio": matched_ratio,
+                "non_roster_candidates": bad_candidates,
+                "player_coverage": player_status,
+            }
+    if not date or date != source_date:
+        issues.append(f"Slate date {date} differs from source snapshot date {source_date}")
+    if not slate.get("games"):
+        issues.append("No upcoming games in slate")
+
+    # Historical v2.5 renderer includes these ONLY when explicitly source-gated.
+    # Their absence must not be silently described as 'complete'.
+    lineups = slate.get("lineup_profiles") or {}
+    coaches = slate.get("coaching_profiles") or {}
+    lineups_ok = lineups.get("as_of") == date and bool(lineups.get("teams"))
+    coaches_ok = bool(coaches.get("teams"))
+    for team in teams:
+        lineup = (lineups.get("teams") or {}).get(team) if lineups_ok else None
+        units = lineup.get("special_teams") if isinstance(lineup, dict) else None
+        if not lineup:
+            issues.append(f"{team}: current slate lineup is not verified")
+        elif (
+            not lineup.get("forwards") or not lineup.get("defense")
+            or not lineup.get("goalies")
+        ):
+            issues.append(f"{team}: lineup positions/goalie evidence incomplete")
+        if not isinstance(units, list) or len(units) != 4 or any(not x for x in units):
+            issues.append(f"{team}: sourced PP1/PP2/PK1/PK2 coverage incomplete")
+        if not ((coaches.get("teams") or {}).get(team) if coaches_ok else None):
+            issues.append(f"{team}: source-linked current coaching intelligence unavailable")
+    result = {
+        "slate_date_eastern": date,
+        "snapshot_as_of": source_date,
+        "games": len(slate.get("games", [])),
+        "teams": teams,
+        "lineups_source_dated": lineups_ok,
+        "coaching_profiles_present": coaches_ok,
+        "issues": issues,
+        "ready_for_auto_publish": len(issues) == 0,
+        "explanation": (
+            "Collection success is not publication readiness. Historical/projection "
+            "status and independently sourced rosters, units and coaches are required."
+        ),
+    }
+    return result
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--snapshot", required=True)
+    ap.add_argument("--slate", required=True)
+    ap.add_argument("--rosters", help="Optional JSON object of independently retrieved NHL roster responses")
+    ap.add_argument("--output", default="data/daily_readiness.json")
+    ap.add_argument("--require-complete", action="store_true")
+    args = ap.parse_args()
+    snapshot = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
+    slate = json.loads(Path(args.slate).read_text(encoding="utf-8"))
+    rosters = json.loads(Path(args.rosters).read_text(encoding="utf-8")) if args.rosters else None
+    result = audit(snapshot, slate, rosters)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Daily briefing ready: {result['ready_for_auto_publish']}; "
+          f"issues: {len(result['issues'])}; report: {output}")
+    if args.require_complete and not result["ready_for_auto_publish"]:
+        raise SystemExit("Incomplete daily briefing: publication blocked")
+
+
+if __name__ == "__main__":
+    main()
