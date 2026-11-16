@@ -665,7 +665,7 @@ function renderProtectedSections(game){
 }
 
 function renderLineups(game){
- const lineupsWasOpen=$('lineups').querySelector('details')?.open ?? true;
+ const lineupsWasOpen=$('lineups').querySelector?.('details')?.open ?? true;
  const data=DATA.lineup_profiles;
  const away=game.game.away,home=game.game.home;
  const safeDate=data?.as_of===DATA.slate_date_eastern;
