@@ -8,6 +8,8 @@ import json
 import urllib.request
 from pathlib import Path
 
+from src.rolling_pressure import ROOT, schedule_last10, verified_game_boxscore
+
 
 def fetch_team(team: str) -> dict:
     url = f"https://api-web.nhle.com/v1/roster/{team}/current"
@@ -22,6 +24,40 @@ def fetch_team(team: str) -> dict:
     return data
 
 
+def last_completed_game_skaters(team: str, cutoff: str) -> dict:
+    """Use a reconciled official previous game, not a current-roster guess."""
+    year=int(cutoff[:4])
+    season=f"{year}{year+1}"
+    from src.collect import fetch
+    schedule=json.loads(fetch(f"{ROOT}/club-schedule-season/{team}/{season}").decode("utf-8"))
+    last=schedule_last10(schedule,team,cutoff)
+    if not last:
+        raise ValueError(f"{team}: no completed official game before {cutoff}")
+    selected=last[-1]
+    game=json.loads(fetch(f"{ROOT}/gamecenter/{selected['id']}/boxscore").decode("utf-8"))
+    if not verified_game_boxscore(game,selected["id"]) or game.get("gameDate")!=selected["date"]:
+        raise ValueError(f"{team}: last completed boxscore not reconciled")
+    side=next((side for side in ("away","home")
+               if (game.get(side+"Team") or {}).get("abbrev")==team),None)
+    if not side:
+        raise ValueError(f"{team}: team not in last game")
+    players=game["playerByGameStats"][side+"Team"]
+    skaters=[]
+    for position,category in (("F","forwards"),("D","defense")):
+        for p in players.get(category,[]):
+            name=p.get("name",{})
+            name=name.get("default","") if isinstance(name,dict) else str(name)
+            sweater=p.get("sweaterNumber")
+            if not name or sweater is None:
+                raise ValueError(f"{team}: incomplete official last-game player identity")
+            skaters.append({"name":name,"sweaterNumber":sweater,"position":position})
+    return {
+        "last_game_date":selected["date"],"last_game_id":selected["id"],
+        "last_game_roster_source":f"{ROOT}/gamecenter/{selected['id']}/boxscore",
+        "last_game_skaters":skaters,
+    }
+
+
 def collect(slate: dict) -> dict:
     team_codes = sorted({
         game["game"][side]
@@ -32,7 +68,12 @@ def collect(slate: dict) -> dict:
     for code in team_codes:
         # A source failure must not be confused with confirmed absence.
         try:
-            result[code] = fetch_team(code)
+            current=fetch_team(code)
+            try:
+                current.update(last_completed_game_skaters(code,slate["slate_date_eastern"]))
+            except Exception as exc:
+                current["last_game_fetch_error"]=f"{type(exc).__name__}: {exc}"[:280]
+            result[code] = current
         except Exception as exc:
             result[code] = {"fetch_error": f"{type(exc).__name__}: {exc}"[:300]}
     return result
