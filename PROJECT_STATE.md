@@ -23,6 +23,12 @@
 
 A reported publication is important project context, but **does not authorize claiming the remote deployment has been inspected**. Never automatically downgrade to a previously discussed v2.4 state. The latest **visually user-approved preview is v2.6**, while live Sites publication remains unverified and must not be assumed to match.
 
+## Permanent ChatGPT operating-instruction authority
+
+**Canonical version-controlled instructions:** [docs/AI_PROJECT_INSTRUCTIONS.md](docs/AI_PROJECT_INSTRUCTIONS.md). ChatGPT Project Instructions are intentionally a short bootstrap that directs new development conversations to fetch this file and then reconcile the live PR, code, test results, protected features and separate Sites version. A cached chat summary or remembered SHA is never a substitute for actual GitHub state. Follow the most recent approved instructions and higher-priority user/system requirements.
+
+**Document addition:** November 16, 2026; introduced on the development branch only, no Sites release or production merge.
+
 ## Non-negotiable startup reconciliation (every new chat and before edits)
 
 1. **Fetch live GitHub state**: PR #1 (state, draft, base, head SHA), development branch and relevant files. Do not treat this document's baseline SHA as current HEAD.
