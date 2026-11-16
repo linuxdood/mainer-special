@@ -206,6 +206,9 @@ header h1{font-size:23px}
 .special-team-provenance{font-size:10px;color:#b4c9d9;margin-top:5px;line-height:1.4}
 .special-team-provenance a{color:#9cd8ff;text-decoration:underline}
 .status-observed{color:#a7deb9}.status-projected{color:#f4d18b}
+.st-player-evidence{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:10px}
+.st-player-role{display:inline-block;border:1px solid #456078;border-radius:5px;background:#152b3c;color:#c6ddeb;padding:3px 6px}
+.st-player-role a{color:#9cd8ff;text-decoration:underline}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="intro" class="panel"></div><div class="slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></div>
@@ -296,7 +299,32 @@ function momentumSummary(info){
    return '<span>'+esc(name)+' '+(typeof val==='number'?(val>=0?'+':'')+val.toFixed(1)+unit:'—')+'</span>';
  }).join('')+'</div>';
 }
-function candidateDetails(p){
+// Historical unit membership is descriptive and never changes candidate ranking.
+function specialTeamsForPlayer(p,teamCode){
+ const profiles=DATA.lineup_profiles;
+ if(profiles?.as_of!==DATA.slate_date_eastern)return [];
+ const team=profiles.teams?.[teamCode];
+ if(!team||!Array.isArray(team.special_teams))return [];
+ const keys=['PP1','PP2','PK1','PK2'];
+ return keys.flatMap((key,i)=>{
+   const names=team.special_teams[i];
+   if(!Array.isArray(names)||!names.includes(p.player))return [];
+   const evidence=team.special_teams_evidence?.unit_overrides?.[key]||team.special_teams_evidence;
+   if(!evidence?.source_url||!['observed_previous_game','projected'].includes(evidence.scope))return [];
+   if(evidence.scope==='observed_previous_game'&&(!evidence.observed_date||evidence.observed_date>=DATA.slate_date_eastern))return [];
+   return [{key,scope:evidence.scope,date:evidence.observed_date||null,url:evidence.source_url}];
+ });
+}
+function specialTeamsEvidence(p,teamCode){
+ const units=specialTeamsForPlayer(p,teamCode);
+ if(!units.length)return '<span class="muted">PP / PK role not verified</span>';
+ return units.map(u=>'<span class="st-player-role" title="'+esc(
+   (u.scope==='projected'?'Projected unit':'Observed prior-game unit')+
+   ' · not confirmed for upcoming game')+'">'+esc(u.key)+' · '+
+   (u.scope==='projected'?'Projected':'Observed '+u.date)+
+   ' · <a href="'+esc(u.url)+'" target="_blank" rel="noopener noreferrer">Source</a></span>').join(' ');
+}
+function candidateDetails(p,teamCode){
  const screen=p.screening||{};
  const good=(screen.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
  const caution=(screen.cautions||[]).map(x=>'<li class="caution">'+esc(x)+'</li>').join('');
@@ -304,6 +332,11 @@ function candidateDetails(p){
  const momentumNotes=momentum?'<li>Opportunity momentum: '+esc(momentum.label)+' ('+
     esc(momentum.notes.join('; '))+'). '+esc(momentum.method)+'</li>':'';
  const usage=p.deployment;
+ const units=specialTeamsForPlayer(p,teamCode);
+ const roleNotes=units.length?'<li>Historical special-teams reference: '+units.map(u=>
+   esc(u.key)+' ('+(u.scope==='projected'?'projected':'observed '+esc(u.date))+')').join('; ')+
+   '. See dated source links on the player card. This is not a confirmed next-game role.</li>':
+   '<li class="caution">No exact-name, dated PP/PK unit match verified for this player; absence from listed units does not prove zero special-teams time.</li>';
  const situation=usage&&typeof usage.avg_5v5_toi_last5_min==='number'&&
    typeof usage.avg_pp_5v4_toi_last5_min==='number'
    ? '<li>Verified situation split (recent player appearances): 5v5 '+usage.avg_5v5_toi_last5_min.toFixed(1)+
@@ -317,7 +350,7 @@ function candidateDetails(p){
        ? ' ('+(usage.toi_recent_change_min>=0?'+':'')+usage.toi_recent_change_min.toFixed(1)+' min vs previous five team games)'
        : '; prior period has insufficient appearances')+'</li>'
    : '<li class="caution">Official player ice time is not available for this screening window</li>';
- return '<details class="candidate-detail"><summary>Why this candidate?</summary><ul>'+good+momentumNotes+history+situation+caution+'</ul>'+
+ return '<details class="candidate-detail"><summary>Why this candidate?</summary><ul>'+good+momentumNotes+history+situation+roleNotes+caution+'</ul>'+
  '<div class="muted">Situational TOI is sourced separately from MoneyPuck and refers only to 5v5 and 5v4, not all forms of even-strength or special-teams play. Ice time does not verify line assignments. Individual historical consistency and team 5v5 context are not a projected player hit rate or betting edge.</div></details>';
 }
 function deploymentCell(info){
@@ -346,7 +379,7 @@ function playerMetric(label,value,description=''){
  '<div class="player-metric-value">'+value+'</div></div>';
 }
 let playerTeam='both', playerMinimum=6, playerSort='l10', playerSearch='', playerShowAll=false;
-function roster(items,filter){
+function roster(items,filter,teamCode){
  const filtered=items.filter(p=>(filter==='all'||p.market===filter)&&p.l10_hits>=playerMinimum&&
  (playerSearch===''||p.player.toLowerCase().includes(playerSearch.toLowerCase())));
  const ordered=filtered.slice().sort((a,b)=>playerSort==='name'?a.player.localeCompare(b.player)
@@ -369,7 +402,7 @@ function roster(items,filter){
      '</div>'+
      '<div class="player-card-footer"><span title="Opponent recent team 5v5 defensive metric and league percentile">Opponent context: '+opponent+'</span>'+
      momentumBadge(p.opportunity_momentum)+'</div>'+
-     momentumSummary(p.opportunity_momentum)+candidateDetails(p)+'</article>';
+     '<div class="st-player-evidence">'+specialTeamsEvidence(p,teamCode)+'</div>'+momentumSummary(p.opportunity_momentum)+candidateDetails(p,teamCode)+'</article>';
  }).join('')+'</div>';
 }
 function marketTabs(){
@@ -695,7 +728,7 @@ function render(){
  '<h3 style="margin-top:16px">Specific attacking opportunities</h3>'+(signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No unusually aligned offense-versus-defense pressure signals. This does not contradict the overall matchup assessment.</p>')+
  '</details></section>';
  $('match-form').innerHTML=matchupSummary;
- $('report').innerHTML='<section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare with the preceding five team games. 5v5 / PP shows MoneyPuck 5v5 and 5v4 minutes, never inferred from total TOI. Opportunity Momentum compares verified recent and prior-window usage and shots. Not a projected probability or betting-value ranking.</p>'+
+ $('report').innerHTML='<section class="panel"><h2>Player opportunity intelligence</h2><p class="small muted">Historical screening: at least 6/10 recorded hits. Evidence tiers compare L10/L5 consistency with opponent and team 5v5 rates. TOI L5 is official all-situations average for available appearances within the last five team games; changes compare with the preceding five team games. 5v5 / PP shows MoneyPuck 5v5 and 5v4 minutes, never inferred from total TOI. Opportunity Momentum compares verified recent and prior-window usage and shots. Dated PP1/PP2 and PK1/PK2 chips show historical observed or explicitly projected unit membership with sources; they do not establish next-game roles or alter ranking. PK membership alone does not predict blocks. Not a projected probability or betting-value ranking.</p>'+
  marketTabs()+
  '<div class="research-controls" aria-label="Player candidate filters">'+
  '<label class="small muted">Team <select id="player-team"><option value="both"'+(playerTeam==='both'?' selected':'')+'>Both teams</option>'+
@@ -706,10 +739,10 @@ function render(){
  '<input type="search" id="player-search" aria-label="Search historical player candidates" placeholder="Search players…" value="'+esc(playerSearch)+'">'+
  '<button type="button" id="player-more">'+(playerShowAll?'Show top candidates':'Show all screened candidates')+'</button></div>'+
  playerEvidenceLegend()+
- '<div class="cards">'+(playerTeam==='both'||playerTeam===g.away?'<div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter)+'</div>':'')+
- (playerTeam==='both'||playerTeam===g.home?'<div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter)+'</div>':'')+'</div>'+
+ '<div class="cards">'+(playerTeam==='both'||playerTeam===g.away?'<div><h3>'+esc(g.away)+' players</h3>'+roster(game.player_opportunities[g.away]||[],marketFilter,g.away)+'</div>':'')+
+ (playerTeam==='both'||playerTeam===g.home?'<div><h3>'+esc(g.home)+' players</h3>'+roster(game.player_opportunities[g.home]||[],marketFilter,g.home)+'</div>':'')+'</div>'+
  '<details class="crossmarket"><summary>Cross-market opportunities · multiple historical thresholds</summary>'+renderCrossmarket(game)+'</details>'+
- '<p class="muted small">Historical player TOI and 5v5 / 5v4 minutes are observed where source coverage is sufficient; future playing time, line combinations, confirmed power-play units, injuries, goalies and sportsbook prices remain unverified. The all-market view shows up to 12 candidates per team; select a market for its full shortlist.</p></section>';
+ '<p class="muted small">Historical player TOI and 5v5 / 5v4 minutes are observed where source coverage is sufficient; future playing time, line combinations, confirmed next-game power-play and penalty-kill units, injuries, goalies and sportsbook prices remain unverified. The all-market view shows up to 12 candidates per team; select a market for its full shortlist.</p></section>';
  $('report').querySelectorAll('button[data-market]').forEach(button=>{
    button.onclick=()=>{marketFilter=button.dataset.market;render()};
  });
