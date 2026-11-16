@@ -1,5 +1,7 @@
 # Mainer Special — NHL data collector
 
+> **Before any development, deployment, or automation:** Read [PROJECT_STATE.md](PROJECT_STATE.md), [docs/PROTECTED_FEATURES.md](docs/PROTECTED_FEATURES.md), and [docs/RELEASE_HISTORY.md](docs/RELEASE_HISTORY.md). Re-check GitHub PR head and exact-commit CI, then independently confirm the Sites published release where possible. This README is about the data pipeline; it does **not** prove which version Sites serves. Never infer deployment status from GitHub artifacts.
+
 A minimal, on-demand NHL data pipeline. **No sportsbook recommendations are produced by this repository.**
 
 ## First run
