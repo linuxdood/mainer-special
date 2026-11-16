@@ -181,12 +181,12 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes('No upcoming'),'No-game state did not render');
 }
 if(data.games_upcoming){
- assert(element('lineups').innerHTML.includes('lineups-section" open'),
+ assert(element('lineups').innerHTML.includes('major-section panel lineups-section" open'),
         'Lineups must start expanded');
  // Re-rendering player filters or changing matchups must not reopen a read/collapsed lineup.
  element('lineups').querySelector=()=>({open:false});
  vm.runInContext('render()',sandbox,{timeout:3000});
- assert(!element('lineups').innerHTML.includes('lineups-section" open'),
+ assert(!element('lineups').innerHTML.includes('major-section panel lineups-section" open'),
         'Collapsed lineup lost its state after a matchup re-render');
 }
 console.log(`PASS: HTML JavaScript executes; ${data.games_upcoming} games; report rendered; ${html.length} chars`);
