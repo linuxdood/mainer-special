@@ -4,6 +4,10 @@ NHL research dashboard with verified daily player history, observed previous-gam
 
 **Important:** A successful GitHub Actions data run does *not* mean the existing Sites website has refreshed. The approved v2.6 interface is currently on the development branch and has been visually reviewed by the user. Production rollout and unattended Sites refresh have **not** been approved or verified.
 
+## Working with ChatGPT
+
+The full, version-controlled instructions for every new MAINER SPECIAL development conversation are in **[AI Project Operating Instructions](docs/AI_PROJECT_INSTRUCTIONS.md)**. The short ChatGPT Project Instructions must direct new chats to retrieve this exact file from GitHub and reconcile live repo state before development. These rules are independent of the current commit; review changes to them like any other project governance change.
+
 ## Start here
 
 1. [Current project state](PROJECT_STATE.md) — branch, release, evidence, and authorization status.
