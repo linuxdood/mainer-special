@@ -42,9 +42,11 @@ No unsupported coach/system assertions, bookmaker value/odds, lineups, starting 
 
 ## Next authorized objective
 
-**Governance hardening only (2026-11-16):** Add authoritative state, protected-feature and release-history docs; add automated contract checks; correct stale PR metadata. Do not change the dashboard display or the live Sites deployment as part of governance.
+**Governance safeguards completed (2026-11-16):** Authoritative state, protected-feature and release-history docs, automated contract checks, and corrected PR metadata are in the development branch. The live site was not modified by governance work.
 
-**Proposed next product objective, NOT yet authorized for deployment:** Verify today's daily collector and design a separately validated, fail-closed daily Sites data refresh. Determine whether Sites scheduled tasks can access GitHub artifact/data unattended; do not promise automatic publishing without an end-to-end test.
+**Next workstream A — daily data availability:** Verify the scheduled collector and its latest completed run, reconcile actual Sites v2.5 publication separately, and design a validated daily Sites data refresh. Test unattended GitHub/Sites permissions and avoid promising auto-publishing before verified. Do not activate recurring publishing without explicit approval.
+
+**Next workstream B — approved UX request (2026-11-16; pending implementation):** Make **every major dashboard section independently collapsible**, using the same native expandable pattern as the existing Lineups panel. **All major sections must initially render expanded** each time the page loads; a user can collapse sections individually as they progress through their review. Collapsing must hide only that section's body, not discard filtered player state, change selected matchup, alter data collection, or remove content. Preserve all existing layouts, interactions, source/provenance notes, and nested expanders (including Lineups, Cross-Market, tactical L5/L10 and candidate explanations). A collapse/expand action must not force expensive re-rendering or unexpected auto-scroll. Verify responsive desktop/mobile behavior, keyboard navigation and screen-reader semantics. **Add this via a new unpublished Sites preview and regression tests; do not deploy until user approves.** The user explicitly requested this UX in this conversation; priority order against automation can be decided when implementation begins.
 
 ## Release protocol
 
