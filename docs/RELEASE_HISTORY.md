@@ -11,6 +11,11 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 | **v2.5 user-reported live release** | **Night of 2026-11-15** | User stated Sites v2.5 was published and tested | **Reported published** at https://mainer-special.linuxdood.chatgpt.site/ | **Not independently verified here**; actual Sites version ID, publish time, remote SHA and rollback reference **unknown** |
 | Governance documentation | 2026-11-16 | PR #1 `audit/sites-consolidation-v2`; separate documentation commits after v2.5 baseline | **Not a deployment** | Documentation only; must not cause automatic Sites publication |
 
+| v2.5 daily repair, source-enriched preview | 2026-11-16 | Commit `099fbed183dc283898f5738f452bba79cb30c22c`; successful run [#43924377826](https://github.com/linuxdood/mainer-special/actions/runs/43924377826), 80 tests, Nov 16 slate ready, artifact `mainer-pr-daily-official-preview` ID `14254993003` | **Unpublished Sites preview; user reviewed improved completeness** | Montreal player opportunities restored; observed previous-game lineups, PP/PK and reviewed coaching, not confirmed upcoming lines |
+| **v2.6 collapsible UI — visually approved** | **2026-11-16** | Exact development commit `1ee5c634ddad89976bfc14d4a6487879d785ee60`; successful run [#43927668673](https://github.com/linuxdood/mainer-special/actions/runs/43927668673), preview artifact `mainer-pr-daily-official-preview` ID `14257765852` | **User confirmed unpublished preview worked and approved independently collapsible sections** | All nine major sections expanded initially, collapse independently and preserve interaction state; **no claim of live publication** |
+| Production-hardening & future Performance Lab foundation | 2026-11-16 | Dev commit `9464d16fb1dda816dcfce3bd6149adc60d949b82`; successful [#43944933400](https://github.com/linuxdood/mainer-special/actions/runs/43944933400), **88 Python tests**, daily readiness 0 issues | **No Sites publication; development branch only** | Inventory and README cleanup, mandatory fail-closed completeness gate, stronger PP/PK/coach provenance and first verified pregame immutable evidence archive |
+| Governance handoff reconciliation | 2026-11-16 | Documentation updates after production-hardening baseline; verify latest exact HEAD and associated CI before advancing release | **Documentation only; not deployed** | Restores accurate approved v2.6, source milestone, pending automation and user-requested Performance Lab scope to permanent change log |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
@@ -32,10 +37,10 @@ Do not promote a user report to "independently verified" without an actual Site 
 
 A future conversation must not recreate outdated v2.4 instructions when v2.5 was already reviewed and reportedly published. Equally, it must not falsely state that GitHub can prove what Sites currently serves. Record provenance, uncertainty and the next verification action.
 
-## Next planned transition (not yet executed)
+## Next planned transition — post-v2.6 approval (not yet executed)
 
-1. Confirm 2026-11-16 daily GitHub collector status, freshness, and audit.
-2. Verify the current Sites published version and identify whether its data comes from fixed embedded HTML or a dynamic feed.
-3. Prototype a fail-closed update path separately from software publication; never overwrite a valid data snapshot with a failed run.
-4. Test an unattended refresh end-to-end before calling it automated.
-5. Obtain explicit user approval before activating or publishing automation.
+1. Safely reconcile diverged production `main` and development PR #1; preserve approved v2.6 and previous verified snapshots. No merge without approval.
+2. Exercise the new required daily source-check gate on a staging integration tree, including no-game slates and DST/scheduler failure modes; preserve failed-run diagnostics.
+3. Verify the actual currently published Sites build and determine whether unattended refreshed data can be loaded into the existing site separately from software publication.
+4. Prototype, test and verify end-to-end refresh at the live URL *before* any success notification. Retain last-good evidence and indicate stale data when incomplete.
+5. Consider Telegram/email success and failure alerts after website refresh verification, then future authenticated wagers/parlay journal and outcome reconciliation against immutable research evidence.
