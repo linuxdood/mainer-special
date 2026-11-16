@@ -595,7 +595,7 @@ function coachIntelligence(game){
  if(aHD!==null&&hHA!==null)comparisons.push(away+' creates '+aHD.toFixed(1)+' high-danger chances/60; '+home+' allows '+hHA.toFixed(1)+'/60');
  if(hHD!==null&&aHA!==null)comparisons.push(home+' creates '+hHD.toFixed(1)+' high-danger chances/60; '+away+' allows '+aHA.toFixed(1)+'/60');
  return '<div class="coach-intel"><h3>Coaching systems · sourced matchup intelligence</h3>'+
-  '<p class="small muted">As-of '+esc(sources.as_of)+' · Confirmed coach identities and published priorities. Strategic intentions are not proof of successful execution or current player deployment.</p>'+
+  '<p class="small muted">Coach research last source-reviewed '+esc(sources.reviewed_on||sources.as_of)+' · Slate '+esc(sources.as_of)+'. Published priorities are not proof of a current game plan, unchanged coach assignment or player deployment.</p>'+
   '<div class="coach-grid">'+card(away,A)+card(home,H)+'</div>'+
   '<div class="coach-tactical-crossover"><strong>System-versus-system assessment</strong>'+
   '<p>'+esc(away)+' aims to '+esc(A.style.toLowerCase())+'; '+esc(home)+' emphasizes '+esc(H.style.toLowerCase())+
