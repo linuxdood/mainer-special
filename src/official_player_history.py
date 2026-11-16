@@ -64,7 +64,8 @@ def player_records(payload: dict, gid: int, game_date: str) -> list[dict] | None
     return output
 
 
-def enrich(snapshot: dict, slate: dict, getter=None, min_eligible: int = 8) -> tuple[dict, dict]:
+def enrich(snapshot: dict, slate: dict, getter=None, min_eligible: int = 8,
+           rosters: dict | None = None) -> tuple[dict, dict]:
     get = getter or (lambda url: json.loads(fetch(url).decode("utf-8")))
     date = slate["slate_date_eastern"]
     year = int(snapshot.get("season", "2026")[:4])
@@ -136,6 +137,32 @@ def enrich(snapshot: dict, slate: dict, getter=None, min_eligible: int = 8) -> t
             }
             continue
         official = player_windows(team_entries)
+        # NHL boxscores often shorten names ("C. Caufield"), which must not
+        # masquerade as verified full names or fail literal roster checks.
+        # The NHL player ID is authoritative; resolve against the current
+        # roster BEFORE market screening, and suppress absent/unknown skaters.
+        roster_players = {}
+        if rosters is not None:
+            for category in ("forwards", "defensemen"):
+                for skater in (rosters.get(team, {}) or {}).get(category, []):
+                    pid = skater.get("id")
+                    first, last = skater.get("firstName") or {}, skater.get("lastName") or {}
+                    first = first.get("default", "") if isinstance(first, dict) else str(first)
+                    last = last.get("default", "") if isinstance(last, dict) else str(last)
+                    if isinstance(pid, int) and first and last:
+                        roster_players[f"nhl:{pid}"] = f"{first} {last}"
+            if not roster_players:
+                report["teams"][team] = {"status":"roster_unverified", "reason":"NHL player IDs or names absent"}
+                continue
+            for p in official:
+                official_id = p["source_player_id"]
+                if official_id in roster_players:
+                    p["player"] = roster_players[official_id]
+                else:
+                    # Still retain historical records, but not as an active
+                    # current-roster player-market candidate.
+                    p["l10"] = None
+                    p["l5"] = None
         eligible = [p for p in official if p.get("l10")]
         if len(eligible) < min_eligible:
             report["teams"][team] = {
@@ -173,12 +200,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--slate", required=True)
+    parser.add_argument("--rosters", help="Optional independent official NHL current rosters JSON")
     parser.add_argument("--output", required=True)
     parser.add_argument("--audit-output", default="dist/official_player_audit.json")
     args = parser.parse_args()
     snap = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
     slate = json.loads(Path(args.slate).read_text(encoding="utf-8"))
-    output, report = enrich(snap, slate)
+    rosters = json.loads(Path(args.rosters).read_text(encoding="utf-8")) if args.rosters else None
+    output, report = enrich(snap, slate, rosters=rosters)
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(output, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
