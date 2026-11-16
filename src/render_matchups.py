@@ -145,10 +145,10 @@ header h1{font-size:23px}
 .lineups-legend a{color:#9bd0f4;text-decoration:underline}
 .lineups-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .lineups-table th{padding:7px 10px;font-size:11px;text-align:left;background:#20364a}
-.lineups-table th:nth-child(3){text-align:right}
+.lineups-table th:nth-child(3){text-align:center}
 .lineups-table td{padding:8px 10px;font-size:12px;border-bottom:1px solid #30495e;vertical-align:top}
-.lineups-table td:first-child,.lineups-table td:last-child{width:45%}
-.lineups-table td:last-child{text-align:right}
+.lineups-table td:first-child,.lineups-table td:last-child{width:45%;text-align:center}
+.lineups-table td:last-child{text-align:center}
 .lineups-table td:nth-child(2){text-align:center;white-space:nowrap;color:#a7c3da;font-size:10px;width:10%}
 .lineups-table tr:hover td{background:#1d3145}
 .lineups-section .lineups-heading{background:#172c40;color:#9ed1ee;font-size:11px;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
@@ -200,6 +200,12 @@ header h1{font-size:23px}
 .tactical-evidence{border-top:1px solid #3a5064;margin-top:12px;padding-top:12px}
 .tactical-readout{border-radius:8px;background:#142738;border:1px solid #2d465c;margin:8px 0;padding:11px;font-size:12px}
 .tactical-readout ul{margin:6px 0;padding-left:19px}.tactical-readout li{margin:5px 0}
+.special-team-row td{padding-top:11px;padding-bottom:11px;background:#162c3e}
+.special-team-row td:nth-child(2){font-size:12px;color:#c9dceb}
+.special-team-names{font-size:12px;line-height:1.6;max-width:370px;margin:auto}
+.special-team-provenance{font-size:10px;color:#b4c9d9;margin-top:5px;line-height:1.4}
+.special-team-provenance a{color:#9cd8ff;text-decoration:underline}
+.status-observed{color:#a7deb9}.status-projected{color:#f4d18b}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="intro" class="panel"></div><div class="slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></div>
@@ -608,15 +614,36 @@ function renderLineups(game){
    section('Defense',3,(team,i)=>team?.defense?.[i])+
    section('Goaltenders',2,(team,i)=>team?.goalies?.[i]?[team.goalies[i]]:null)
   :'<tr><td colspan="3" class="empty-roster">No dated, source-verified projected lines were collected for this matchup. Nothing inferred from player history.</td></tr>';
- const special=(safeDate&&A&&H&&A.special_teams&&H.special_teams)
-  ?section('Special teams',4,(team,i)=>team?.special_teams?.[i])
-  :'<p class="empty-roster">PP1 / PP2 and PK1 / PK2 not available from the verified source. Player roles will be shown only when separately verified.</p>';
+ const stLabel=unit=>unit==='PP1'||unit==='PP2'?'Power play':'Penalty kill';
+ const stEvidence=(team,key)=>{
+   const info=team?.special_teams_evidence;
+   return info?.unit_overrides?.[key]||info||null;
+ };
+ const stCell=(team,key,i)=>{
+   const assigned=team?.special_teams?.[i];
+   if(!Array.isArray(assigned)||assigned.length!==(key.startsWith('PP')?5:4))
+    return '<div class="empty-roster">Unit not verified</div>';
+   const ev=stEvidence(team,key);
+   if(!ev?.source_url)return '<div class="empty-roster">Source missing</div>';
+   const isProjected=ev.scope==='projected';
+   const label=isProjected?'Projected':'Observed prior game';
+   const stamp=isProjected?'Nov 15 projection':'Observed '+esc(ev.observed_date||'previous game');
+   return '<div class="special-team-unit"><div class="special-team-names">'+pair(assigned)+'</div>'+
+    '<div class="special-team-provenance"><span class="'+(isProjected?'status-projected':'status-observed')+'">'+
+    label+'</span> · '+stamp+' · <a href="'+esc(ev.source_url)+'" target="_blank" rel="noopener noreferrer">Source</a></div></div>';
+ };
+ const keys=['PP1','PP2','PK1','PK2'];
+ const special='<tr class="lineups-heading"><td colspan="3">Special teams · power play</td></tr>'+
+  keys.map((key,i)=>(i===2?'<tr class="lineups-heading"><td colspan="3">Special teams · penalty kill</td></tr>':'')+
+   '<tr class="special-team-row"><td>'+stCell(A,key,i)+'</td><td><strong>'+key+'</strong></td><td>'+stCell(H,key,i)+'</td></tr>').join('');
+ const notes='<p class="small muted">Special-teams units show <strong>observed five-player/four-player combinations from each team’s most recent completed game</strong>, not tonight’s confirmed units. Where observed evidence was missing, a separately sourced projection is labelled as such. PP membership may change; PK exposure supports role context but does not predict blocked shots.</p>';
  $('lineups').innerHTML='<details class="panel lineups-section"><summary>Lineups · '+esc(away)+' vs '+esc(home)+'</summary>'+
-  '<div class="lineups-legend"><span class="badge">'+(safeDate?'Projected · not confirmed':'Not verified')+'</span><span>Listed positions are source projections, not confirmed starters or final scratches.</span><span>'+source+'</span></div>'+
-  '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>'+
-  '<h3 style="margin-top:13px">Special teams</h3>'+special+
-  '<p class="small muted">Goalies are listed in the source order, not confirmed starting order. Line changes, scratches, goalie decisions and special-teams deployment must be separately confirmed closer to puck drop.</p></details>';
+  '<div class="lineups-legend"><span class="badge">'+(safeDate?'Projected · not confirmed':'Not verified')+'</span><span>Even-strength lineup projections and latest observed special teams are sourced independently.</span><span>'+source+'</span></div>'+
+  '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+(safeDate&&A&&H?special:'')+'</tbody></table></div>'+
+  (safeDate&&A&&H?notes:'<p class="empty-roster">Special-teams assignments unavailable without dated evidence.</p>')+
+  '<p class="small muted">Goalies appear in NHL.com listing order, not confirmed starting order. Review scratches and updated lineup reports before game time.</p></details>';
 }
+
 function renderCrossmarket(game){
  const markets={sog2:'Shots',blocks2:'Blocks',points1:'Points',assists1:'Assists'};
  const candidates=Object.entries(game.player_opportunities||{}).flatMap(([team,items])=>
