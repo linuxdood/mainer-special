@@ -19,6 +19,21 @@
 | PF-11 | Provenance and safety | Source links, timestamps, revision metadata, clear stale/unavailable states; separate all-situations from 5v5; never fabricate odds, confirmed rosters, injuries, probabilities, goalie starts or coach-specific tactical schemes |
 | PF-12 | Approved aesthetics / UX | Muted light-slate page canvas, legible contrast, dark analytical panels, compact text hierarchy; no unsolicited broad redesign |
 
+## Approved upcoming UX enhancement (requested 2026-11-16; NOT YET IMPLEMENTED)
+
+**Expand-by-default, independently collapsible major sections.** Reuse the existing Lineups `details/summary` interaction pattern throughout the dashboard, rather than creating an unrelated control style.
+
+Acceptance criteria:
+- All **major sections are expanded on initial load**, then the reader may collapse or reopen each independently to track progress.
+- Provide consistent, clearly visible headings and disclosure indicators. Collapse the *section content*, not its identifying title.
+- Apply to Slate Overview, Daily Research Shortlist, selected matchup overview/form, Team Profile, Matchup Interpretation, Player Opportunity Intelligence, Recent Tactical Pressure, and Historical Validation. Leave informational site header visible.
+- Preserve existing nested disclosures, including **Lineups** (may retain its currently approved initially-collapsed behavior as an exception), Cross-Market, L5/L10 tactical details, and player evidence expansion. Do not inadvertently auto-open/collapse these nested controls or lose filter selections.
+- No data refresh, unexpected scroll jumps, changed selected matchup, lost search/filter values, source-link removal or lost data on collapse.
+- Maintain keyboard accessibility, native disclosure semantics and mobile readability.
+- Add regression assertions and review an **unpublished** Sites preview before publishing. Protected PF-01–PF-12 features must still pass.
+
+This is an **authorized backlog item**, not proof that the feature has shipped or been implemented. Do not label a future version or release until an exact commit passes CI.
+
 ## Change-control procedure
 
 1. Before changing a protected area, identify the affected PF IDs and ask for permission if the proposed change would modify an approved feature or layout.
