@@ -65,6 +65,28 @@ jobs:
               mtl=next((g["player_opportunities"].get("MTL",[]) for g in slate["games"] if g["game"]["away"]=="MTL" or g["game"]["home"]=="MTL"),[])
               assert mtl, "Regression: Canadiens official-source player opportunities still empty"
           PY
+      - name: Probe sourced prior-game lineup availability (nonblocking)
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from src.collect import fetch
+          class Extract(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.hide=0;self.words=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag in ('script','style'): self.hide+=1
+              def handle_endtag(self,tag):
+                  if tag in ('script','style'): self.hide=max(0,self.hide-1)
+              def handle_data(self,data):
+                  if not self.hide and data.strip(): self.words.append(data.strip())
+          url='https://daily.hockey/games/2026020331/mtl-at-nyr-2026-11-16'
+          raw=fetch(url).decode('utf-8')
+          x=Extract();x.feed(raw)
+          compact=' '.join(x.words)
+          idx=compact.find('Lines from last game')
+          print('lineup_probe',{'html_bytes':len(raw),'found':idx>=0,'sample':compact[idx:idx+2200] if idx>=0 else compact[:200]})
+          PY
       - name: Live NHL gamecenter schema compatibility (one team, historical date)
         run: |
           python - <<'PY'
