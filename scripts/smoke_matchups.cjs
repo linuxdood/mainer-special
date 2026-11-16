@@ -31,6 +31,8 @@ assert(element('slate-date').textContent.includes(data.slate_date_eastern),'Slat
 assert(html.indexOf('id="match-form"')<html.indexOf('id="contextual-matchup-lens"'),'Selected L10 form must precede flagship lens');
 assert(html.indexOf('id="report"')<html.indexOf('id="recent-tactical-pressure"'),'Recent pressure must follow player intelligence');
 assert(html.includes('background:linear-gradient(180deg,#aebdc9'),'Lighter contrast-corrected outer canvas missing');
+assert(html.includes('td:first-child,.lineups-table td:last-child{width:45%;text-align:center}'),'Lineup half-columns must be centered');
+assert(html.includes('.special-team-provenance'),'Per-unit source and observation status should be styled');
 if(data.backtest_results){
  assert(element('validation').innerHTML.includes('Prospective screening audit'),'Retrospective audit panel missing');
  assert(element('validation').innerHTML.includes('Verified outcomes'),'Outcome tally missing');
@@ -86,7 +88,10 @@ if(data.games_upcoming){
  assert(element('lineups').innerHTML.includes('Projected · not confirmed'),'Projected lineup caution missing');
  assert(element('lineups').innerHTML.includes('NHL.com'),'Official lineup source attribution missing');
  assert(element('lineups').innerHTML.includes('Special teams'),'Special teams heading missing');
- assert(element('lineups').innerHTML.includes('PP1 / PP2'),'Unavailable PP/PK must fail closed');
+ for(const unit of ['PP1','PP2','PK1','PK2'])assert(element('lineups').innerHTML.includes('<strong>'+unit+'</strong>'),'Special-teams '+unit+' row missing');
+ assert(element('lineups').innerHTML.includes('Observed prior game'),'Historical deployment provenance missing');
+ assert(element('lineups').innerHTML.includes('daily.hockey'),'Special-teams source attribution missing');
+ assert(element('lineups').innerHTML.includes('not tonight’s confirmed units'),'Special-teams confirmation gate missing');
  assert(element('lineups').innerHTML.includes('Goaltenders'),'Goalie rows missing');
 
  assert(element('protected-interpretation').innerHTML.includes('Coaching systems · sourced matchup intelligence'),'Sourced coaching analysis missing');
