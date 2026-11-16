@@ -1,6 +1,6 @@
 # MAINER SPECIAL — Protected Features Register
 
-**Owner approval:** Existing user-approved v2.4–v2.5 design; changes to these features require explicit authorization, not a general "keep going."  
+**Owner approval:** Existing user-approved v2.4–v2.6 design, including independently collapsible major sections reviewed on November 16; changes to protected behavior or layout require explicit authorization.  
 **Source of current implementation:** `src/render_matchups.py` on the development branch.  
 **Protection applies to behavior, visual hierarchy, supporting data and provenance — not headings alone.**
 
@@ -19,7 +19,7 @@
 | PF-11 | Provenance and safety | Source links, timestamps, revision metadata, clear stale/unavailable states; separate all-situations from 5v5; never fabricate odds, confirmed rosters, injuries, probabilities, goalie starts or coach-specific tactical schemes |
 | PF-12 | Approved aesthetics / UX | Muted light-slate page canvas, legible contrast, dark analytical panels, compact text hierarchy; no unsolicited broad redesign |
 
-## Approved upcoming UX enhancement (requested 2026-11-16; NOT YET IMPLEMENTED)
+## Approved v2.6 UX — implemented and visually reviewed in an unpublished Sites preview (2026-11-16)
 
 **Expand-by-default, independently collapsible major sections.** Reuse the existing Lineups `details/summary` interaction pattern throughout the dashboard, rather than creating an unrelated control style.
 
@@ -27,12 +27,12 @@ Acceptance criteria:
 - All **major sections are expanded on initial load**, then the reader may collapse or reopen each independently to track progress.
 - Provide consistent, clearly visible headings and disclosure indicators. Collapse the *section content*, not its identifying title.
 - Apply to Slate Overview, Daily Research Shortlist, selected matchup overview/form, Team Profile, Matchup Interpretation, Player Opportunity Intelligence, Recent Tactical Pressure, and Historical Validation. Leave informational site header visible.
-- Preserve existing nested disclosures, including **Lineups** (may retain its currently approved initially-collapsed behavior as an exception), Cross-Market, L5/L10 tactical details, and player evidence expansion. Do not inadvertently auto-open/collapse these nested controls or lose filter selections.
+- Preserve existing nested disclosures, including **Lineups** (now initially expanded, matching other major sections), Cross-Market, L5/L10 tactical details, and player evidence expansion. Do not inadvertently auto-open/collapse these nested controls or lose filter selections.
 - No data refresh, unexpected scroll jumps, changed selected matchup, lost search/filter values, source-link removal or lost data on collapse.
 - Maintain keyboard accessibility, native disclosure semantics and mobile readability.
 - Add regression assertions and review an **unpublished** Sites preview before publishing. Protected PF-01–PF-12 features must still pass.
 
-This is an **authorized backlog item**, not proof that the feature has shipped or been implemented. Do not label a future version or release until an exact commit passes CI.
+**Status:** Implemented in `src/render_matchups.py` on the development branch, regression-tested and user-reported visually approved in Sites v2.6 preview. The feature is **not independently confirmed published live**. Successful PR regression #43927668673 tested `1ee5c634ddad89976bfc14d4a6487879d785ee60`; the latest dev hardening regression #43944933400 also passed. Preserve the approved behavior during branch consolidation.
 
 ## Change-control procedure
 
@@ -46,7 +46,7 @@ This is an **authorized backlog item**, not proof that the feature has shipped o
 ## Explicitly nonprotected / open research
 
 - Automation mechanism for daily data updates is not approved or proven.
-- Dynamic future-dated lineup collection, PP/PK unit extraction, and full coach-source ingestion are future work. Fixed historical reference-slate records are **not** a live data feed.
+- Daily previous-game observed lineup and PP/PK collection, official roster cross-checking, and a dated, expiring reviewed coach library exist **on the development branch**; they're not yet deployed on `main`. These are not verified future-game lineups, guaranteed units, or automatic ongoing coach research. Fixed historical reference-slate records are **not** a live data feed.
 - Site deployment mechanism and automatic preview/publishing are not proven by GitHub CI.
 
 ## Minimum required code signals (not a complete browser QA)
