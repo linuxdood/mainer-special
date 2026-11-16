@@ -139,6 +139,22 @@ header h1{font-size:23px}
 .slate-head .muted{color:#345066}
 .slate-head .badge{background:#dde7ee;color:#23394e;border:1px solid #92a8ba}
 #build-provenance{color:#233b50}
+.lineups-section{margin:10px 0;padding:13px 16px}
+.lineups-section>summary{font-weight:750;font-size:15px;cursor:pointer;list-style:revert}
+.lineups-legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#afc5d6;font-size:11px}
+.lineups-legend a{color:#9bd0f4;text-decoration:underline}
+.lineups-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.lineups-table th{padding:7px 10px;font-size:11px;text-align:left;background:#20364a}
+.lineups-table th:nth-child(3){text-align:right}
+.lineups-table td{padding:8px 10px;font-size:12px;border-bottom:1px solid #30495e;vertical-align:top}
+.lineups-table td:first-child,.lineups-table td:last-child{width:45%}
+.lineups-table td:last-child{text-align:right}
+.lineups-table td:nth-child(2){text-align:center;white-space:nowrap;color:#a7c3da;font-size:10px;width:10%}
+.lineups-table tr:hover td{background:#1d3145}
+.lineups-section .lineups-heading{background:#172c40;color:#9ed1ee;font-size:11px;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+.lineups-section .lineups-heading td{text-align:center;padding:8px}
+.lineups-section .empty-roster{color:#e4c99c;font-size:12px}
+@media(max-width:650px){.lineups-table td{font-size:11px;padding:8px 5px}.lineups-table td:nth-child(2){font-size:9px}}
 .coach-intel{margin:13px 0 2px;border:1px solid #48617a;border-radius:10px;background:#172b3d;padding:13px}
 .coach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
 .coach-profile{background:#1b3347;border:1px solid #3f5870;border-radius:8px;padding:12px}
@@ -187,7 +203,7 @@ header h1{font-size:23px}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="intro" class="panel"></div><div class="slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></div>
-<div id="choices" class="games"></div><div id="shortlist"></div><div id="match-form"></div>
+<div id="choices" class="games"></div><div id="shortlist"></div><div id="match-form"></div><div id="lineups"></div>
 <section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Verified 5v5 L10 with common visual scales. Higher conceded rates indicate more opponent opportunity.</p><div id="protected-lens"></div></section>
 <section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section>
 <div id="report"></div>
@@ -574,6 +590,33 @@ function renderProtectedSections(game){
  '<p class="small muted">Descriptive historical comparisons, not calibrated probabilities, odds analysis or betting advice.</p></div>';
 }
 
+function renderLineups(game){
+ const data=DATA.lineup_profiles;
+ const away=game.game.away,home=game.game.home;
+ const safeDate=data?.as_of===DATA.slate_date_eastern;
+ const A=safeDate?data.teams?.[away]:null,H=safeDate?data.teams?.[home]:null;
+ const source=safeDate&&data.source?.url
+  ?'<a href="'+esc(data.source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(data.source.publisher||'Source')+' · '+esc(data.published_date)+'</a>'
+  :'Source coverage unavailable';
+ const pair=(arr)=>Array.isArray(arr)&&arr.length?arr.map(esc).join(' · '):'<span class="empty-roster">Not verified</span>';
+ const section=(title,n,fn)=>'<tr class="lineups-heading"><td colspan="3">'+esc(title)+'</td></tr>'+
+  Array.from({length:n},(_,i)=>'<tr><td>'+pair(fn(A,i))+'</td><td>'+
+   (title==='Forwards'?'L':title==='Defense'?'D':title==='Goaltenders'?'G':'Unit')+(i+1)+'</td><td>'+
+   pair(fn(H,i))+'</td></tr>').join('');
+ const lines=safeDate&&A&&H
+  ?section('Forwards',4,(team,i)=>team?.forwards?.[i])+
+   section('Defense',3,(team,i)=>team?.defense?.[i])+
+   section('Goaltenders',2,(team,i)=>team?.goalies?.[i]?[team.goalies[i]]:null)
+  :'<tr><td colspan="3" class="empty-roster">No dated, source-verified projected lines were collected for this matchup. Nothing inferred from player history.</td></tr>';
+ const special=(safeDate&&A&&H&&A.special_teams&&H.special_teams)
+  ?section('Special teams',4,(team,i)=>team?.special_teams?.[i])
+  :'<p class="empty-roster">PP1 / PP2 and PK1 / PK2 not available from the verified source. Player roles will be shown only when separately verified.</p>';
+ $('lineups').innerHTML='<details class="panel lineups-section"><summary>Lineups · '+esc(away)+' vs '+esc(home)+'</summary>'+
+  '<div class="lineups-legend"><span class="badge">'+(safeDate?'Projected · not confirmed':'Not verified')+'</span><span>Listed positions are source projections, not confirmed starters or final scratches.</span><span>'+source+'</span></div>'+
+  '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>'+
+  '<h3 style="margin-top:13px">Special teams</h3>'+special+
+  '<p class="small muted">Goalies are listed in the source order, not confirmed starting order. Line changes, scratches, goalie decisions and special-teams deployment must be separately confirmed closer to puck drop.</p></details>';
+}
 function renderCrossmarket(game){
  const markets={sog2:'Shots',blocks2:'Blocks',points1:'Points',assists1:'Assists'};
  const candidates=Object.entries(game.player_opportunities||{}).flatMap(([team,items])=>
@@ -605,6 +648,7 @@ function render(){
  if(!DATA.games.length){$('match-form').innerHTML='';$('report').innerHTML='<section class="panel">No upcoming regular-season games for this Eastern date at data collection time. Completed and in-progress games are intentionally excluded.</section>';return;}
  const game=DATA.games[selected];const g=game.game;
  renderProtectedSections(game);
+ renderLineups(game);
  const warning=game.data_status==='ready'?'':'<p class="warn">Team data is stale or incomplete; player screening suppressed.</p>';
  const signals=[...game.tactical_signals.away_attacking_home.map(x=>g.away+': '+x),...game.tactical_signals.home_attacking_away.map(x=>g.home+': '+x)];
  const assessment=game.matchup_assessment||{status:'insufficient_data',lean:null,notes:[]};
@@ -680,6 +724,12 @@ def main():
     backtest_path=Path(args.backtest)
     if backtest_path.exists():
         data["backtest_results"]=json.loads(backtest_path.read_text(encoding="utf-8"))
+    # The lineup projection is also slate-scoped and never carried into new dates.
+    lineup_path=Path(__file__).resolve().parents[1]/"data/lineups_2026-11-15.json"
+    if data.get("slate_date_eastern")=="2026-11-15" and lineup_path.exists():
+        lineup_data=json.loads(lineup_path.read_text(encoding="utf-8"))
+        if lineup_data.get("as_of")==data["slate_date_eastern"]:
+            data["lineup_profiles"]=lineup_data
     # Sourced coach analysis is snapshot-scoped: never silently reuse old coaching
     # assertions for a future slate or a team with an unverified new coach.
     coach_path=Path(__file__).resolve().parents[1]/"data/coaching_sources_2026-11-15.json"
