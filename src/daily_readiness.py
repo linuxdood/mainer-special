@@ -109,7 +109,7 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
     lineups = slate.get("lineup_profiles") or {}
     coaches = slate.get("coaching_profiles") or {}
     lineups_ok = lineups.get("as_of") == date and bool(lineups.get("teams"))
-    coaches_ok = bool(coaches.get("teams"))
+    coaches_ok = coaches.get("as_of") == date and bool(coaches.get("teams"))
     for team in teams:
         lineup = (lineups.get("teams") or {}).get(team) if lineups_ok else None
         units = lineup.get("special_teams") if isinstance(lineup, dict) else None
@@ -120,9 +120,20 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
             or not lineup.get("goalies")
         ):
             issues.append(f"{team}: lineup positions/goalie evidence incomplete")
-        if not isinstance(units, list) or len(units) != 4 or any(not x for x in units):
-            issues.append(f"{team}: sourced PP1/PP2/PK1/PK2 coverage incomplete")
-        if not ((coaches.get("teams") or {}).get(team) if coaches_ok else None):
+        unit_evidence=lineup.get("special_teams_evidence") if isinstance(lineup,dict) else None
+        expected=(5,5,4,4)
+        if (not isinstance(units,list) or len(units)!=4
+                or any(not isinstance(unit,list) or len(unit)!=count
+                       or len(set(unit))!=count for unit,count in zip(units,expected))
+                or not isinstance(unit_evidence,dict)
+                or not str(unit_evidence.get("source_url","")).startswith("https://")
+                or unit_evidence.get("scope") not in ("observed_previous_game","projected")):
+            issues.append(f"{team}: sourced PP1/PP2/PK1/PK2 coverage or provenance incomplete")
+        profile=((coaches.get("teams") or {}).get(team) if coaches_ok else None)
+        if not isinstance(profile,dict) or not all(
+            isinstance(profile.get(field),str) and profile[field].strip()
+            for field in ("name","style","commentary","implication","source_title","url")
+        ) or not str(profile.get("url","")).startswith("https://"):
             issues.append(f"{team}: source-linked current coaching intelligence unavailable")
     result = {
         "slate_date_eastern": date,
