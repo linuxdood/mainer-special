@@ -17,8 +17,9 @@ class LineupSourcesTests(unittest.TestCase):
         cls.matchups = json.loads((ROOT / "data/matchups.json").read_text())
 
     def test_all_reference_slate_teams_have_four_source_attributed_units(self):
-        expected = {code for game in self.matchups["games"]
-                    for code in (game["game"]["away"], game["game"]["home"])}
+        # The 2026-11-15 historical fixture is immutable. Never derive its
+        # club roster from data/matchups.json, which updates every new slate.
+        expected = {"EDM", "PHI", "FLA", "DAL", "CGY", "ANA", "VAN", "VGK", "NSH", "SJS"}
         self.assertEqual(expected, set(self.snapshot["teams"]))
         for team, data in self.snapshot["teams"].items():
             with self.subTest(team=team):
