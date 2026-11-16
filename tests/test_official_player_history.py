@@ -79,6 +79,27 @@ class OfficialHistoryTests(unittest.TestCase):
         # so it must still block, even though the other nine reconcile.
         self.assertEqual(audit["teams"]["MTL"]["status"], "incomplete")
 
+    def test_official_roster_id_resolves_abbreviated_name_and_excludes_inactive(self):
+        feeds=fixture_payloads()
+        first=feeds["https://api-web.nhle.com/v1/gamecenter/2026990001/boxscore"]
+        # NHL gamecenter name can abbreviate while roster has verified full name.
+        for i in range(1,11):
+            for p in feeds[f"https://api-web.nhle.com/v1/gamecenter/{2026990000+i}/boxscore"]["playerByGameStats"]["awayTeam"]["forwards"]:
+                if p["playerId"]==9000:
+                    p["name"]["default"]="S. Montreal0"
+        roster={"MTL":{"forwards":[
+            {"id":9000,"firstName":{"default":"Sample"},"lastName":{"default":"Montreal 0"}},
+            *[{"id":9000+j,"firstName":{"default":"Sample"},"lastName":{"default":f"Montreal {j}"}} for j in range(1,18)]
+        ]},"NYR":{"forwards":[
+            {"id":8000+j,"firstName":{"default":"Sample"},"lastName":{"default":f"Ranger {j}"}} for j in range(18)
+        ]}}
+        result,audit=enrich({"season":"2026-27","players":[]},
+            {"slate_date_eastern":"2026-11-16","games":[{"game":{"away":"MTL","home":"NYR"}}]},
+            getter=feeds.__getitem__,rosters=roster)
+        mtl=[p for p in result["players"] if p["latest_team"]=="MTL" and p["l10"]]
+        self.assertEqual(next(p for p in mtl if p["source_player_id"]=="nhl:9000")["player"],"Sample Montreal 0")
+        self.assertEqual(audit["teams"]["MTL"]["status"],"official_verified")
+
     def test_mismatched_boxscore_does_not_overwrite_provider(self):
         feeds = fixture_payloads(bad_game=2026990005)
         old = {"latest_team": "MTL", "player": "Trusted historical sample",
