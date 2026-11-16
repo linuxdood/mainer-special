@@ -1,0 +1,39 @@
+# MAINER SPECIAL — Protected Features Register
+
+**Owner approval:** Existing user-approved v2.4–v2.5 design; changes to these features require explicit authorization, not a general "keep going."  
+**Source of current implementation:** `src/render_matchups.py` on the development branch.  
+**Protection applies to behavior, visual hierarchy, supporting data and provenance — not headings alone.**
+
+| ID | Feature | Preservation / regression contract |
+| --- | --- | --- |
+| PF-01 | Slate Overview and selected matchup | Dense two-team matchup tiles, team identity, game time, observed L5 result chips on tiles, selected-game L10 team form, expandable deeper supporting stats |
+| PF-02 | Daily Research Shortlist | Compact list (not large repeated cards), event buttons, adjustable L10 threshold, per-player/per-market variety, direct matchup drilldown, evidence labels and historical scope |
+| PF-03 | Team Profile · Contextual Matchup Lens | High-priority placement, side-by-side same-scale 5v5 rates, clear offensive vs conceded meaning, readable chart and source integrity |
+| PF-04 | Matchup Interpretation · Evidence-Based, Not a Bet | **Approved coaching commentary must not be removed, flattened into generic caveats, or replaced without permission**; source-linked coaches, tactical priorities and system-vs-system narrative, Corsi/Fenwick/xG/high-danger evidence, clear separation of observed results from coaching objectives |
+| PF-05 | Player Opportunity Intelligence | Historical candidate evidence icons with hover help, L5/L10 hit records, observed all-situations and PP/5v5 TOI, momentum, readable compact cards, event/team/threshold/search/sort controls |
+| PF-06 | Cross-Market Opportunities | Expandable cross-event history for the same player; do not imply same-game correlation, joint probability or betting value |
+| PF-07 | Recent Tactical Pressure · Rolling Team Results | Complete L5 and L10 all-situations pressure when official source reconciliation succeeds; separately labelled 5v5 context; retain expandable details, metric units, source limits and lower-priority section placement |
+| PF-08 | Lineups | Expandable within selected matchup; side-by-side centered **each team within its half**; four forward lines, three defensive pairs, listed goaltenders; without forced photos/flags |
+| PF-09 | Special Teams | Visible **PP1, PP2, PK1, PK2** for each team in Lineups, dated source links, observed-versus-projected distinction. Never fill missing units with guessed names or silently reuse old lineups |
+| PF-10 | Historical Validation | Preserve prospective pregame candidate freeze, separate retrospective actual outcomes and honest sample coverage. No hindsight leakage or unverified hit-rate/profitability claims |
+| PF-11 | Provenance and safety | Source links, timestamps, revision metadata, clear stale/unavailable states; separate all-situations from 5v5; never fabricate odds, confirmed rosters, injuries, probabilities, goalie starts or coach-specific tactical schemes |
+| PF-12 | Approved aesthetics / UX | Muted light-slate page canvas, legible contrast, dark analytical panels, compact text hierarchy; no unsolicited broad redesign |
+
+## Change-control procedure
+
+1. Before changing a protected area, identify the affected PF IDs and ask for permission if the proposed change would modify an approved feature or layout.
+2. Record precisely what may change and what must remain unchanged.
+3. Extend automated tests for any new condition. Test real generated DOM/HTML where possible; a string being present is not proof its interaction works.
+4. Confirm the **exact tested SHA** and visibly review an unpublished Sites preview.
+5. Promote to live only on explicit approval; record release evidence in `docs/RELEASE_HISTORY.md`.
+6. If tests pass but the live Sites interface diverges, treat as a release blocker, not grounds for overwriting the site.
+
+## Explicitly nonprotected / open research
+
+- Automation mechanism for daily data updates is not approved or proven.
+- Dynamic future-dated lineup collection, PP/PK unit extraction, and full coach-source ingestion are future work. Fixed historical reference-slate records are **not** a live data feed.
+- Site deployment mechanism and automatic preview/publishing are not proven by GitHub CI.
+
+## Minimum required code signals (not a complete browser QA)
+
+`scripts/smoke_matchups.cjs` and `tests/test_project_governance.py` check key headings/data-contract anchors. These are safety nets, **not** replacements for source or visual review.
