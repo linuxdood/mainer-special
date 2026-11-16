@@ -1,0 +1,443 @@
+{
+  "as_of": "2026-11-15",
+  "published_date": "2026-11-15",
+  "status": "projected",
+  "source": {
+    "title": "Projected lineups, starting goalies for today",
+    "publisher": "NHL.com",
+    "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season"
+  },
+  "notes": "NHL.com projected lines from the November 15, 2026 dated report. Line combinations and order may change after publication. Goalie names are listed in NHL.com order; listing first does not confirm a starter. Power-play and penalty-kill units are not established by this source.",
+  "teams": {
+    "EDM": {
+      "forwards": [
+        [
+          "Vasily Podkolzin",
+          "Connor McDavid",
+          "Leon Draisaitl"
+        ],
+        [
+          "Kasperi Kapanen",
+          "Ryan Nugent-Hopkins",
+          "Zach Hyman"
+        ],
+        [
+          "Colton Dach",
+          "Jason Dickinson",
+          "Trent Frederic"
+        ],
+        [
+          "Alex Formenton",
+          "Owen Michaels",
+          "Mathieu Joseph"
+        ]
+      ],
+      "defense": [
+        [
+          "Mattias Ekholm",
+          "Evan Bouchard"
+        ],
+        [
+          "Ryan Shea",
+          "Connor Murphy"
+        ],
+        [
+          "Shakir Mukhamadullin",
+          "Ty Emberson"
+        ]
+      ],
+      "goalies": [
+        "Tristan Jarry",
+        "Devon Levi"
+      ],
+      "special_teams": null
+    },
+    "PHI": {
+      "forwards": [
+        [
+          "Michael Bunting",
+          "Christian Dvorak",
+          "Owen Tippett"
+        ],
+        [
+          "Tyson Foerster",
+          "Trevor Zegras",
+          "Travis Konecny"
+        ],
+        [
+          "Porter Martone",
+          "Noah Cates",
+          "Matvei Michkov"
+        ],
+        [
+          "Cole Knuble",
+          "Sean Couturier",
+          "Noel Acciari"
+        ]
+      ],
+      "defense": [
+        [
+          "Travis Sanheim",
+          "Rasmus Ristolainen"
+        ],
+        [
+          "Nick Seeler",
+          "Jamie Drysdale"
+        ],
+        [
+          "Cam York",
+          "Simon Benoit"
+        ]
+      ],
+      "goalies": [
+        "Dan Vladar",
+        "Joseph Woll"
+      ],
+      "special_teams": null
+    },
+    "FLA": {
+      "forwards": [
+        [
+          "Brady Tkachuk",
+          "Anton Lundell",
+          "Matthew Tkachuk"
+        ],
+        [
+          "Carter Verhaeghe",
+          "Sam Reinhart",
+          "Lars Eller"
+        ],
+        [
+          "Eetu Luostarinen",
+          "Sam Bennett",
+          "Sandis Vilmanis"
+        ],
+        [
+          "Bokondji Imama",
+          "Cole Schwindt",
+          "Garnet Hathaway"
+        ]
+      ],
+      "defense": [
+        [
+          "Gustav Forsling",
+          "Aaron Ekblad"
+        ],
+        [
+          "Niko Mikkola",
+          "Seth Jones"
+        ],
+        [
+          "Dmitry Kulikov",
+          "Uvis Balinskis"
+        ]
+      ],
+      "goalies": [
+        "Akira Schmid",
+        "Jacob Markstrom"
+      ],
+      "special_teams": null
+    },
+    "DAL": {
+      "forwards": [
+        [
+          "Jason Robertson",
+          "Roope Hintz",
+          "Arttu Hyry"
+        ],
+        [
+          "Jamie Benn",
+          "Wyatt Johnston",
+          "Mikko Rantanen"
+        ],
+        [
+          "Sam Steel",
+          "Justin Hryckowian",
+          "Tyler Seguin"
+        ],
+        [
+          "Joel Kiviranta",
+          "Radek Faksa",
+          "David Perron"
+        ]
+      ],
+      "defense": [
+        [
+          "Thomas Harley",
+          "Nils Lundkvist"
+        ],
+        [
+          "Esa Lindell",
+          "Tyler Myers"
+        ],
+        [
+          "Trey Taylor",
+          "Kyle Burroughs"
+        ]
+      ],
+      "goalies": [
+        "Casey DeSmith",
+        "Jake Oettinger"
+      ],
+      "special_teams": null
+    },
+    "CGY": {
+      "forwards": [
+        [
+          "Joel Farabee",
+          "Mikael Backlund",
+          "Matt Coronato"
+        ],
+        [
+          "Matvei Gridin",
+          "Martin Pospisil",
+          "Ryan Strome"
+        ],
+        [
+          "Yegor Sharangovich",
+          "Morgan Frost",
+          "Adam Klapka"
+        ],
+        [
+          "William Stromgren",
+          "Jonathan Castagna",
+          "Aydar Suniev"
+        ]
+      ],
+      "defense": [
+        [
+          "Yan Kuznetsov",
+          "Zayne Parekh"
+        ],
+        [
+          "Joel Hanley",
+          "Simon Nemec"
+        ],
+        [
+          "Jake Middleton",
+          "Zach Whitecloud"
+        ]
+      ],
+      "goalies": [
+        "Devin Cooley",
+        "Dustin Wolf"
+      ],
+      "special_teams": null
+    },
+    "ANA": {
+      "forwards": [
+        [
+          "Cutter Gauthier",
+          "Leo Carlsson",
+          "Judd Caulfield"
+        ],
+        [
+          "Beckett Sennecke",
+          "Mikael Granlund",
+          "Troy Terry"
+        ],
+        [
+          "Jeff Malott",
+          "Tim Washe",
+          "Sam Colangelo"
+        ],
+        [
+          "Nikita Nesterenko",
+          "Roger McQueen",
+          "Alex Killorn"
+        ]
+      ],
+      "defense": [
+        [
+          "Jackson LaCombe",
+          "Drew Helleson"
+        ],
+        [
+          "Tyson Hinds",
+          "Tristan Luneau"
+        ],
+        [
+          "Pavel Mintyukov",
+          "Noah Warren"
+        ]
+      ],
+      "goalies": [
+        "Ville Husso",
+        "Lukas Dostal"
+      ],
+      "special_teams": null
+    },
+    "VAN": {
+      "forwards": [
+        [
+          "Jake DeBrusk",
+          "Elias Pettersson",
+          "Jonathan Lekkerimaki"
+        ],
+        [
+          "Paul Cotter",
+          "Filip Chytil",
+          "Brock Boeser"
+        ],
+        [
+          "Liam Ohgren",
+          "Marco Rossi",
+          "Linus Karlsson"
+        ],
+        [
+          "Drew O'Connor",
+          "Max Sasson",
+          "Brendan Gallagher"
+        ]
+      ],
+      "defense": [
+        [
+          "Zeev Buium",
+          "Filip Hronek"
+        ],
+        [
+          "Elias Pettersson",
+          "Tom Willander"
+        ],
+        [
+          "Jamie Oleksiak",
+          "Cameron Crotty"
+        ]
+      ],
+      "goalies": [
+        "Kevin Lankinen",
+        "Leevi Merilainen"
+      ],
+      "special_teams": null
+    },
+    "VGK": {
+      "forwards": [
+        [
+          "Ivan Barbashev",
+          "Jack Eichel",
+          "Mark Stone"
+        ],
+        [
+          "Brett Howden",
+          "William Karlsson",
+          "Mitch Marner"
+        ],
+        [
+          "Trevor Connelly",
+          "Tomas Hertl",
+          "Victor Olofsson"
+        ],
+        [
+          "Raphael Lavoie",
+          "Nic Dowd",
+          "Braeden Bowman"
+        ]
+      ],
+      "defense": [
+        [
+          "Shea Theodore",
+          "Brayden McNabb"
+        ],
+        [
+          "Jeremy Lauzon",
+          "Rasmus Andersson"
+        ],
+        [
+          "Parker Wotherspoon",
+          "Dylan Coghlan"
+        ]
+      ],
+      "goalies": [
+        "Carter Hart",
+        "Adin Hill"
+      ],
+      "special_teams": null
+    },
+    "NSH": {
+      "forwards": [
+        [
+          "Steven Stamkos",
+          "Ryan O'Reilly",
+          "Mavrik Bourque"
+        ],
+        [
+          "Filip Forsberg",
+          "Shane Wright",
+          "Nils Hoglander"
+        ],
+        [
+          "Reid Schaefer",
+          "Alexander Kerfoot",
+          "Vitali Pinchuk"
+        ],
+        [
+          "Ross Colton",
+          "Jack Drury",
+          "Adam Edstrom"
+        ]
+      ],
+      "defense": [
+        [
+          "Roman Josi",
+          "Adam Wilsby"
+        ],
+        [
+          "Brady Skjei",
+          "Nick Perbix"
+        ],
+        [
+          "Daemon Hunt",
+          "Jayden Struble"
+        ]
+      ],
+      "goalies": [
+        "Juuse Saros",
+        "Justus Annunen"
+      ],
+      "special_teams": null
+    },
+    "SJS": {
+      "forwards": [
+        [
+          "Ivar Stenberg",
+          "Macklin Celebrini",
+          "Will Smith"
+        ],
+        [
+          "Mason Marchment",
+          "Michael Misa",
+          "Collin Graf"
+        ],
+        [
+          "Tyler Toffoli",
+          "Ty Dellandrea",
+          "Kiefer Sherwood"
+        ],
+        [
+          "Barclay Goodrow",
+          "Zack Ostapchuk",
+          "Adam Gaudette"
+        ]
+      ],
+      "defense": [
+        [
+          "Darnell Nurse",
+          "Michael Kesselring"
+        ],
+        [
+          "Sam Dickinson",
+          "Jacob Trouba"
+        ],
+        [
+          "Dmitry Orlov",
+          "Eric Pohlkamp"
+        ]
+      ],
+      "goalies": [
+        "Alex Nedeljkovic",
+        "Yaroslav Askarov"
+      ],
+      "special_teams": null
+    }
+  }
+}
