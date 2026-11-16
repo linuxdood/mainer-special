@@ -1,0 +1,38 @@
+{
+  "reviewed_on": "2026-11-16",
+  "source_policy": "Team names and coaching priorities are linked to dated club/NHL reporting. This is reviewed source context, not game-day line deployment or confirmation that a coach has not changed since review.",
+  "teams": {
+    "MTL": {
+      "name": "Martin St-Louis",
+      "style": "Communication, teaching and development of a young skilled roster",
+      "commentary": "Montreal's September 2026 extension specifically credited St-Louis with communication and teaching during the club's improvement. This establishes an organizational coaching emphasis, not a documented game-day forecheck or defensive coverage system.",
+      "implication": "Interpret Montreal's observed shot attempts, xG share and high-danger chances alongside usage trends; do not attribute a particular change to St-Louis without new tactical reporting.",
+      "source_title": "Canadiens extend Martin St-Louis through a multi-year deal (Sep 14, 2026)",
+      "url": "https://www.nhl.com/canadiens/news/multi-year-contract-extension-for-martin-st-louis-sept-14-2026"
+    },
+    "NYR": {
+      "name": "Mike Sullivan",
+      "style": "Balanced line combinations and consistent offensive production",
+      "commentary": "In the NHL's August 2026 Rangers outlook, Sullivan discussed testing different combinations to establish balance and consistent production. This is evidence of the team's stated roster approach, not proof that today's lines are confirmed.",
+      "implication": "Compare Rangers Corsi, Fenwick, xG production and observed TOI trends; lineup changes must be separately confirmed before using individual shot projections.",
+      "source_title": "Inside look at New York Rangers (Aug 19, 2026)",
+      "url": "https://www.nhl.com/news/new-york-rangers-inside-look-for-2026-27-season-32-in-32"
+    },
+    "VAN": {
+      "name": "Manny Malhotra",
+      "style": "Connection, consistency and player development",
+      "commentary": "Vancouver's June 2026 announcement emphasized developing players, teaching, consistency and laying a foundation under Malhotra. No particular zone entry, forecheck or penalty-kill system is established by this announcement.",
+      "implication": "Compare verified 5v5 chances created and conceded, shot-attempt rates and player minutes. Treat tactical patterns as measured results, not stated coach schemes.",
+      "source_title": "Canucks appoint Manny Malhotra as head coach (Jun 2, 2026)",
+      "url": "https://media.canucks.com/news/press-releases/vancouver-canucks-name-manny-malhotra-23rd-head-coach-in-franchise-history"
+    },
+    "UTA": {
+      "name": "André Tourigny",
+      "style": "Fast play with puck poise; aggression balanced with patience",
+      "commentary": "In NHL reporting during Utah's 2026 playoff series, Tourigny described balancing aggressive play with patience, puck poise and speed rather than sacrificing control for pace. This supports a coaching priority, not a guarantee of matchup execution.",
+      "implication": "Test that stated balance against Utah's observed attempts for/against, expected-goals share, and high-danger differential, especially versus Vancouver's recent defensive pressure.",
+      "source_title": "Mammoth coach Tourigny on aggression, speed and poise (Apr 28, 2026)",
+      "url": "https://www.nhl.com/news/utah-coach-andre-tourigny-real-student-of-the-game"
+    }
+  }
+}
