@@ -6,6 +6,9 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'tests/**'
+      - 'docs/**'
+      - 'PROJECT_STATE.md'
+      - 'README.md'
       - '.github/workflows/pr-offline-regression.yml'
   workflow_dispatch:
 
