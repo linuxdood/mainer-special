@@ -67,6 +67,18 @@ class OfficialHistoryTests(unittest.TestCase):
         self.assertEqual(best["l5"]["sog2"]["hits"], 5)
         self.assertTrue(best["source_player_id"].startswith("nhl:"))
 
+    def test_old_unverified_boxscore_is_excluded_if_latest_ten_complete(self):
+        feeds = fixture_payloads(bad_game=2026990001)
+        result, audit = enrich(
+            {"season": "2026-27", "players": []},
+            {"slate_date_eastern": "2026-11-16",
+             "games": [{"game": {"away": "MTL", "home": "NYR"}}]},
+            getter=feeds.__getitem__,
+        )
+        # In this ten-game fixture the bad game IS in the mandatory latest 10,
+        # so it must still block, even though the other nine reconcile.
+        self.assertEqual(audit["teams"]["MTL"]["status"], "incomplete")
+
     def test_mismatched_boxscore_does_not_overwrite_provider(self):
         feeds = fixture_payloads(bad_game=2026990005)
         old = {"latest_team": "MTL", "player": "Trusted historical sample",
