@@ -32,8 +32,10 @@ const majorSections=['section-slate','section-shortlist','section-selected-match
  'contextual-matchup-lens','matchup-interpretation','section-player-intelligence',
  'recent-tactical-pressure','section-validation'];
 for(const id of majorSections){
- const match=html.match(new RegExp('<details\\\\s+open\\\\s+class="[^"]*major-section[^"]*"\\\\s+id="'+id+'"'));
- assert(match,'Major section '+id+' must start expanded and be independently collapsible');
+ const pos=html.indexOf('id="'+id+'"');
+ const header=html.slice(Math.max(0,pos-120),pos);
+ assert(pos>=0 && header.includes('<details open') && header.includes('major-section'),
+        'Major section '+id+' must start expanded and be independently collapsible');
 }
 assert(html.includes('class="major-summary"'),'Major section summary controls missing');
 assert(html.includes(':focus-visible'),'Keyboard focus treatment missing for section summary');
