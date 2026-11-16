@@ -1,7 +1,7 @@
 """Offline source-layout and lineup provenance tests."""
 import unittest
 
-from src.observed_lineups import parse_game, collect
+from src.observed_lineups import parse_game, collect, roster_map
 
 
 def roster(prefix):
@@ -39,6 +39,16 @@ class ObservedLineupsTests(unittest.TestCase):
     def setUp(self):
         self.rosters={"MTL":roster("MTL"),"NYR":roster("NYR")}
         self.game={"id":"2026020331","away":"MTL","home":"NYR"}
+
+    def test_same_name_forward_and_defender_are_distinguished_by_jersey(self):
+        r={
+            "forwards":[{"firstName":{"default":"Elias"},"lastName":{"default":"Pettersson"},"sweaterNumber":40}],
+            "defensemen":[{"firstName":{"default":"Elias"},"lastName":{"default":"Pettersson"},"sweaterNumber":25}],
+        }
+        jerseys,names,_=roster_map(r)
+        self.assertEqual(jerseys["40"],"Elias Pettersson (#40)")
+        self.assertEqual(jerseys["25"],"Elias Pettersson (#25)")
+        self.assertNotEqual(names[("pettersson","F")][0],names[("pettersson","D")][0])
 
     def test_extract_verified_two_team_previous_game_rows(self):
         data=parse_game(page(),self.game,self.rosters,"2026-11-16")
