@@ -89,8 +89,15 @@ if(data.games_upcoming){
    data.lineup_profiles?.teams?.[data.games[0].game.away] &&
    data.lineup_profiles?.teams?.[data.games[0].game.home];
  if(verifiedLineup){
- assert(element('lineups').innerHTML.includes('Projected · not confirmed'),'Projected lineup caution missing');
- assert(element('lineups').innerHTML.includes('NHL.com'),'Official lineup source attribution missing');
+ if(data.lineup_profiles?.status==='observed_previous_game'){
+   assert(element('lineups').innerHTML.includes('Observed previous game · not confirmed tonight'),
+          'Observed last-game lineup must not be presented as projected tonight');
+   assert(element('lineups').innerHTML.includes('daily.hockey'),
+          'Observed previous-game lineup source missing');
+ }else{
+   assert(element('lineups').innerHTML.includes('Projected · not confirmed'),'Projected lineup caution missing');
+   assert(element('lineups').innerHTML.includes('NHL.com'),'Official lineup source attribution missing');
+ }
  assert(element('lineups').innerHTML.includes('Special teams'),'Special teams heading missing');
  for(const unit of ['PP1','PP2','PK1','PK2'])assert(element('lineups').innerHTML.includes('<strong>'+unit+'</strong>'),'Special-teams '+unit+' row missing');
  assert(element('lineups').innerHTML.includes('Observed prior game'),'Historical deployment provenance missing');
