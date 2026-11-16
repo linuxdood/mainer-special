@@ -634,8 +634,10 @@ function renderLineups(game){
  const away=game.game.away,home=game.game.home;
  const safeDate=data?.as_of===DATA.slate_date_eastern;
  const A=safeDate?data.teams?.[away]:null,H=safeDate?data.teams?.[home]:null;
- const source=safeDate&&data.source?.url
-  ?'<a href="'+esc(data.source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(data.source.publisher||'Source')+' · '+esc(data.published_date)+'</a>'
+ const previousObserved=data?.status==='observed_previous_game';
+ const gameSource=A?.lineup_evidence?.source_url||data?.source?.url;
+ const source=safeDate&&gameSource
+  ?'<a href="'+esc(gameSource)+'" target="_blank" rel="noopener noreferrer">'+esc(data.source?.publisher||'Source')+' · '+esc(data.published_date)+'</a>'
   :'Source coverage unavailable';
  const pair=(arr)=>Array.isArray(arr)&&arr.length?arr.map(esc).join(' · '):'<span class="empty-roster">Not verified</span>';
  const section=(title,n,fn)=>'<tr class="lineups-heading"><td colspan="3">'+esc(title)+'</td></tr>'+
@@ -660,7 +662,7 @@ function renderLineups(game){
    if(!ev?.source_url)return '<div class="empty-roster">Source missing</div>';
    const isProjected=ev.scope==='projected';
    const label=isProjected?'Projected':'Observed prior game';
-   const stamp=isProjected?'Nov 15 projection':'Observed '+esc(ev.observed_date||'previous game');
+   const stamp=isProjected?'Dated projection':'Observed '+esc(ev.observed_date||'previous game');
    return '<div class="special-team-unit"><div class="special-team-names">'+pair(assigned)+'</div>'+
     '<div class="special-team-provenance"><span class="'+(isProjected?'status-projected':'status-observed')+'">'+
     label+'</span> · '+stamp+' · <a href="'+esc(ev.source_url)+'" target="_blank" rel="noopener noreferrer">Source</a></div></div>';
@@ -671,10 +673,10 @@ function renderLineups(game){
    '<tr class="special-team-row"><td>'+stCell(A,key,i)+'</td><td><strong>'+key+'</strong></td><td>'+stCell(H,key,i)+'</td></tr>').join('');
  const notes='<p class="small muted">Special-teams units show <strong>observed five-player/four-player combinations from each team’s most recent completed game</strong>, not tonight’s confirmed units. Where observed evidence was missing, a separately sourced projection is labelled as such. PP membership may change; PK exposure supports role context but does not predict blocked shots.</p>';
  $('lineups').innerHTML='<details class="panel lineups-section"><summary>Lineups · '+esc(away)+' vs '+esc(home)+'</summary>'+
-  '<div class="lineups-legend"><span class="badge">'+(safeDate?'Projected · not confirmed':'Not verified')+'</span><span>Even-strength lineup projections and latest observed special teams are sourced independently.</span><span>'+source+'</span></div>'+
+  '<div class="lineups-legend"><span class="badge">'+(safeDate?(previousObserved?'Observed previous game · not confirmed tonight':'Projected · not confirmed'):'Not verified')+'</span><span>'+(previousObserved?'Previous-game 5v5 and PP/PK observations; roster-listed goalies only.':'Even-strength lineup projections and latest observed special teams are sourced independently.')+'</span><span>'+source+'</span></div>'+
   '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+(safeDate&&A&&H?special:'')+'</tbody></table></div>'+
   (safeDate&&A&&H?notes:'<p class="empty-roster">Special-teams assignments unavailable without dated evidence.</p>')+
-  '<p class="small muted">Goalies appear in NHL.com listing order, not confirmed starting order. Review scratches and updated lineup reports before game time.</p></details>';
+  '<p class="small muted">'+(previousObserved?'Goalies are drawn from the current NHL team roster only, NOT from a starting-goalie prediction.':'Goalies appear in NHL.com listing order, not confirmed starting order.')+' Review scratches and updated lineup reports before game time.</p></details>';
 }
 
 function renderCrossmarket(game){
