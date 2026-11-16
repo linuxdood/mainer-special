@@ -50,7 +50,8 @@ jobs:
       - name: Build and validate separately sourced official-history daily preview
         run: |
           python -m src.matchups --input dist/official_snapshot.json --output dist/official_matchups.json
-          python -m scripts.prepare_pr_preview --input dist/official_matchups.json --snapshot dist/official_snapshot.json --output dist/official_preview_enriched.json
+          python -m src.verified_coaches --input dist/official_matchups.json --output dist/official_matchups_coached.json
+          python -m scripts.prepare_pr_preview --input dist/official_matchups_coached.json --snapshot dist/official_snapshot.json --output dist/official_preview_enriched.json
           python -m src.render_matchups --input dist/official_preview_enriched.json --backtest data/backtest_results.json --output dist/Mainer_Special_Daily_Official_Preview.html
           node scripts/smoke_matchups.cjs dist/Mainer_Special_Daily_Official_Preview.html
           python - <<'PY'
