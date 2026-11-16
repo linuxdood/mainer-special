@@ -1,0 +1,222 @@
+"""Source-gated observed previous-game lines and PP/PK units from daily.hockey.
+
+The web page is NOT an official projected lineup. It reports observed prior
+game 5-on-5 combinations and PP/PK usage. Every name is resolved against the
+NHL current roster using jersey number or surname+position, and any ambiguous
+team is left unverified rather than guessed.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import date, datetime
+from html.parser import HTMLParser
+import json
+import re
+from pathlib import Path
+
+from src.collect import fetch
+from src.daily_readiness import normalized_name
+
+
+class VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hidden=0
+        self.words=[]
+    def handle_starttag(self,tag,attrs):
+        if tag in ("script","style"):
+            self.hidden+=1
+    def handle_endtag(self,tag):
+        if tag in ("script","style"):
+            self.hidden=max(self.hidden-1,0)
+    def handle_data(self,data):
+        if not self.hidden and data.strip():
+            self.words.append(data.strip())
+
+
+def text_from_html(raw: str) -> str:
+    p=VisibleText()
+    p.feed(raw)
+    return " ".join(p.words)
+
+
+def _full_name(player: dict) -> str:
+    first=player.get("firstName") or {}
+    last=player.get("lastName") or {}
+    if isinstance(first,dict):
+        first=first.get("default", "")
+    if isinstance(last,dict):
+        last=last.get("default", "")
+    return f"{first} {last}".strip()
+
+
+def roster_map(roster: dict) -> tuple[dict,dict,list[str]]:
+    jersey={}
+    surnames={}
+    for position,category in (("F","forwards"),("D","defensemen")):
+        for item in roster.get(category,[]):
+            name=_full_name(item)
+            sweater=item.get("sweaterNumber")
+            if not name or sweater is None:
+                continue
+            key=str(sweater)
+            if key in jersey:
+                raise ValueError("Duplicate jersey number in NHL team roster")
+            jersey[key]=name
+            surname=normalized_name((item.get("lastName") or {}).get("default",""))
+            surnames.setdefault((surname,position),[]).append(name)
+    goalie_names=[_full_name(x) for x in roster.get("goalies",[]) if _full_name(x)]
+    return jersey,surnames,goalie_names
+
+
+def observed_day(prefix: str, slate_date: str) -> str:
+    matches=re.findall(
+        r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+"
+        r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(?:at|vs)\b",
+        prefix,
+    )
+    if not matches:
+        raise ValueError("Last completed game date missing from source")
+    month,day=matches[-1]
+    year=date.fromisoformat(slate_date).year
+    result=datetime.strptime(f"{year}-{month}-{day}","%Y-%b-%d").date()
+    if result>=date.fromisoformat(slate_date):
+        raise ValueError("Source's observed game is not prior to slate")
+    return result.isoformat()
+
+
+def extract_side(fragment: str,jerseys:dict,surnames:dict,goalies:list[str],
+                 observed: str, source_url: str) -> dict:
+    def unit_by_number(label,expected,footer):
+        match=re.search(
+            r"\b"+re.escape(label)+r"\s+(.*?)\s+\d{1,2}:\d{2}\s+together at 5-on-5",
+            fragment,re.S,
+        )
+        if not match:
+            raise ValueError(f"Missing {label} 5v5 source row")
+        nums=re.findall(r"#\s*(\d{1,3})\b",match.group(1))
+        if len(nums)!=expected or any(n not in jerseys for n in nums):
+            raise ValueError(f"{label}: jerseys could not be verified against NHL roster")
+        names=[jerseys[n] for n in nums]
+        if len(set(names))!=expected:
+            raise ValueError(f"{label}: duplicate player")
+        return names
+    forwards=[unit_by_number(f"L{i}",3,"") for i in range(1,5)]
+    defense=[unit_by_number(f"D{i}",2,"") for i in range(1,4)]
+    units=[]
+    for group,positions,n in (("PP",range(1,3),5),("PK",range(1,3),4)):
+        label="power play" if group=="PP" else "penalties"
+        for i in positions:
+            match=re.search(r"\b"+group+r"\s*"+str(i)+r"\s+(.*?)\s+\d{1,2}:\d{2}\s+together\s+"
+                            +(r"on the power play" if group=="PP" else r"killing penalties"),
+                            fragment,re.S)
+            if not match:
+                raise ValueError(f"{group}{i}: observation row missing")
+            pairs=re.findall(r"([\wÀ-ÿ’'.-]+)\s+([LCRD])(?=\s|$)",match.group(1))
+            if len(pairs)!=n:
+                raise ValueError(f"{group}{i}: expected {n} explicit player/position roles")
+            names=[]
+            for surname,position in pairs:
+                key=(normalized_name(surname),"D" if position=="D" else "F")
+                possible=surnames.get(key,[])
+                if len(possible)!=1:
+                    raise ValueError(f"{group}{i}: unresolved surname/role {surname}/{position}")
+                names.append(possible[0])
+            if len(set(names))!=n:
+                raise ValueError(f"{group}{i}: duplicate personnel")
+            units.append(names)
+    return {
+        "forwards":forwards,
+        "defense":defense,
+        "goalies":goalies[:2],
+        "special_teams":units,
+        "special_teams_evidence":{
+            "scope":"observed_previous_game",
+            "observed_date":observed,
+            "source_title":"Lines from last game: 5v5, power play and penalty kill",
+            "source_url":source_url,
+            "note":"Observed in the previous completed game; not tonight's confirmed units.",
+        },
+        "lineup_evidence":{
+            "scope":"observed_previous_game",
+            "observed_date":observed,
+            "source_url":source_url,
+        },
+    }
+
+
+def parse_game(html: str,game:dict,rosters:dict,slate_date:str) -> dict:
+    content=text_from_html(html)
+    start=content.find("Lines from last game")
+    end=content.find("Behind the bench",start+1)
+    if start<0 or end<0:
+        raise ValueError("Game preview missing complete last-game lines section")
+    content=content[start:end]
+    anchors=[m.start() for m in re.finditer(r"\bLW C RW\b",content)]
+    if len(anchors)!=2:
+        raise ValueError("Expected exactly two source team lineup sections")
+    teams=(game["away"],game["home"])
+    output={}
+    for i,code in enumerate(teams):
+        if code not in rosters or not rosters[code].get("forwards"):
+            raise ValueError(f"{code}: no independently verified NHL roster")
+        jerseys,surnames,goalies=roster_map(rosters[code])
+        before=content[:anchors[i]]
+        obs=observed_day(before[-100:],slate_date)
+        fragment=content[anchors[i]:anchors[i+1] if i==0 else len(content)]
+        output[code]=extract_side(fragment,jerseys,surnames,goalies,obs,
+           f"https://daily.hockey/games/{game['id']}/{game['away'].lower()}-at-{game['home'].lower()}-{slate_date}")
+    return output
+
+
+def collect(slate:dict,rosters:dict,getter=None) -> tuple[dict,dict]:
+    get=getter or (lambda url: fetch(url).decode("utf-8"))
+    day=slate.get("slate_date_eastern","")
+    teams={}
+    problems={}
+    source_urls=[]
+    for record in slate.get("games",[]):
+        game=record["game"]
+        url=f"https://daily.hockey/games/{game['id']}/{game['away'].lower()}-at-{game['home'].lower()}-{day}"
+        try:
+            items=parse_game(get(url),game,rosters,day)
+            for code,entry in items.items():
+                if code in teams:
+                    raise ValueError(f"duplicate team: {code}")
+                teams[code]=entry
+            source_urls.append(url)
+        except Exception as exc:
+            problems[f"{game['away']}@{game['home']}"]=f"{type(exc).__name__}: {exc}"[:250]
+    return ({
+        "as_of":day,
+        "published_date":day,
+        "status":"observed_previous_game",
+        "source":{
+            "title":"Previous-game observed line combinations",
+            "publisher":"daily.hockey",
+            "url":source_urls[0] if source_urls else "",
+        },
+        "notes":"5v5 and special-teams groupings observed in the most recent completed game, not projected or confirmed for the upcoming game. Goalies shown are current NHL roster members, not confirmed starters.",
+        "teams":teams,
+    },{"as_of":day,"games_covered":len(source_urls),"team_count":len(teams),"issues":problems,"source_urls":source_urls})
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--slate",required=True)
+    ap.add_argument("--rosters",required=True)
+    ap.add_argument("--output",default="dist/observed_lineups.json")
+    ap.add_argument("--audit-output",default="dist/observed_lineups_audit.json")
+    args=ap.parse_args()
+    slate=json.loads(Path(args.slate).read_text(encoding="utf-8"))
+    rosters=json.loads(Path(args.rosters).read_text(encoding="utf-8"))
+    output,audit=collect(slate,rosters)
+    for name,value in ((args.output,output),(args.audit_output,audit)):
+        target=Path(name)
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(audit))
+
+
+if __name__=="__main__":
+    main()
