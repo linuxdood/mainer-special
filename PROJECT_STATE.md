@@ -4,24 +4,24 @@
 **Repository:** `linuxdood/mainer-special` (private)  
 **Development branch:** `audit/sites-consolidation-v2`  
 **PR:** [#1](https://github.com/linuxdood/mainer-special/pull/1) — draft / unmerged at review  
-**Last validated application baseline (not a permanent HEAD pointer):** `1b66d3e1ced528d04220cc7f44c5f77199aa6c02` (v2.5)  
-**Baseline CI:** [PR Offline Regression #43789603522](https://github.com/linuxdood/mainer-special/actions/runs/43789603522) — success for the baseline commit  
+**Last validated application baseline (not a permanent HEAD pointer):** `1b66d3e1ced528d04220cc7f44c5f77199aa6c02` (historical v2.5); **approved unpublished UX baseline:** `1ee5c634ddad89976bfc14d4a6487879d785ee60` (v2.6).  
+**Last verified production-hardening code:** `9464d16fb1dda816dcfce3bd6149adc60d949b82` — [PR regression #43944933400](https://github.com/linuxdood/mainer-special/actions/runs/43944933400), 88 tests, source-enriched daily readiness 0 issues. Later documentation-only commits require their own exact-HEAD CI check.  
 **Published-site URL:** https://mainer-special.linuxdood.chatgpt.site/ (private)
 
 ## Current state: keep evidence categories separate
 
 | State | What we know | Evidence level |
 | --- | --- | --- |
-| GitHub development | Branch PR #1 pointed to v2.5 baseline commit at governance review | Directly verified through GitHub connector on 2026-11-16 |
-| Automated regression | Baseline commit's PR regression completed successfully | Directly verified through GitHub Actions |
-| User-approved UI | v2.4 roster/lineup layout, coaching commentary, team profile, player research and tactical pressure were explicitly approved | User review in project conversations |
-| Sites v2.5 preview | User has reported v2.5 was built/tested in Sites | User-reported; separate Sites inspection not available from GitHub |
+| GitHub development | Draft PR #1 continues on `audit/sites-consolidation-v2` with user-approved v2.6 and subsequent production-hardening changes; latest HEAD must be fetched anew | Direct GitHub evidence on November 16, 2026 |
+| Automated regression | Last recorded hardening code `9464d16` passed 88 Python tests, HTML smoke and verified Nov 16 slate; docs handoff updates require another exact-HEAD run | Direct GitHub evidence |
+| User-approved UI | v2.6 independently collapsible major sections, including repaired Montreal opportunities, previous-game Lineups, coaching and preserved v2.5 research features | User visually reviewed and approved the unpublished preview in this project conversation |
+| Sites v2.6 preview | User confirmed the v2.6 unpublished Sites preview loaded, worked nicely and approved collapsible sections | User-reported; independent Sites version inspection not available from GitHub |
 | Sites v2.5 publication | User reports v2.5 was published November 15, 2026 | **User-reported, NOT independently verified in this session** |
 | Live Sites release SHA | Not independently observed via Sites version history | **Unverified — do not infer from PR or HTML artifact** |
 | Daily GitHub collection | `.github/workflows/daily-data.yml` schedules 13:00 UTC (08:00 EST, 09:00 EDT), and also supports manual runs | Schedule configured; today's scheduled execution not verified |
 | Daily Sites refresh | Not confirmed configured or active | **Not implemented/verified** |
 
-A reported publication is important project context, but **does not authorize claiming the remote deployment has been inspected**. Never automatically downgrade to a previously discussed v2.4 state. The last reviewed baseline is **v2.5**, subject to checking newer changes.
+A reported publication is important project context, but **does not authorize claiming the remote deployment has been inspected**. Never automatically downgrade to a previously discussed v2.4 state. The latest **visually user-approved preview is v2.6**, while live Sites publication remains unverified and must not be assumed to match.
 
 ## Non-negotiable startup reconciliation (every new chat and before edits)
 
@@ -59,7 +59,7 @@ No unsupported coach/system assertions, bookmaker value/odds, lineups, starting 
 - Existing market filters, roster/unit source labels, audit display and dated-November-16 sources remain intact; duplicate inner section headings are visually suppressed.
 - **Validated UX change:** commit `fb5fbc6a1ebb2fc0da83ccf48307c58c4a580228`, [successful GitHub Actions regression #43927382054](https://github.com/linuxdood/mainer-special/actions/runs/43927382054), 80 Python tests, JavaScript smoke for ordinary and source-enriched previews, daily readiness issues 0.
 - **Unpublished visual QA artifact:** `mainer-pr-daily-official-preview` ID `14255803504`, inside `Mainer_Special_Daily_Official_Preview.html`. It is not a published site; only the user can approve Sites preview/publishing. Subsequent docs commits must receive their own exact-SHA regression before release.
-- **Next:** load new artifact into existing Sites project as unpublished preview; visually verify every major section opens and closes independently, filters do not reset collapse states, expanded sections retain all prior features. Do not merge PR #1, publish, or enable production automation until authorized.
+- **Review outcome:** The user loaded the v2.6 preview, confirmed collapsible sections worked nicely, and explicitly approved the layout. This is a user-reported preview review, **not evidence of live publication**. Do not merge PR #1, publish, or enable production automation without authorization.
 
 ## Production-hardening and Performance Lab foundation — development only (2026-11-16)
 
@@ -73,13 +73,18 @@ No unsupported coach/system assertions, bookmaker value/odds, lineups, starting 
 - **Not yet deployed**: this is all on the development branch. The exact CI result of the latest head and actual production/Sites deployment must be independently checked before release.
 - **Next implementation gate:** reconcile the diverged branches, run the full data pipeline on a staging merge candidate, resolve no-game slate handling and schedule reliability, and separately verify an unattended Sites data delivery mechanism. Notifications must reflect a **verified page refresh**, not simply an Actions green check.
 
-## Next authorized objective
+## Next authorized objective — confirmed handoff, 2026-11-16
 
-**Governance safeguards completed (2026-11-16):** Authoritative state, protected-feature and release-history docs, automated contract checks, and corrected PR metadata are in the development branch. The live site was not modified by governance work.
+**Next engineering phase: safe production integration and automatic daily site refresh.** The UI/feature work has passed user visual review; do not rebuild the approved dashboard.
 
-**Next workstream A — daily data availability:** Verify the scheduled collector and its latest completed run, reconcile actual Sites v2.5 publication separately, and design a validated daily Sites data refresh. Test unattended GitHub/Sites permissions and avoid promising auto-publishing before verified. Do not activate recurring publishing without explicit approval.
+1. **Repository cleanup:** reconcile diverged `main` and dev (91 ahead, one behind at audit); prepare non-destructive staging integration and inventory generated vs. historical files. Preserve rollback evidence before deletions.
+2. **Verification:** run required completeness gate and regression on a production-candidate slate (all teams, sources, NHL IDs, PP1/PP2/PK1/PK2, dated coaching), test no-game days, collection delays and source failures. Current fail-closed gate is dev-only.
+3. **Sites:** inspect actual published Sites build separately; verify an unattended data-delivery route and displayed revision/date. A GitHub Actions green check is not a Sites refresh.
+4. **Notifications:** consider Telegram/email only after independently verified refresh; requires separate approval and credentials.
+5. **Performance Lab:** retain immutable prospective research evidence now; future authenticated private wager/parlay journal, leg resolution and comparisons with only information available before the event, including all screened opportunities to avoid selection bias.
+6. **Approvals:** do not merge PR #1, publish the Site, activate production scheduling/notifications or delete historical references without explicit approval. Verify exact HEAD CI again before release.
 
-**Next workstream B — approved UX request (2026-11-16; implemented in dev, awaiting Sites visual review):** Make **every major dashboard section independently collapsible**, using the same native expandable pattern as the existing Lineups panel. **All major sections must initially render expanded** each time the page loads; a user can collapse sections individually as they progress through their review. Collapsing must hide only that section's body, not discard filtered player state, change selected matchup, alter data collection, or remove content. Preserve all existing layouts, interactions, source/provenance notes, and nested expanders (including Lineups, Cross-Market, tactical L5/L10 and candidate explanations). A collapse/expand action must not force expensive re-rendering or unexpected auto-scroll. Verify responsive desktop/mobile behavior, keyboard navigation and screen-reader semantics. **Add this via a new unpublished Sites preview and regression tests; do not deploy until user approves.** The user explicitly requested this UX in this conversation; priority order against automation can be decided when implementation begins.
+**Key references:** [PR #1](https://github.com/linuxdood/mainer-special/pull/1), [consolidation plan](docs/PRODUCTION_CONSOLIDATION_PLAN.md), [release/change history](docs/RELEASE_HISTORY.md), [protected features](docs/PROTECTED_FEATURES.md).
 
 ## Release protocol
 
