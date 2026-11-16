@@ -44,12 +44,16 @@ jobs:
         run: python -m src.render_dashboard --input data/latest.json --output dist/Mainer_Special_Data_Observatory.html
       - name: Collect official NHL pregame slate and build matchup screen
         run: python -m src.matchups --input data/latest.json --output data/matchups.json
+      - name: Rebuild skater L10/L5 from reconciled official NHL boxscores
+        run: python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
+      - name: Re-screen matchups from independently verified player records
+        run: python -m src.matchups --input dist/official_snapshot.json --output data/matchups.json
       - name: Independently verify current NHL skater rosters for slate
         run: python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
       - name: Audit daily briefing completeness (diagnostic, not permission to publish)
-        run: python -m src.daily_readiness --snapshot data/latest.json --slate data/matchups.json --rosters dist/official_rosters.json --output data/daily_readiness.json
+        run: python -m src.daily_readiness --snapshot dist/official_snapshot.json --slate data/matchups.json --rosters dist/official_rosters.json --history-audit dist/official_player_audit.json --output data/daily_readiness.json
       - name: Archive first pregame shortlist and verify prior outcomes
-        run: python -m src.backtest --matchups data/matchups.json --snapshot data/latest.json --archive-dir data/pregame_archive --output data/backtest_results.json
+        run: python -m src.backtest --matchups data/matchups.json --snapshot dist/official_snapshot.json --archive-dir data/pregame_archive --output data/backtest_results.json
       - name: Render matchup screen with prospective audit
         run: python -m src.render_matchups --input data/matchups.json --backtest data/backtest_results.json --output dist/Mainer_Special_Matchups.html
       - name: Smoke test generated matchup page in Node.js
@@ -64,6 +68,7 @@ jobs:
             data/matchups.json
             data/audit.json
             data/daily_readiness.json
+            dist/official_player_audit.json
             data/backtest_results.json
           retention-days: 14
       - name: Upload JSON for inspection
