@@ -41,11 +41,30 @@ def profiles():
         "forwards": [["A", "B", "C"]],
         "defense": [["D", "E"]],
         "goalies": ["G"],
-        "special_teams": [["A"], ["B"], ["C"], ["D"]],
+        "special_teams": [["A","B","C","D","E"], ["F","G","H","I","J"],
+                          ["K","L","M","N"], ["O","P","Q","R"]],
+        "special_teams_evidence": {
+            "scope":"observed_previous_game","source_url":"https://example.org/verified-unit",
+            "observed_date":"2026-11-15"
+        },
     }
     return {
         "as_of": "2026-11-16",
         "teams": {"MTL": unit, "NYR": unit},
+    }
+
+
+def coaches():
+    return {
+        "as_of":"2026-11-16",
+        "teams":{
+            team:{"name":"Coach "+team,"style":"Source-quoted priority",
+                  "commentary":"Source-reviewed tactical context",
+                  "implication":"Compare against observed Corsi and expected goals",
+                  "source_title":"Source review",
+                  "url":"https://example.org/coach"}
+            for team in ("MTL","NYR")
+        }
     }
 
 
@@ -82,10 +101,31 @@ class DailyReadinessTests(unittest.TestCase):
     def test_complete_sourced_fixture_is_ready(self):
         result = audit(source(), slate(
             lineups=profiles(),
-            coaches={"teams": {"MTL": {"name": "Verified Coach"}, "NYR": {"name": "Other Verified Coach"}}},
+            coaches=coaches(),
         ), rosters())
         self.assertTrue(result["ready_for_auto_publish"])
         self.assertEqual(result["issues"], [])
+
+    def test_missing_unit_source_or_wrong_size_blocks_release(self):
+        lineup=profiles()
+        lineup["teams"]["MTL"]["special_teams"][0]=["A","B"]
+        result=audit(source(),slate(lineups=lineup,coaches=coaches()),rosters())
+        self.assertFalse(result["ready_for_auto_publish"])
+        self.assertTrue(any("PP1/PP2/PK1/PK2" in x for x in result["issues"]))
+        lineup=profiles()
+        lineup["teams"]["MTL"]["special_teams_evidence"]["source_url"]=""
+        result=audit(source(),slate(lineups=lineup,coaches=coaches()),rosters())
+        self.assertFalse(result["ready_for_auto_publish"])
+
+    def test_stale_coaching_or_missing_source_blocks_release(self):
+        coach_data=coaches()
+        coach_data["as_of"]="2026-11-15"
+        result=audit(source(),slate(lineups=profiles(),coaches=coach_data),rosters())
+        self.assertFalse(result["ready_for_auto_publish"])
+        coach_data=coaches()
+        coach_data["teams"]["MTL"]["url"]=""
+        result=audit(source(),slate(lineups=profiles(),coaches=coach_data),rosters())
+        self.assertFalse(result["ready_for_auto_publish"])
 
     def test_no_roster_does_not_claim_verified(self):
         result = audit(source(), slate(lineups=profiles(),
