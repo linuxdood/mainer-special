@@ -54,18 +54,26 @@ def roster_map(roster: dict) -> tuple[dict,dict,list[str]]:
     jersey={}
     surnames={}
     players=[]
-    for position,category in (("F","forwards"),("D","defensemen")):
-        for item in roster.get(category,[]):
-            name=_full_name(item)
-            sweater=item.get("sweaterNumber")
-            if not name or sweater is None:
-                continue
-            key=str(sweater)
-            if key in jersey:
-                raise ValueError("Duplicate jersey number in NHL team roster")
-            last=item.get("lastName") or {}
-            surname=normalized_name(last.get("default","") if isinstance(last,dict) else str(last))
-            players.append((name,key,surname,position))
+    if roster.get("last_game_skaters"):
+        # Preferred authority for what actually dressed LAST game; active
+        # current rosters may omit subsequently injured or reassigned skaters.
+        skater_entries=[(p.get("position"),p,p.get("name",""),p.get("name","").split()[-1])
+                        for p in roster["last_game_skaters"]]
+    else:
+        skater_entries=[]
+        for position,category in (("F","forwards"),("D","defensemen")):
+            for item in roster.get(category,[]):
+                last=item.get("lastName") or {}
+                surname=last.get("default","") if isinstance(last,dict) else str(last)
+                skater_entries.append((position,item,_full_name(item),surname))
+    for position,item,name,last in skater_entries:
+        sweater=item.get("sweaterNumber")
+        if not name or sweater is None or position not in ("F","D"):
+            continue
+        key=str(sweater)
+        if key in jersey:
+            raise ValueError("Duplicate jersey number in official NHL team roster")
+        players.append((name,key,normalized_name(last),position))
     # Two players may share an identical full display name (VAN: Elias
     # Pettersson at forward and defense). Jersey numbers keep them distinct.
     counts={}
@@ -173,6 +181,9 @@ def parse_game(html: str,game:dict,rosters:dict,slate_date:str) -> dict:
         jerseys,surnames,goalies=roster_map(rosters[code])
         before=content[:anchors[i]]
         obs=observed_day(before[-100:],slate_date)
+        official_prior=rosters[code].get("last_game_date")
+        if official_prior and obs!=official_prior:
+            raise ValueError(f"{code}: page observation date disagrees with verified NHL last game")
         fragment=content[anchors[i]:anchors[i+1] if i==0 else len(content)]
         output[code]=extract_side(fragment,jerseys,surnames,goalies,obs,
            f"https://daily.hockey/games/{game['id']}/{game['away'].lower()}-at-{game['home'].lower()}-{slate_date}")
