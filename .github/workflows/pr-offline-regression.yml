@@ -37,7 +37,8 @@ jobs:
         run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
       - name: Live official skater history verification for preview slate
         run: |
-          python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
+          python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
+          python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --rosters dist/official_rosters.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
           python - <<'PY'
           import json
           from pathlib import Path
@@ -51,7 +52,6 @@ jobs:
         run: |
           python -m src.matchups --input dist/official_snapshot.json --output dist/official_matchups.json
           python -m src.verified_coaches --input dist/official_matchups.json --output dist/official_matchups_coached.json
-          python -m src.fetch_official_rosters --slate dist/official_matchups_coached.json --output dist/official_rosters.json
           python -m src.observed_lineups --slate dist/official_matchups_coached.json --rosters dist/official_rosters.json --output dist/observed_lineups.json --audit-output dist/observed_lineups_audit.json --merge-into dist/official_matchups_coached.json
           python - <<'PY'
           import json
