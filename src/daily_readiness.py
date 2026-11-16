@@ -40,7 +40,8 @@ def official_roster_names(roster: dict) -> set[str]:
     return names
 
 
-def audit(snapshot: dict, slate: dict, rosters: dict | None = None) -> dict:
+def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
+          history_audit: dict | None = None) -> dict:
     date = slate.get("slate_date_eastern")
     source_date = snapshot.get("as_of")
     issues = []
@@ -68,6 +69,10 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None) -> dict:
                     "invalid" if bad_candidates or matched_ratio < 0.5
                     else "verified"
                 )
+            if history_audit is not None:
+                official = (history_audit.get("teams") or {}).get(team, {})
+                if official.get("status") != "official_verified":
+                    issues.append(f"{team}: independent official player-history collection incomplete")
             if not source_players:
                 issues.append(f"{team}: no L10 skater histories in source")
             if not candidates:
@@ -141,13 +146,15 @@ def main() -> None:
     ap.add_argument("--snapshot", required=True)
     ap.add_argument("--slate", required=True)
     ap.add_argument("--rosters", help="Optional JSON object of independently retrieved NHL roster responses")
+    ap.add_argument("--history-audit", help="Optional official gamecenter history verification report")
     ap.add_argument("--output", default="data/daily_readiness.json")
     ap.add_argument("--require-complete", action="store_true")
     args = ap.parse_args()
     snapshot = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
     slate = json.loads(Path(args.slate).read_text(encoding="utf-8"))
     rosters = json.loads(Path(args.rosters).read_text(encoding="utf-8")) if args.rosters else None
-    result = audit(snapshot, slate, rosters)
+    history = json.loads(Path(args.history_audit).read_text(encoding="utf-8")) if args.history_audit else None
+    result = audit(snapshot, slate, rosters, history)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
