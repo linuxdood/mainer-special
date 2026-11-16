@@ -35,6 +35,18 @@ jobs:
           node-version: '22'
       - name: Generated dashboard JavaScript and feature regression
         run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
+      - name: Live official skater history verification for preview slate
+        run: |
+          python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("dist/official_player_audit.json").read_text())
+          for team, status in data["teams"].items():
+              print(f"{team}: {status}")
+          assert all(x["status"]=="official_verified" for x in data["teams"].values()), "Live official player history incomplete"
+          assert data["boxscores_requested"]>=10, "Insufficient official gamecenter coverage"
+          PY
       - name: Live NHL gamecenter schema compatibility (one team, historical date)
         run: |
           python - <<'PY'
@@ -50,5 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mainer-pr-regression-preview
-          path: dist/Mainer_Special_Matchups.html
+          path: |
+            dist/Mainer_Special_Matchups.html
+            dist/official_player_audit.json
           retention-days: 7
