@@ -209,15 +209,49 @@ header h1{font-size:23px}
 .st-player-evidence{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:10px}
 .st-player-role{display:inline-block;border:1px solid #456078;border-radius:5px;background:#152b3c;color:#c6ddeb;padding:3px 6px}
 .st-player-role a{color:#9cd8ff;text-decoration:underline}
+
+/* v2.6 research workflow: independent, expanded-by-default major sections.
+   Native details retain the user's read/collapse state across matchup renders. */
+.major-section{margin:10px 0;border:1px solid #354b60;border-radius:11px;background:#132031;overflow:clip}
+.major-section.panel{padding:0}
+.major-section .major-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:13px 16px;list-style:none;user-select:none;min-height:47px}
+.major-section .major-summary::-webkit-details-marker{display:none}
+.major-section .major-summary::after{content:"";display:block;flex:none;width:8px;height:8px;margin:0 2px 4px 5px;border-right:2px solid #a8cbdf;border-bottom:2px solid #a8cbdf;transform:rotate(45deg);transition:transform .15s ease,margin .15s ease}
+.major-section:not([open]) .major-summary::after{transform:rotate(-45deg);margin-bottom:0}
+.major-section .major-summary:hover{background:#1b3043}
+.major-section .major-summary:focus-visible{outline:2px solid #9bd0f4;outline-offset:-3px;border-radius:10px}
+.major-section .major-summary h2{margin:0;font-size:16px;line-height:1.4}
+.major-section .major-content{padding:0 14px 13px}
+.major-section:not([open]){background:#192a3b;border-color:#435c70}
+.major-section:not([open]) .major-summary h2{color:#b9c9d8}
+.major-section .major-content > :first-child{margin-top:0}
+.major-section .major-content > :last-child{margin-bottom:0}
+.major-section .major-content > .panel,
+.major-section .major-content > div > .panel,
+.major-section .major-content > div > .slate-brief,
+.major-section .major-content > div > .backtest-strip{margin:0;padding:0;border:0;background:transparent;border-radius:0}
+.major-section.slate-overview{background:transparent;border:0;overflow:visible}
+.major-section.slate-overview .major-summary{padding:6px 13px;border-radius:9px;background:#dce6ee;color:#162a3c}
+.major-section.slate-overview .major-summary:hover{background:#e9f0f6}
+.major-section.slate-overview .major-summary::after{border-color:#34516b}
+.major-section.slate-overview:not([open]) .major-summary h2{color:#254057}
+.major-section.slate-overview .major-content{padding:0}
+.major-section.slate-overview .major-summary .muted{color:#345066}
+.major-section.slate-overview .major-summary .badge{color:#23394e}
+@media(prefers-reduced-motion:reduce){.major-summary::after{transition:none!important}}
+@media(max-width:620px){.major-section .major-summary{padding:11px 12px}.major-section .major-content{padding:0 10px 11px}.major-section.slate-overview .major-summary{flex-wrap:wrap}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="intro" class="panel"></div><div class="slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></div>
-<div id="choices" class="games"></div><div id="shortlist"></div><div id="match-form"></div><div id="lineups"></div>
-<section class="panel consolidated-section" id="contextual-matchup-lens"><h2>Team profile · contextual matchup lens</h2><p class="small muted">Verified 5v5 L10 with common visual scales. Higher conceded rates indicate more opponent opportunity.</p><div id="protected-lens"></div></section>
-<section class="panel consolidated-section" id="matchup-interpretation"><h2>Matchup interpretation · evidence-based, not a bet</h2><div id="protected-interpretation"></div></section>
-<div id="report"></div>
-<section class="panel consolidated-section" id="recent-tactical-pressure"><h2>Recent tactical pressure · rolling team results</h2><p class="small muted">Official all-situations L5/L10 boxscore rates, separately from MoneyPuck 5v5 context. Missing source verification never becomes zero.</p><div id="protected-pressure"></div></section>
-<div id="validation"></div><footer class="small muted" id="build-provenance">Generated from Git revision __SOURCE_REVISION__. Verify this revision before publishing to Sites.</footer>
+<main><div id="intro" class="panel"></div>
+<details open class="major-section slate-overview" id="section-slate"><summary class="major-summary slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></summary><div class="major-content"><div id="choices" class="games"></div></div></details>
+<details open class="major-section" id="section-shortlist"><summary class="major-summary"><h2>Daily research shortlist</h2></summary><div class="major-content"><div id="shortlist"></div></div></details>
+<details open class="major-section" id="section-selected-matchup"><summary class="major-summary"><h2>Selected matchup · team form</h2></summary><div class="major-content"><div id="match-form"></div></div></details>
+<div id="lineups"></div>
+<details open class="major-section panel consolidated-section" id="contextual-matchup-lens"><summary class="major-summary"><h2>Team profile · contextual matchup lens</h2></summary><div class="major-content"><p class="small muted">Verified 5v5 L10 with common visual scales. Higher conceded rates indicate more opponent opportunity.</p><div id="protected-lens"></div></div></details>
+<details open class="major-section panel consolidated-section" id="matchup-interpretation"><summary class="major-summary"><h2>Matchup interpretation · evidence-based, not a bet</h2></summary><div class="major-content"><div id="protected-interpretation"></div></div></details>
+<details open class="major-section" id="section-player-intelligence"><summary class="major-summary"><h2>Player opportunity intelligence</h2></summary><div class="major-content"><div id="report"></div></div></details>
+<details open class="major-section panel consolidated-section" id="recent-tactical-pressure"><summary class="major-summary"><h2>Recent tactical pressure · rolling team results</h2></summary><div class="major-content"><p class="small muted">Official all-situations L5/L10 boxscore rates, separately from MoneyPuck 5v5 context. Missing source verification never becomes zero.</p><div id="protected-pressure"></div></div></details>
+<details open class="major-section" id="section-validation"><summary class="major-summary"><h2>Prospective screening audit</h2></summary><div class="major-content"><div id="validation"></div></div></details><footer class="small muted" id="build-provenance">Generated from Git revision __SOURCE_REVISION__. Verify this revision before publishing to Sites.</footer>
 <div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
@@ -483,7 +517,8 @@ function renderSlateShortlist(){
    const index=Number(button.dataset.shortlistGame);
    if(!Number.isInteger(index)||index<0||index>=DATA.games.length)return;
    selected=index;marketFilter=button.dataset.shortlistMarket;
-   render();$('report').scrollIntoView?.({behavior:'smooth',block:'start'});
+   render();const section=$('section-player-intelligence');if(section)section.open=true;
+   $('report').scrollIntoView?.({behavior:'smooth',block:'start'});
   };
  });
 }
@@ -630,6 +665,7 @@ function renderProtectedSections(game){
 }
 
 function renderLineups(game){
+ const lineupsWasOpen=$('lineups').querySelector('details')?.open ?? true;
  const data=DATA.lineup_profiles;
  const away=game.game.away,home=game.game.home;
  const safeDate=data?.as_of===DATA.slate_date_eastern;
@@ -672,7 +708,7 @@ function renderLineups(game){
   keys.map((key,i)=>(i===2?'<tr class="lineups-heading"><td colspan="3">Special teams · penalty kill</td></tr>':'')+
    '<tr class="special-team-row"><td>'+stCell(A,key,i)+'</td><td><strong>'+key+'</strong></td><td>'+stCell(H,key,i)+'</td></tr>').join('');
  const notes='<p class="small muted">Special-teams units show <strong>observed five-player/four-player combinations from each team’s most recent completed game</strong>, not tonight’s confirmed units. Where observed evidence was missing, a separately sourced projection is labelled as such. PP membership may change; PK exposure supports role context but does not predict blocked shots.</p>';
- $('lineups').innerHTML='<details class="panel lineups-section"><summary>Lineups · '+esc(away)+' vs '+esc(home)+'</summary>'+
+ $('lineups').innerHTML='<details class="panel lineups-section"'+(lineupsWasOpen?' open':'')+'><summary>Lineups · '+esc(away)+' vs '+esc(home)+'</summary>'+
   '<div class="lineups-legend"><span class="badge">'+(safeDate?(previousObserved?'Observed previous game · not confirmed tonight':'Projected · not confirmed'):'Not verified')+'</span><span>'+(previousObserved?'Previous-game 5v5 and PP/PK observations; roster-listed goalies only.':'Even-strength lineup projections and latest observed special teams are sourced independently.')+'</span><span>'+source+'</span></div>'+
   '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+(safeDate&&A&&H?special:'')+'</tbody></table></div>'+
   (safeDate&&A&&H?notes:'<p class="empty-roster">Special-teams assignments unavailable without dated evidence.</p>')+
