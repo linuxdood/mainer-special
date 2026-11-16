@@ -40,6 +40,17 @@ See [docs/PROTECTED_FEATURES.md](docs/PROTECTED_FEATURES.md). The protected set 
 
 No unsupported coach/system assertions, bookmaker value/odds, lineups, starting goalies, PP/PK deployment, probabilities or returns may be invented. All-situations and 5v5 statistics must remain clearly distinguished.
 
+## Daily briefing repair milestone — 2026-11-16
+
+- **Verified dev-only build:** exact commit `099fbed183dc283898f5738f452bba79cb30c22c`, successful [PR Offline Regression #43924377826](https://github.com/linuxdood/mainer-special/actions/runs/43924377826), **80 Python tests**, JavaScript smoke for both standard and complete daily previews.
+- **Review artifact:** `mainer-pr-daily-official-preview` (artifact ID `14254993003`) with `Mainer_Special_Daily_Official_Preview.html`; **unpublished**. Complete Nov 16 readiness audit: `ready_for_auto_publish=True`, `issues=[]`, four roster-verified clubs and both games' **observed previous-game** lines and PP1/PP2/PK1/PK2.
+- **Official-history screening:** MTL nine player-market records (was zero in uploaded Nov 16 preview), NYR seventeen, VAN eight, UTA twelve. Names resolved by official NHL player IDs against current rosters; records with missing identity are suppressed rather than guessed. Note: market records are not unique people.
+- **Coaching:** four source-reviewed profiles dated 2026-11-16; reuse automatically expires after seven days without a new review. The dated commentary is evidence of published coaching priorities, not today's independently reconfirmed tactics or confirmed game-day lines.
+- **Lineups:** prior-game on-ice groupings from dated daily.hockey page, cross-checked against NHL previous-game official boxscores by jersey/role; goalie list is **current roster**, not predicted starters. None is represented as tonight's confirmed lineup.
+- **Source check:** one early NYR boxscore (2026020010) was excluded because of reconciliation; its most recent ten games are separately verified. Last-ten audit passed.
+- **Important:** these changes are on the draft development branch only. No GitHub `main` merge, no automatic daily data deployment, no Sites preview load or publication has occurred in this session. Never call it live. The production `main` collection workflow and Sites publication remain separate and require an explicitly approved rollout.
+- **Next gate:** user visually reviews `mainer-pr-daily-official-preview` in existing Sites project; check all protected sections/links and data. Then separately authorize deployment to production and evaluate unattended Sites refresh access before setting any schedule. The requested expandable-by-default major sections remain a protected upcoming backlog feature, not included in this repair.
+
 ## Next authorized objective
 
 **Governance safeguards completed (2026-11-16):** Authoritative state, protected-feature and release-history docs, automated contract checks, and corrected PR metadata are in the development branch. The live site was not modified by governance work.
