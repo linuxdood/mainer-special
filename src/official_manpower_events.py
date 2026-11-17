@@ -91,18 +91,20 @@ def intersection(events: dict, shifts: dict) -> dict:
             intervals[period].append((start, end, ident))
         except (ValueError, KeyError, TypeError) as exc:
             invalid.append(str(exc)[:100])
-    if invalid:
-        return {"status": "unverified", "issues": invalid[:8],
-                "samples": [], "units_verified": False}
+    # A malformed/zero-duration shift does not invalidate unrelated *sampled*
+    # intervals. Preserve the number of excluded rows and mark all findings
+    # partial; these remain non-publishable and never authorize unit ranks.
     samples = []
     for point in events["manpower_events"]:
         pid = sorted({ident for start, end, ident in intervals[point["period"]]
                       if start <= point["second"] < end})
         samples.append({"period": point["period"], "second": point["second"],
                         "situation": point["situation"], "active_player_ids": pid})
-    return {"status": "sampled" if samples else "unavailable",
-            "samples": samples, "units_verified": False,
-            "note": "Event instant only; neither roster-side mapping nor actual PP/PK unit rank verified."}
+    status = ("sampled_partial" if invalid else "sampled") if samples else "unavailable"
+    return {"status": status, "samples": samples,
+            "invalid_shift_rows": len(invalid), "issues": invalid[:8],
+            "units_verified": False,
+            "note": "Event instants only. Invalid shifts excluded; team mapping and unit ranking unverified."}
 
 
 def investigate_game(game_id: str | int, downloader=fetch) -> dict:
@@ -122,6 +124,7 @@ def investigate_game(game_id: str | int, downloader=fetch) -> dict:
                 "overlap_status": overlap["status"],
                 "sampled_events": len(overlap["samples"]),
                 "issues": overlap.get("issues", []),
+                "excluded_shift_rows": overlap.get("invalid_shift_rows", 0),
                 "units_verified": False}
     except Exception as exc:
         return {"game_id": str(game_id), "status": "source_error",
