@@ -23,6 +23,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Staging D1 briefing API backend reference | 2026-11-17 | `sites/staging/briefing-api.mjs` and `migrations/0001_verified_briefing.sql`; [CI #44107524202](https://github.com/linuxdood/mainer-special/actions/runs/44107524202) successful, 104 Python tests + staging API smoke | **Development source only; no actual Sites route or D1 binding deployed** | Separate write authorization, SHA-256 exact receipt, atomic last-good data, source validation, replay rejection, browser live-feed tests; historical third-party lineup re-fetch remains diagnostic. Integration must be adapted to the real Sites framework and verified as an unpublished preview |
 
+| Full-slate structural verification gate (development only) | 2026-11-17 | `src/daily_readiness.py` requires an official history audit and exposes per-game structural diagnostics; new regression coverage; exact HEAD CI pending | **Not deployed; staging untouched** | Blocks missing independent history and duplicated games/teams; official schedule second-fetch reconciliation and full current-slate collection remain unfinished |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
