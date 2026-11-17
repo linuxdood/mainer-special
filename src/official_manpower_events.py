@@ -159,6 +159,7 @@ def assign_sample_teams(overlap: dict, official: dict) -> dict:
         raise ValueError("Official player IDs overlap between teams")
     samples = []
     matched = 0
+    count_patterns = defaultdict(int)
     for point in overlap["samples"]:
         ids = set(point["active_player_ids"])
         unknown = sorted(ids - away - home)
@@ -168,6 +169,7 @@ def assign_sample_teams(overlap: dict, official: dict) -> dict:
         expected = (5, 4) if point["situation"] == "1541" else (4, 5)
         exact = (len(away_ids), len(home_ids)) == expected and not unknown
         matched += exact
+        count_patterns[f"{len(away_ids)}-{len(home_ids)}-unknown{len(unknown)}"] += 1
         samples.append({
             "period": point["period"], "second": point["second"],
             "situation": point["situation"],
@@ -182,6 +184,7 @@ def assign_sample_teams(overlap: dict, official: dict) -> dict:
             "sample_count": len(samples),
             "exact_count_samples": matched,
             "unmatched_count_samples": len(samples) - matched,
+            "count_patterns": dict(sorted(count_patterns.items())),
             "samples": samples,
             "units_verified": False,
             "note": "Momentary IDs are assigned to official last-game teams; no unit rank, complete deployment or TOI verified."}
@@ -211,6 +214,7 @@ def investigate_game(game_id: str | int, downloader=fetch) -> dict:
                 "team_mapped_samples": assigned.get("sample_count", 0),
                 "exact_instantaneous_count_samples": assigned.get("exact_count_samples", 0),
                 "incomplete_instantaneous_count_samples": assigned.get("unmatched_count_samples", 0),
+                "instantaneous_count_patterns": assigned.get("count_patterns", {}),
                 "official_boxscore_source": official["source_url"],
                 "issues": overlap.get("issues", []),
                 "excluded_shift_rows": overlap.get("invalid_shift_rows", 0),
