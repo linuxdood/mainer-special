@@ -148,9 +148,106 @@ async function current(env){
   } catch(e) {return fail(503,'Briefing storage error');}
 }
 
+/** Separate hobby feed: minimal truthful slate gate, independent of strict research storage. */
+export function verifyHobbyEnvelope(p,{now=Date.now(),allowHistorical=false}={}) {
+  if(!record(p)||p.schema_version!=='mainer-hobby-briefing-v1')
+    throw Error('Hobby feed schema missing');
+  const day=p.slate_date_eastern;
+  if(typeof day!=='string'||!ISO_DAY.test(day)||Number.isNaN(Date.parse(day+'T00:00:00Z')))
+    throw Error('Invalid Eastern slate date');
+  if(!allowHistorical&&day!==etDay(new Date(now)))
+    throw Error('Not today Eastern');
+  const generated=utcStamp(p.generated_at_utc);
+  if(!Number.isFinite(generated)||generated>now+300000||
+     (!allowHistorical&&now-generated>36*3600000))
+    throw Error('Hobby briefing too old or future timestamp');
+  const b=p.briefing;
+  if(!record(b)||b.schema_version!=='mainer-matchups-v1'||
+      b.slate_date_eastern!==day||b.data_snapshot_as_of!==day||
+      b.generated_at_utc!==p.generated_at_utc||b.hobby_release!==true||
+      b.review_only===true)
+    throw Error('Hobby briefing date/scope invalid');
+  if(!record(p.quality)||p.quality.schedule!=='official_nhl'||
+     b.schedule_source!=='https://api-web.nhle.com/v1/score/'+day)
+    throw Error('Official NHL schedule provenance missing');
+  if(!Array.isArray(b.games)||b.games.length!==b.games_upcoming)
+    throw Error('Hobby games count invalid');
+  const ids=new Set(),clubs=new Set();
+  for(const entry of b.games){
+    const g=entry?.game;
+    if(!record(g)||!/^\\d{10}$/.test(String(g.id||''))||
+       !g.away||!g.home||g.away===g.home||
+       ids.has(String(g.id))||clubs.has(g.away)||clubs.has(g.home)||
+       !Number.isFinite(utcStamp(g.start_utc))||
+       etDay(new Date(utcStamp(g.start_utc)))!==day)
+      throw Error('Official NHL game identity/ET day invalid');
+    ids.add(String(g.id));clubs.add(g.away);clubs.add(g.home);
+    if(!record(entry.player_opportunities)||
+       !Array.isArray(entry.player_opportunities[g.away])||
+       !Array.isArray(entry.player_opportunities[g.home])||
+       !['ready','stale_or_incomplete','incomplete'].includes(entry.data_status))
+      throw Error('Missing explicit player evidence status');
+  }
+  return {day,generatedAt:p.generated_at_utc};
+}
+
+async function ingestHobby(request,env){
+  const match=/^Bearer (.+)$/.exec(request.headers.get('authorization')||'');
+  if(!match||!await sameSecret(match[1],env.MAINER_INGEST_TOKEN))
+    return fail(401,'Unauthorized');
+  const db=env.MAINER_BRIEFINGS_DB;
+  if(!db)return fail(503,'Hobby storage not configured');
+  const bytes=await request.arrayBuffer();
+  if(!bytes.byteLength||bytes.byteLength>MAX_BODY_BYTES)return fail(413,'Hobby payload too large');
+  const digest=await sha256(bytes);
+  if(request.headers.get('x-mainer-payload-sha256')!==digest)
+    return fail(422,'Hobby digest mismatch');
+  let payload,info;
+  try {
+    payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    info=verifyHobbyEnvelope(payload,{allowHistorical:env.MAINER_ENABLE_HISTORICAL_FIXTURES==='true'});
+  }catch(e){return fail(422,'Hobby feed rejected: '+e.message);}
+  try{
+    const current=await db.prepare('SELECT slate_date_eastern,generated_at_utc,digest_sha256 FROM hobby_current WHERE singleton=1').first();
+    if(current&&(current.slate_date_eastern>info.day||
+        current.slate_date_eastern===info.day&&Date.parse(current.generated_at_utc)>Date.parse(info.generatedAt)))
+      return fail(409,'Newer hobby briefing already available');
+    await db.batch([
+      db.prepare('INSERT OR IGNORE INTO hobby_snapshots (digest_sha256,slate_date_eastern,generated_at_utc,payload_json) VALUES (?,?,?,?)')
+        .bind(digest,info.day,info.generatedAt,JSON.stringify(payload)),
+      db.prepare(`INSERT INTO hobby_current (singleton,digest_sha256,slate_date_eastern,generated_at_utc)
+        VALUES (1,?,?,?) ON CONFLICT(singleton) DO UPDATE SET
+          digest_sha256=excluded.digest_sha256,
+          slate_date_eastern=excluded.slate_date_eastern,
+          generated_at_utc=excluded.generated_at_utc,
+          updated_at_utc=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        WHERE hobby_current.slate_date_eastern<excluded.slate_date_eastern OR
+          (hobby_current.slate_date_eastern=excluded.slate_date_eastern AND
+           hobby_current.generated_at_utc<=excluded.generated_at_utc)`)
+        .bind(digest,info.day,info.generatedAt)
+    ]);
+    const saved=await db.prepare('SELECT digest_sha256 FROM hobby_current WHERE singleton=1').first();
+    if(saved?.digest_sha256!==digest)return fail(409,'Newer hobby refresh won concurrent update');
+    return new Response(JSON.stringify({accepted:true,slate_date_eastern:info.day,digest_sha256:digest}),{headers:jsonHeaders});
+  }catch(e){return fail(503,'Hobby D1 storage error');}
+}
+
+async function currentHobby(env){
+  const db=env.MAINER_BRIEFINGS_DB;
+  if(!db)return fail(503,'Hobby storage not configured');
+  try{
+    const item=await db.prepare(`SELECT s.payload_json FROM hobby_current c
+       JOIN hobby_snapshots s ON s.digest_sha256=c.digest_sha256 WHERE c.singleton=1`).first();
+    if(!item)return fail(404,'Hobby briefing not yet collected');
+    return new Response(item.payload_json,{headers:jsonHeaders});
+  }catch(e){return fail(503,'Hobby D1 storage error');}
+}
+
 /** Route integration: mount in Sites server worker after confirming its actual framework. */
 export async function handleBriefingRequest(request, env) {
   const url=new URL(request.url);
+  if (url.pathname==='/api/hobby/current'&&request.method==='GET')return currentHobby(env);
+  if (url.pathname==='/api/hobby/ingest'&&request.method==='POST')return ingestHobby(request,env);
   if (url.pathname==='/api/briefing/current'&&request.method==='GET')return current(env);
   if (url.pathname==='/api/briefing/ingest'&&request.method==='POST')return ingest(request,env);
   return fail(404,'Briefing route not found');
