@@ -143,6 +143,46 @@
       "url": "https://www.nhl.com/lightning/news/simplified-lightning-power-play-clicks-with-shooting-mentality-oct-29-2026",
       "source_published_on": "2026-10-29",
       "reviewed_on": "2026-11-17"
+    },
+    "TOR": {
+      "name": "Jim Hiller",
+      "style": "Adaptable personnel and special-teams roles",
+      "commentary": "NHL's 2026-27 Toronto preview identifies Hiller as the new coach and describes his willingness to use young players in multiple roles, including preseason special teams. It does not verify tonight's assignments.",
+      "implication": "Verify today's PP/PK assignments and ice time from observed evidence, rather than extrapolating from preseason roles.",
+      "source_title": "NHL: Maple Leafs season preview (2026-27)",
+      "url": "https://www.nhl.com/news/toronto-maple-leafs-season-preview-2026-27",
+      "source_published_on": "2026-10-01",
+      "reviewed_on": "2026-11-17"
+    },
+    "CHI": {
+      "name": "Jeff Blashill",
+      "style": "Developing speed and pressure as team identity",
+      "commentary": "An official Blackhawks interview published November 2 described Blashill discussing the team's speed-and-pressure identity. These are stated priorities, not proof of game-day execution.",
+      "implication": "Check game-level pace, territorial pressure and player TOI against observed data.",
+      "source_title": "Blackhawks: Blashill pregame media availability (Nov 2, 2026)",
+      "url": "https://www.nhl.com/blackhawks/video/topic/interviews/jeff-blashill-pregame-media-availability-11-2-26-6407804682112",
+      "source_published_on": "2026-11-02",
+      "reviewed_on": "2026-11-17"
+    },
+    "NSH": {
+      "name": "Andrew Brunette",
+      "style": "Competitive puck pressure and skating pace",
+      "commentary": "Following Nashville's November 7 game, Brunette attributed the team's developing identity partly to a line's pace, puck competitiveness and energy. The statement concerns observed previous games, not tonight's confirmed combinations.",
+      "implication": "Compare verified 5v5 shot pressure, recent unit minutes and puck recoveries; do not infer current line assignments.",
+      "source_title": "NHL: Predators defeat Blues (Nov 7, 2026)",
+      "url": "https://www.nhl.com/news/st-louis-blues-nashville-predators-game-recap-november-7-2026",
+      "source_published_on": "2026-11-07",
+      "reviewed_on": "2026-11-17"
+    },
+    "MIN": {
+      "name": "John Hynes",
+      "style": "Responsible defensive coverage and game-management discipline",
+      "commentary": "In a November 12 Minnesota game account, Hynes described adjustments to risky line changes and defensive coverage that reduced easy opponent chances. This is a source-linked coaching assessment, not a certified game-day scheme.",
+      "implication": "Cross-check scoring chances conceded, matchup deployments and blocks rather than claiming individual effects from one postgame observation.",
+      "source_title": "Wild game recap at Toronto (Nov 12, 2026)",
+      "url": "https://www.nhl.com/wild/news/minnesota-wild-toronto-maple-leafs-game-recap-november-12-2026-x7737",
+      "source_published_on": "2026-11-13",
+      "reviewed_on": "2026-11-17"
     }
   }
 }
