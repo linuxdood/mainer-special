@@ -1,0 +1,223 @@
+name: PR Offline Regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'docs/**'
+      - 'PROJECT_STATE.md'
+      - 'README.md'
+      - '.github/workflows/pr-offline-regression.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Python unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Prepare historically cutoff-safe verified preview data
+        run: python -m scripts.prepare_pr_preview --input data/matchups.json --snapshot data/latest.json --output dist/pr_preview_matchups.json
+      - name: Render enriched historical matchup preview
+        run: |
+          python -m src.render_matchups --input dist/pr_preview_matchups.json --backtest data/backtest_results.json --output dist/Mainer_Special_Matchups.html
+      - name: Render opt-in data-driven shell (endpoint intentionally not provisioned)
+        run: python -m src.render_matchups --input dist/pr_preview_matchups.json --backtest data/backtest_results.json --live-feed-url /api/briefing/current --output dist/Mainer_Special_Live_Feed_Prototype.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generated dashboard JavaScript and feature regression
+        run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
+      - name: Validate data-driven shell JavaScript and protected layout
+        run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Live_Feed_Prototype.html
+      - name: Browser simulation of verified live-feed swap and stale-feed fallback
+        run: node scripts/smoke_live_feed.cjs dist/Mainer_Special_Live_Feed_Prototype.html
+      - name: Offline staging D1 API contract regression
+        run: node scripts/test_sites_staging.mjs
+      - name: Hobby publishable-partial D1 and auth contract regression
+        run: node scripts/test_hobby_sites.mjs
+      - name: Gather current public player/5v5 data for hobby preview (best effort)
+        continue-on-error: true
+        run: |
+          python -m src.collect --season 2026 --output dist/hobby_snapshot.json
+          python -m src.matchups --input dist/hobby_snapshot.json --output dist/hobby_matchups.json
+      - name: Retrieve and attach previous-game observed lineups (best effort)
+        continue-on-error: true
+        run: |
+          if test -s dist/hobby_matchups.json; then
+            python -m src.fetch_official_rosters --slate dist/hobby_matchups.json --output dist/hobby_rosters.json
+            python -m src.observed_lineups --slate dist/hobby_matchups.json --rosters dist/hobby_rosters.json --output dist/hobby_lineups.json --audit-output dist/hobby_lineup_audit.json
+          fi
+      - name: Build live usable-first hobby briefing and dashboard (for release QA)
+        run: |
+          python -m scripts.build_hobby_briefing --research dist/hobby_matchups.json --lineups dist/hobby_lineups.json --output dist/hobby_briefing.json --html dist/Mainer_Special_Hobby_Briefing.html
+          node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Briefing.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from src.render_matchups import render
+          doc=json.loads(Path('dist/hobby_briefing.json').read_text())['briefing']
+          Path('dist/Mainer_Special_Hobby_Live_Shell.html').write_text(
+              render(doc,live_feed_url='/api/hobby/current',hobby_mode=True),
+              encoding='utf-8')
+          PY
+          node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Live_Shell.html
+      - name: Save hobby briefing release-candidate artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-hobby-usable-briefing
+          path: |
+            dist/hobby_briefing.json
+            dist/Mainer_Special_Hobby_Briefing.html
+            dist/Mainer_Special_Hobby_Live_Shell.html
+          retention-days: 7
+      - name: Probe current Eastern NHL slate sources (diagnostic only, never publishes)
+        continue-on-error: true
+        run: python -m scripts.probe_current_slate --output dist/current_slate_source_probe.json
+      - name: Render reviewable current-slate research coverage (not a briefing)
+        if: always()
+        run: |
+          if test -f dist/current_slate_source_probe.json; then
+            python -m scripts.render_coverage_preview --report dist/current_slate_source_probe.json --output dist/Mainer_Special_Current_Slate_Coverage.html
+          fi
+      - name: Preserve unpublished current-slate coverage HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-current-slate-coverage-review
+          path: |
+            dist/Mainer_Special_Current_Slate_Coverage.html
+            dist/current_slate_source_probe.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Render combined current-slate v2.6 coverage review (not publishable)
+        if: always()
+        run: |
+          if test -f dist/current_slate_source_probe.json; then
+            python -m scripts.build_current_slate_review --report dist/current_slate_source_probe.json --fetch-team-assets --output dist/current_slate_review_matchups.json
+            python -m src.render_matchups --input dist/current_slate_review_matchups.json --coverage-report dist/current_slate_source_probe.json --backtest dist/nonexistent_backtest.json --output dist/Mainer_Special_Current_Slate_Combined_Review.html
+            node scripts/smoke_matchups.cjs dist/Mainer_Special_Current_Slate_Combined_Review.html
+          fi
+      - name: Preserve combined unpublished v2.6 source coverage review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-current-slate-combined-review
+          path: |
+            dist/Mainer_Special_Current_Slate_Combined_Review.html
+            dist/current_slate_review_matchups.json
+            dist/current_slate_source_probe.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Preserve current-slate source probe report (diagnostic only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-current-slate-source-probe
+          path: dist/current_slate_source_probe.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Live official skater history verification for preview slate
+        run: |
+          python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
+          python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --rosters dist/official_rosters.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("dist/official_player_audit.json").read_text())
+          for team, status in data["teams"].items():
+              print(f"{team}: {status}")
+          assert all(x["status"]=="official_verified" for x in data["teams"].values()), "Live official player history incomplete"
+          assert data["boxscores_requested"]>=10, "Insufficient official gamecenter coverage"
+          PY
+      - name: Historical external-source compatibility (diagnostic only; source pages may expire)
+        continue-on-error: true
+        run: |
+          python -m scripts.rescreen_frozen_preview --input data/matchups.json --snapshot dist/official_snapshot.json --output dist/official_matchups.json
+          python -m src.verified_coaches --input dist/official_matchups.json --output dist/official_matchups_coached.json
+          python -m src.observed_lineups --slate dist/official_matchups_coached.json --rosters dist/official_rosters.json --output dist/observed_lineups.json --audit-output dist/observed_lineups_audit.json --merge-into dist/official_matchups_coached.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("dist/observed_lineups_audit.json").read_text())
+          print("Observed lineup evidence",report)
+          assert report["team_count"]==4, "Source-linked last-game lineups missing for at least one club"
+          assert not report["issues"], "Prior-game lineup extraction incomplete"
+          PY
+          python -m src.daily_readiness --snapshot dist/official_snapshot.json --slate dist/official_matchups_coached.json --rosters dist/official_rosters.json --history-audit dist/official_player_audit.json --output dist/daily_readiness.json --require-complete
+          python -m scripts.prepare_pr_preview --input dist/official_matchups_coached.json --snapshot dist/official_snapshot.json --output dist/official_preview_enriched.json
+          python -m src.render_matchups --input dist/official_preview_enriched.json --backtest data/backtest_results.json --output dist/Mainer_Special_Daily_Official_Preview.html
+          node scripts/smoke_matchups.cjs dist/Mainer_Special_Daily_Official_Preview.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          slate=json.loads(Path("dist/official_matchups.json").read_text())
+          for game in slate["games"]:
+              for code, candidates in game["player_opportunities"].items():
+                  print(f"{code} official-source player market records: {len(candidates)}")
+          if slate.get("slate_date_eastern")=="2026-11-16":
+              mtl=next((g["player_opportunities"].get("MTL",[]) for g in slate["games"] if g["game"]["away"]=="MTL" or g["game"]["home"]=="MTL"),[])
+              assert mtl, "Regression: Canadiens official-source player opportunities still empty"
+          PY
+      - name: Probe sourced prior-game lineup availability (nonblocking)
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from src.collect import fetch
+          class Extract(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.hide=0;self.words=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag in ('script','style'): self.hide+=1
+              def handle_endtag(self,tag):
+                  if tag in ('script','style'): self.hide=max(0,self.hide-1)
+              def handle_data(self,data):
+                  if not self.hide and data.strip(): self.words.append(data.strip())
+          url='https://daily.hockey/games/2026020331/mtl-at-nyr-2026-11-16'
+          raw=fetch(url).decode('utf-8')
+          x=Extract();x.feed(raw)
+          compact=' '.join(x.words)
+          idx=compact.find('Lines from last game')
+          print('lineup_probe',{'html_bytes':len(raw),'found':idx>=0,'sample':compact[idx:idx+2200] if idx>=0 else compact[:200]})
+          PY
+      - name: Live NHL gamecenter schema compatibility (one team, historical date)
+        run: |
+          python - <<'PY'
+          import json
+          from src.rolling_pressure import build
+          result = build(["EDM"], "2026", "2026-11-15")
+          print(json.dumps(result["audit"], sort_keys=True))
+          windows = result["teams"]["EDM"]
+          assert windows["l5"]["complete"], "Official NHL boxscores did not reconcile a complete L5 window"
+          assert windows["l10"]["complete"], "Official NHL boxscores did not reconcile a complete L10 window"
+          PY
+      - name: Preserve separate official-history daily preview for visual QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-pr-daily-official-preview
+          path: |
+            dist/Mainer_Special_Daily_Official_Preview.html
+            dist/official_matchups.json
+            dist/official_player_audit.json
+            dist/observed_lineups_audit.json
+            dist/daily_readiness.json
+          retention-days: 7
+      - name: Preserve rendered preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-pr-regression-preview
+          path: |
+            dist/Mainer_Special_Matchups.html
+            dist/Mainer_Special_Live_Feed_Prototype.html
+            dist/official_player_audit.json
+          retention-days: 7

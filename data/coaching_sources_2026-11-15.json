@@ -1,0 +1,86 @@
+{
+  "as_of": "2026-11-15",
+  "note": "Research reviewed for the historical 2026-11-15 slate. Linked source articles establish coach identity/quoted priorities; none of the commentary is presented as a verified game-specific deployment forecast. Do not reuse without confirming current coach and article date.",
+  "teams": {
+    "EDM": {
+      "name": "Mike Babcock",
+      "style": "Defensive responsibility and structured play",
+      "commentary": "Babcock's stated priority is a more structured defensive game that limits grade-A chances. The strategic question is whether Edmonton can protect the middle without giving up controlled exits and offensive tempo.",
+      "implication": "Track opponent high-danger chances and Edmonton's attempts conceded alongside its own Corsi: defensive tightening can change both high-quality chances and shot volume.",
+      "source_title": "Oilers have 'serious work to do' under Babcock",
+      "url": "https://www.nhl.com/news/edmonton-oilers-have-serious-work-to-do-under-mike-babcock"
+    },
+    "PHI": {
+      "name": "Rick Tocchet",
+      "style": "Layered neutral-zone checking, aggressive forecheck and interior protection",
+      "commentary": "The Flyers' published systems breakdown describes a more aggressive 2-1-2 offensive forecheck, a layered 1-2-2 neutral-zone check and Box+1 defensive coverage intended to defend central scoring lanes. Tocchet also emphasizes choosing the right moment to pressure rather than playing robotically.",
+      "implication": "Pressure on exits could increase recovered attempts and offensive-zone time; interior protection may push opposing shots toward lower-danger areas. Compare actual Corsi, Fenwick and high-danger rates to test whether those objectives are showing up.",
+      "source_title": "IN-DEPTH: Flyers Systems and Beyond",
+      "url": "https://www.nhl.com/flyers/news/in-depth-flyers-systems-and-beyond"
+    },
+    "CGY": {
+      "name": "Ryan Huska",
+      "style": "Faster execution, responsible puck placement and avoiding rush chances",
+      "commentary": "Huska has called for greater speed with and without the puck. In October he identified dangerous rush chances after high-zone turnovers, and emphasized placing pucks deep to spend more time on offense.",
+      "implication": "Monitor rush-defense quality via high-danger chances against and sustained pressure through attempts for; a pace objective is not proof the team is presently playing at that pace.",
+      "source_title": "5 Things — Flames vs Wild",
+      "url": "https://www.nhl.com/flames/news/topic/game-day/5-things-flames-vs-wild-22-10-26"
+    },
+    "ANA": {
+      "name": "Joel Quenneville",
+      "style": "Bench management, consistent competition and player discretion",
+      "commentary": "Quenneville describes a consistent team approach that allows players discretion according to their compete level; team and player interviews emphasize flexible bench management. A specific current 5v5 forecheck or defensive-zone formation is not established by this source.",
+      "implication": "Use observed Anaheim possession and chance-quality data for its tactical footprint; do not attribute a particular numerical system to Quenneville without verified evidence.",
+      "source_title": "Quenneville says Ducks remind him of Blackhawks dynasty he coached",
+      "url": "https://www.nhl.com/news/anaheim-comparable-to-chicago-dynasty-joel-quenneville"
+    },
+    "FLA": {
+      "name": "Paul Maurice",
+      "style": "Forecheck-led offensive identity and extended zone time",
+      "commentary": "Maurice identifies Florida's forecheck as a defining feature of the team's game. His comments tie regaining that forecheck to time in the offensive zone and more pucks directed toward the slot.",
+      "implication": "Look for Corsi/Fenwick attempt pressure and high-danger chance creation together: the forecheck objective is better supported when both volume and quality rise.",
+      "source_title": "Preview: Panthers close out back-to-back in Pittsburgh",
+      "url": "https://www.nhl.com/panthers/news/preview-panthers-close-out-back-to-back-in-pittsburgh"
+    },
+    "DAL": {
+      "name": "Glen Gulutzan",
+      "style": "Defensive structure with deliberate adjustments to improve 5v5 offense",
+      "commentary": "Gulutzan's Dallas has been particularly restrictive defensively. He has detailed changes to breakouts, neutral-zone play and the forecheck intended to generate more offense; November reporting notes the offensive benefits had not yet clearly materialized.",
+      "implication": "Dallas's attempts and high-danger chances conceded are key opponent suppression checks. Compare its own Corsi/Fenwick and xGF to see whether the offensive redesign is translating into sustained pressure.",
+      "source_title": "Best is yet to come: Stars confident current style of play will yield offensive results",
+      "url": "https://www.nhl.com/stars/news/best-is-yet-to-come-dallas-stars-confident-current-style-of-play-will-yield-offensive-results-111026"
+    },
+    "VAN": {
+      "name": "Manny Malhotra",
+      "style": "Connected five-player attack, north–south puck management and retrieval forecheck",
+      "commentary": "Malhotra says his desired attack gets the puck deep, forechecks, keeps all five skaters connected and involves defensemen in offense. He warns against unnecessary east–west plays and emphasizes execution and consistency.",
+      "implication": "If executed, the approach could support attempt volume and recovered possession; compare attempts for with unblocked attempts and chances conceded to assess the trade-off.",
+      "source_title": "The Week in Blue and Green",
+      "url": "https://www.nhl.com/canucks/news/the-week-in-blue-and-green"
+    },
+    "VGK": {
+      "name": "Ryan Craig",
+      "style": "Territory-first forechecking with controlled entries and smart puck placement",
+      "commentary": "Craig has described Vegas as a team seeking earlier forecheck pressure and better decisions in the neutral and offensive zones. He pointed to getting pucks below the goal line and making opposing defenders turn as a way to sustain pressure.",
+      "implication": "Look for higher shot-attempt share and fewer opponent clean transition chances; forecheck ambition alone is not evidence of successful pressure.",
+      "source_title": "Lawless: Early Season Musings",
+      "url": "https://www.nhl.com/goldenknights/news/topic/transactions/lawless-early-season-musings"
+    },
+    "NSH": {
+      "name": "Andrew Brunette",
+      "style": "Fast, retrieval-based offense and active forecheck",
+      "commentary": "Brunette has highlighted using skaters' size and speed to get on top of pucks, start the forecheck and recover possession. Contemporary comments also link pace through the middle with sustained offense.",
+      "implication": "Check whether those recovery priorities yield actual Corsi/Fenwick and high-danger chance pressure; successful puck retrieval can support attempts but is not a scoring prediction.",
+      "source_title": "Smashville Scope: Adam Edstrom fitting in",
+      "url": "https://www.nhl.com/predators/news/smashville-scope-adam-edstrom-fitting-in-just-fine-2026-10-16"
+    },
+    "SJS": {
+      "name": "Ryan Warsofsky",
+      "style": "Quicker reloads without the puck and stronger net-front protection",
+      "commentary": "Warsofsky has identified quicker reloads above the puck and protecting the net front as priorities. Comments during October and November also highlighted a need to create more at 5v5, rather than claiming those objectives are consistently met.",
+      "implication": "Compare chances conceded and Corsi against with San Jose's own unblocked attempts and xGF; this is a verified coaching objective, not confirmation of a specific forecheck formation.",
+      "source_title": "Kaprizov scores again, adds three assists in Wild win against Sharks",
+      "url": "https://www.nhl.com/news/san-jose-sharks-minnesota-wild-game-recap-november-6-2026"
+    }
+  }
+}

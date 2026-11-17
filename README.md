@@ -1,49 +1,63 @@
-# Mainer Special — NHL data collector
+# MAINER SPECIAL
 
-A minimal, on-demand NHL data pipeline. **No sportsbook recommendations are produced by this repository.**
+NHL research dashboard with verified daily player history, observed previous-game line combinations and PP/PK usage, sourced coaching interpretation, prospectively frozen shortlists, and historical result auditing.
 
-## First run
+**Important:** A successful GitHub Actions data run does *not* mean the existing Sites website has refreshed. The approved v2.6 interface is currently on the development branch and has been visually reviewed by the user. Production rollout and unattended Sites refresh have **not** been approved or verified.
 
-1. Open **Actions → Build NHL Data → Run workflow**.
-2. Leave the season at `2026` (2026–27), and run.
-3. Inspect the job logs, especially **Audit freshness, tactical metrics and coverage**.
-4. Download the **mainer-dashboard-offline** workflow artifact and unzip it. Open `Mainer_Special_Data_Observatory.html` for all-team/player historical stats, or `Mainer_Special_Matchups.html` for **today's upcoming games (Eastern Time)** and matchup-specific player screening. Both work offline and contain no login tokens.
-5. The workflow commits `data/latest.json`, `data/audit.json`, and `data/matchups.json` to the private default branch after validation.
+## Working with ChatGPT
 
-The workflow now runs **daily at 13:00 UTC** (8 AM EST / 9 AM EDT in Toronto), on demand, and when collector/workflow code changes. GitHub Actions schedules can run late; each snapshot includes its actual collection time. Data-only commits do not retrigger the workflow.
+The full, version-controlled instructions for every new MAINER SPECIAL development conversation are in **[AI Project Operating Instructions](docs/AI_PROJECT_INSTRUCTIONS.md)**. The short ChatGPT Project Instructions must direct new chats to retrieve this exact file from GitHub and reconcile live repo state before development. These rules are independent of the current commit; review changes to them like any other project governance change.
 
-## Sources
+## Start here
 
-- Skater and goalie game logs: [xtheredshirtx/fanduel-player-data](https://github.com/xtheredshirtx/fanduel-player-data/tree/main/NHL/csv). Discover filenames from the GitHub directory listing; never guess the release date.
-- Team 5v5 records: [MoneyPuck](https://moneypuck.com/data.htm), `/moneypuck/playerData/teamGameByGame/{season}/regular/{team}.csv`.
+1. [Current project state](PROJECT_STATE.md) — branch, release, evidence, and authorization status.
+2. [Protected dashboard features](docs/PROTECTED_FEATURES.md) — UI/data behavior that must remain intact.
+3. [Release history](docs/RELEASE_HISTORY.md) — distinguishes GitHub commits, previews and actual published versions.
+4. [Production consolidation plan](docs/PRODUCTION_CONSOLIDATION_PLAN.md)
+5. [Verified live-feed delivery prototype](docs/LIVE_FEED_DELIVERY.md) — JSON contract, data-driven shell, Sites hosting prerequisites and failure modes. — inventory, safe cleanup, release blockers and future Performance Lab data foundation.
 
-**Attribution:** MoneyPuck.com data is used under its stated noncommercial data terms. This repository is intended for personal research, not commercial redistribution.
+## Repository layout
 
-## Data-quality rules
+| Location | Purpose |
+| --- | --- |
+| `src/collect.py`, `src/matchups.py` | Historical data collection and NHL slate screening |
+| `src/official_player_history.py`, `src/fetch_official_rosters.py`, `src/observed_lineups.py` | Independent NHL gamecenter / roster / observed-deployment checks |
+| `src/verified_coaches.py`, `data/verified_coaching_library.json` | Dated source-reviewed coaching notes (not confirmed game-day plans) |
+| `src/daily_readiness.py` | **Fail-closed release gate**; verifies team coverage, roster identity, PP/PK source attribution and coaching |
+| `src/render_matchups.py`, `scripts/prepare_pr_preview.py` | Approved Sites dashboard rendering and source-enriched browser previews |
+| `src/backtest.py`, `data/pregame_archive/` | Immutable first pregame shortlist, independently checked historic outcomes |
+| `src/briefing_evidence.py`, `data/research_evidence/` | Immutable first verified pregame research evidence with integrity digest (future performance comparison) |
+| `tests/`, `scripts/smoke_matchups.cjs` | Offline Python and generated HTML/JavaScript regression coverage |
+| `.github/workflows/` | Daily data collection (currently production on `main`) and development PR regression |
+| `data/*2026-11-15.json`, `reference/` | Dated historical references. Do not reuse as current-team sources |
+| `docs/` | Project decisions, release governance and operational contracts |
 
-- Keep source URLs, retrieval timestamps, and latest observed game dates.
-- Player L10 requires ten actual game appearances; missing history yields null.
-- Individual points = goals + assists; fantasy points are not hockey points.
-- Team L5/L10 requires that all corresponding game records are available and date/ID-distinct.
-- MoneyPuck team metrics are 5v5 only; no invented goalie, lineup, odds, or betting-confidence fields.
-- A partial source failure is visible in the `audit` section and should not be misrepresented as a complete slate.
-- An additional independent audit checks the availability of all 5v5 event-rate columns, per-team L5/L10 game IDs, and snapshot freshness before dashboard publication.
-- Because the repository is private, a public static site cannot simply fetch `data/latest.json`; the workflow creates a self-contained downloadable dashboard instead.
-- These are **historical statistics**, not predicted hit probabilities or positive expected value.
+`data/research_evidence/` is **research evidence**, not user-entered wagers. Future wager/parlay entry must use appropriately authenticated private storage, not GitHub or a public static Sites asset.
 
-## Run locally
+## Verification and release boundaries
+
+The development daily workflow collects and independently reconciles NHL gamecenter player history, current roster names by NHL ID, sourced previous-game lines and PP/PK units, and source-reviewed coaching. `src.daily_readiness --require-complete` then blocks incomplete records **before** prospective archive, HTML rendering and snapshot commit.
+
+Failed attempts upload source diagnostics; they must not replace a last-good briefing or be represented as a successfully refreshed public page.
+
+The development PR regression runs Python tests, HTML/JavaScript smoke, live source-compatibility checks, and creates an **unpublished** preview artifact. To see its exact commit SHA, pass/fail result, and artifact, read GitHub Actions; do not infer the live Sites version.
+
+### Offline regression
 
 ```bash
-python -m src.collect --season 2026 --output data/latest.json
-python -m src.audit --input data/latest.json --report data/audit.json
-python -m src.render_dashboard --input data/latest.json --output dist/Mainer_Special_Data_Observatory.html
-python -m src.matchups --input data/latest.json --output data/matchups.json
-python -m src.render_matchups --input data/matchups.json --output dist/Mainer_Special_Matchups.html
 python -m unittest discover -s tests -v
+# After a compatible, source-enriched preview has been prepared:
+node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
 ```
 
-Python 3.11+ standard library only. Internet access is required for production collection. Source schemas may change; parsing is intentionally conservative.
+The collector requires network access and supported NHL/MoneyPuck source schemas. MoneyPuck data is used subject to its noncommercial data terms, for personal research.
 
-## Next milestone
+## Work still outstanding
 
-The pipeline now passes structural audits across all 32 teams and produces a standalone tactical-data dashboard. The daily NHL schedule is now joined by **Eastern-date and future game state**, with opponent/own-team 5v5 context and observed skater hit logs. The next step is to verify **line combinations, PP deployment, starting goalies, injuries and sportsbook markets** before attempting any actionable betting recommendations. Historical hit rates must not be interpreted as future betting probabilities. Verify the NHL/MoneyPuck game-by-game metrics independently before relying on them for wagering decisions.
+- Reconcile the diverged `main` and development branches with an auditable, non-destructive release.
+- Verify whether the private existing Sites website can receive fresh data unattended without re-publishing HTML.
+- Handle no-game dates, missing source reviews, timezone/DST drift, retries and operational monitoring.
+- Verify updated site content externally *before* claiming refresh success or sending notifications.
+- Later: build an authenticated wager/parlay journal and compare recorded pregame reasoning with independent NHL results. Historical hit rates are not betting probabilities or proof of an edge.
+
+**No automatic publishing, merging, private data entry or notification delivery is enabled by this documentation.**

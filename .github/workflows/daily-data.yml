@@ -44,10 +44,30 @@ jobs:
         run: python -m src.render_dashboard --input data/latest.json --output dist/Mainer_Special_Data_Observatory.html
       - name: Collect official NHL pregame slate and build matchup screen
         run: python -m src.matchups --input data/latest.json --output data/matchups.json
+      - name: Independently verify current NHL skater rosters for slate
+        run: python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
+      - name: Rebuild skater L10/L5 from reconciled official NHL boxscores
+        run: python -m src.official_player_history --snapshot data/latest.json --slate data/matchups.json --rosters dist/official_rosters.json --output dist/official_snapshot.json --audit-output dist/official_player_audit.json
+      - name: Re-screen matchups from independently verified player records
+        run: python -m src.matchups --input dist/official_snapshot.json --output data/matchups.json
+      - name: Attach time-bounded source-reviewed coaching research
+        run: python -m src.verified_coaches --input data/matchups.json --output data/matchups.json
+      - name: Capture dated, observed previous-game lineup and special-team units
+        run: python -m src.observed_lineups --slate data/matchups.json --rosters dist/official_rosters.json --output dist/observed_lineups.json --audit-output dist/observed_lineups_audit.json --merge-into data/matchups.json
+      - name: Inventory full-slate research source coverage by club
+        run: python -m src.research_coverage --slate data/matchups.json --history-audit dist/official_player_audit.json --lineup-audit dist/observed_lineups_audit.json --rosters dist/official_rosters.json --output dist/research_coverage.json
+      - name: Independently re-fetch and reconcile complete official NHL date scoreboard
+        run: python -m src.official_slate_verify --slate data/matchups.json --output dist/official_schedule_audit.json --require-complete
+      - name: Require complete verified briefing before archive, rendering or commit
+        run: python -m src.daily_readiness --snapshot dist/official_snapshot.json --slate data/matchups.json --rosters dist/official_rosters.json --history-audit dist/official_player_audit.json --schedule-audit dist/official_schedule_audit.json --output data/daily_readiness.json --require-complete
+      - name: Freeze first independently verified pregame research evidence
+        run: python -m src.briefing_evidence --slate data/matchups.json --readiness data/daily_readiness.json --archive-dir data/research_evidence
       - name: Archive first pregame shortlist and verify prior outcomes
-        run: python -m src.backtest --matchups data/matchups.json --snapshot data/latest.json --archive-dir data/pregame_archive --output data/backtest_results.json
+        run: python -m src.backtest --matchups data/matchups.json --snapshot dist/official_snapshot.json --archive-dir data/pregame_archive --output data/backtest_results.json
       - name: Render matchup screen with prospective audit
         run: python -m src.render_matchups --input data/matchups.json --backtest data/backtest_results.json --output dist/Mainer_Special_Matchups.html
+      - name: Package separately deliverable, fully verified briefing JSON
+        run: python -m src.briefing_feed --slate data/matchups.json --readiness data/daily_readiness.json --backtest data/backtest_results.json --output dist/verified_briefing.json
       - name: Smoke test generated matchup page in Node.js
         run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
       - name: Upload offline dashboard and audit report
@@ -57,9 +77,16 @@ jobs:
           path: |
             dist/Mainer_Special_Data_Observatory.html
             dist/Mainer_Special_Matchups.html
+            dist/verified_briefing.json
             data/matchups.json
             data/audit.json
+            data/daily_readiness.json
+            dist/official_player_audit.json
+            dist/official_schedule_audit.json
+            dist/observed_lineups_audit.json
+            dist/research_coverage.json
             data/backtest_results.json
+            data/research_evidence/
           retention-days: 14
       - name: Upload JSON for inspection
         uses: actions/upload-artifact@v4
@@ -67,19 +94,26 @@ jobs:
           name: mainer-latest-json
           path: data/latest.json
           retention-days: 7
-      - name: Upload failed-run diagnostic snapshot
+      - name: Upload failed-run diagnostic snapshot (never approved for publication)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: mainer-diagnostics-do-not-use-for-picks
-          path: data/latest.json
+          path: |
+            data/latest.json
+            data/audit.json
+            data/daily_readiness.json
+            dist/official_player_audit.json
+            dist/official_schedule_audit.json
+            dist/observed_lineups_audit.json
+            dist/research_coverage.json
           if-no-files-found: warn
           retention-days: 7
       - name: Commit verified snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json data/audit.json data/matchups.json data/backtest_results.json data/pregame_archive/
+          git add data/latest.json data/audit.json data/daily_readiness.json data/matchups.json data/backtest_results.json data/pregame_archive/ data/research_evidence/
           if ! git diff --cached --quiet; then
             git commit -m "data: update NHL snapshot"
             git push

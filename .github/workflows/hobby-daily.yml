@@ -1,0 +1,101 @@
+name: MAINER SPECIAL — Daily Hobby Briefing
+
+# Scheduled workflows run only from GitHub's default branch after an approved release.
+# No site upload is possible until the existing Sites route is connected and the
+# protected repository variable MAINER_HOBBY_AUTOPUBLISH is explicitly set to true.
+on:
+  schedule:
+    # 12, 16, 19 UTC: morning, midday and pregame snapshots in EST/EDT.
+    - cron: "0 12,16,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mainer-hobby-daily
+  cancel-in-progress: false
+
+jobs:
+  collect-and-deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Focused hobby briefing and D1 tests
+        run: |
+          python -m unittest tests.test_hobby_briefing tests.test_current_slate_matchups -v
+          node scripts/test_hobby_sites.mjs
+      - name: Collect current player and 5v5 source snapshot (optional)
+        continue-on-error: true
+        run: python -m src.collect --season "2026" --output dist/hobby_latest.json
+      - name: Produce verified historical player screens and 5v5 matchups (optional)
+        continue-on-error: true
+        run: |
+          if test -s dist/hobby_latest.json; then
+            python -m src.matchups --input dist/hobby_latest.json --output dist/hobby_matchups.json
+          fi
+      - name: Retrieve and attach previous-game observed lineups (best effort)
+        continue-on-error: true
+        run: |
+          if test -s dist/hobby_matchups.json; then
+            python -m src.fetch_official_rosters --slate dist/hobby_matchups.json --output dist/hobby_rosters.json
+            python -m src.observed_lineups --slate dist/hobby_matchups.json --rosters dist/hobby_rosters.json --output dist/hobby_lineups.json --audit-output dist/hobby_lineup_audit.json
+          fi
+      - name: Assemble usable hobby research from official NHL slate, form and any same-day player/5v5 data
+        run: |
+          python -m scripts.build_hobby_briefing \
+            --research dist/hobby_matchups.json \
+            --lineups dist/hobby_lineups.json \
+            --output dist/hobby_briefing.json \
+            --html dist/Mainer_Special_Hobby_Briefing.html
+          python - <<'PY'
+          import json
+          p=json.load(open('dist/hobby_briefing.json'))
+          assert p['schema_version']=='mainer-hobby-briefing-v1'
+          assert p['quality']['schedule']=='official_nhl'
+          assert all(g['game']['away'] != g['game']['home'] for g in p['briefing']['games'])
+          print('Hobby briefing verified:',p['slate_date_eastern'],
+                p['briefing']['games_upcoming'],'games,',
+                p['quality']['research_matchups_used'],'enriched matchups')
+          PY
+      - name: Smoke-test actual approved v2.6 dashboard with current slate
+        run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Briefing.html
+      - name: Build same-link live-feed dashboard shell
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from src.render_matchups import render
+          b=json.loads(Path('dist/hobby_briefing.json').read_text())['briefing']
+          Path('dist/Mainer_Special_Hobby_Live_Shell.html').write_text(
+              render(b,live_feed_url='/api/hobby/current',hobby_mode=True),encoding='utf8')
+          PY
+      - name: Save real same-day hobby data and offline/browser dashboard
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-hobby-daily
+          path: |
+            dist/hobby_briefing.json
+            dist/Mainer_Special_Hobby_Briefing.html
+            dist/Mainer_Special_Hobby_Live_Shell.html
+          retention-days: 14
+      - name: Deliver to existing Sites automatically once securely connected
+        if: ${{ vars.MAINER_HOBBY_AUTOPUBLISH == 'true' }}
+        env:
+          MAINER_ALLOWED_SITE_HOST: ${{ vars.MAINER_ALLOWED_SITE_HOST }}
+          MAINER_SITES_BYPASS_TOKEN: ${{ secrets.MAINER_SITES_BYPASS_TOKEN }}
+          MAINER_SITES_WRITE_TOKEN: ${{ secrets.MAINER_SITES_WRITE_TOKEN }}
+        run: |
+          python -m scripts.push_hobby_feed \
+            --input dist/hobby_briefing.json \
+            --endpoint "https://${MAINER_ALLOWED_SITE_HOST}/api/hobby/ingest" --send
+          python -m scripts.verify_hobby_site \
+            --input dist/hobby_briefing.json \
+            --endpoint "https://${MAINER_ALLOWED_SITE_HOST}/api/hobby/current"

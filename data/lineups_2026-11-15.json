@@ -1,0 +1,791 @@
+{
+  "as_of": "2026-11-15",
+  "published_date": "2026-11-15",
+  "status": "projected",
+  "source": {
+    "title": "Projected lineups, starting goalies for today",
+    "publisher": "NHL.com",
+    "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season"
+  },
+  "notes": "The forward/defense 5v5 combinations and goaltenders are projected from NHL.com's dated report. The separate special-teams units reflect observed previous-game on-ice groupings from daily.hockey, not tonight's confirmed units. Each PP and PK unit is shown even when previous-game evidence is incomplete. No guess is used to fill missing units. Florida PP2 is a separately labelled projection from IHM because the prior game source did not list an observed second power-play unit.",
+  "teams": {
+    "EDM": {
+      "forwards": [
+        [
+          "Vasily Podkolzin",
+          "Connor McDavid",
+          "Leon Draisaitl"
+        ],
+        [
+          "Kasperi Kapanen",
+          "Ryan Nugent-Hopkins",
+          "Zach Hyman"
+        ],
+        [
+          "Colton Dach",
+          "Jason Dickinson",
+          "Trent Frederic"
+        ],
+        [
+          "Alex Formenton",
+          "Owen Michaels",
+          "Mathieu Joseph"
+        ]
+      ],
+      "defense": [
+        [
+          "Mattias Ekholm",
+          "Evan Bouchard"
+        ],
+        [
+          "Ryan Shea",
+          "Connor Murphy"
+        ],
+        [
+          "Shakir Mukhamadullin",
+          "Ty Emberson"
+        ]
+      ],
+      "goalies": [
+        "Tristan Jarry",
+        "Devon Levi"
+      ],
+      "special_teams": [
+        [
+          "Zach Hyman",
+          "Ryan Nugent-Hopkins",
+          "Leon Draisaitl",
+          "Connor McDavid",
+          "Evan Bouchard"
+        ],
+        [
+          "Colton Dach",
+          "Kasperi Kapanen",
+          "Vasily Podkolzin",
+          "Mattias Ekholm",
+          "Ryan Shea"
+        ],
+        [
+          "Alex Formenton",
+          "Jason Dickinson",
+          "Connor Murphy",
+          "Ryan Shea"
+        ],
+        [
+          "Connor McDavid",
+          "Owen Michaels",
+          "Connor Murphy",
+          "Ryan Shea"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-14",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020326/edm-at-phi-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "PHI": {
+      "forwards": [
+        [
+          "Michael Bunting",
+          "Christian Dvorak",
+          "Owen Tippett"
+        ],
+        [
+          "Tyson Foerster",
+          "Trevor Zegras",
+          "Travis Konecny"
+        ],
+        [
+          "Porter Martone",
+          "Noah Cates",
+          "Matvei Michkov"
+        ],
+        [
+          "Cole Knuble",
+          "Sean Couturier",
+          "Noel Acciari"
+        ]
+      ],
+      "defense": [
+        [
+          "Travis Sanheim",
+          "Rasmus Ristolainen"
+        ],
+        [
+          "Nick Seeler",
+          "Jamie Drysdale"
+        ],
+        [
+          "Cam York",
+          "Simon Benoit"
+        ]
+      ],
+      "goalies": [
+        "Dan Vladar",
+        "Joseph Woll"
+      ],
+      "special_teams": [
+        [
+          "Trevor Zegras",
+          "Denver Barkey",
+          "Matvei Michkov",
+          "Porter Martone",
+          "Jamie Drysdale"
+        ],
+        [
+          "Christian Dvorak",
+          "Travis Konecny",
+          "Tyson Foerster",
+          "Travis Sanheim",
+          "Oliver Bonk"
+        ],
+        [
+          "Sean Couturier",
+          "Noel Acciari",
+          "Rasmus Ristolainen",
+          "Travis Sanheim"
+        ],
+        [
+          "Noah Cates",
+          "Christian Dvorak",
+          "Travis Sanheim",
+          "Cam York"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-14",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020326/edm-at-phi-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "FLA": {
+      "forwards": [
+        [
+          "Brady Tkachuk",
+          "Anton Lundell",
+          "Matthew Tkachuk"
+        ],
+        [
+          "Carter Verhaeghe",
+          "Sam Reinhart",
+          "Lars Eller"
+        ],
+        [
+          "Eetu Luostarinen",
+          "Sam Bennett",
+          "Sandis Vilmanis"
+        ],
+        [
+          "Bokondji Imama",
+          "Cole Schwindt",
+          "Garnet Hathaway"
+        ]
+      ],
+      "defense": [
+        [
+          "Gustav Forsling",
+          "Aaron Ekblad"
+        ],
+        [
+          "Niko Mikkola",
+          "Seth Jones"
+        ],
+        [
+          "Dmitry Kulikov",
+          "Uvis Balinskis"
+        ]
+      ],
+      "goalies": [
+        "Akira Schmid",
+        "Jacob Markstrom"
+      ],
+      "special_teams": [
+        [
+          "Brady Tkachuk",
+          "Matthew Tkachuk",
+          "Carter Verhaeghe",
+          "Sam Reinhart",
+          "Seth Jones"
+        ],
+        [
+          "Sam Bennett",
+          "Eetu Luostarinen",
+          "Lars Eller",
+          "Anton Lundell",
+          "Aaron Ekblad"
+        ],
+        [
+          "Eetu Luostarinen",
+          "Anton Lundell",
+          "Aaron Ekblad",
+          "Gustav Forsling"
+        ],
+        [
+          "Eetu Luostarinen",
+          "Anton Lundell",
+          "Seth Jones",
+          "Niko Mikkola"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-14",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020327/fla-at-dal-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup.",
+        "unit_overrides": {
+          "PP2": {
+            "scope": "projected",
+            "source_title": "IHM projected PP2, November 15 2026",
+            "source_url": "https://icehockeyman.com/2026/11/15/nhl-projected-lineups-2026-11-15-ihm/",
+            "note": "Projection; Florida PP2 was not separately observed as a five-player unit in the previous-game source."
+          }
+        }
+      }
+    },
+    "DAL": {
+      "forwards": [
+        [
+          "Jason Robertson",
+          "Roope Hintz",
+          "Arttu Hyry"
+        ],
+        [
+          "Jamie Benn",
+          "Wyatt Johnston",
+          "Mikko Rantanen"
+        ],
+        [
+          "Sam Steel",
+          "Justin Hryckowian",
+          "Tyler Seguin"
+        ],
+        [
+          "Joel Kiviranta",
+          "Radek Faksa",
+          "David Perron"
+        ]
+      ],
+      "defense": [
+        [
+          "Thomas Harley",
+          "Nils Lundkvist"
+        ],
+        [
+          "Esa Lindell",
+          "Tyler Myers"
+        ],
+        [
+          "Trey Taylor",
+          "Kyle Burroughs"
+        ]
+      ],
+      "goalies": [
+        "Casey DeSmith",
+        "Jake Oettinger"
+      ],
+      "special_teams": [
+        [
+          "Jason Robertson",
+          "Roope Hintz",
+          "Wyatt Johnston",
+          "Mikko Rantanen",
+          "Thomas Harley"
+        ],
+        [
+          "Jamie Benn",
+          "David Perron",
+          "Tyler Seguin",
+          "Justin Hryckowian",
+          "Thomas Harley"
+        ],
+        [
+          "Sam Steel",
+          "Arttu Hyry",
+          "Esa Lindell",
+          "Thomas Harley"
+        ],
+        [
+          "Joel Kiviranta",
+          "Radek Faksa",
+          "Tyler Myers",
+          "Esa Lindell"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-14",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020327/fla-at-dal-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "CGY": {
+      "forwards": [
+        [
+          "Joel Farabee",
+          "Mikael Backlund",
+          "Matt Coronato"
+        ],
+        [
+          "Matvei Gridin",
+          "Martin Pospisil",
+          "Ryan Strome"
+        ],
+        [
+          "Yegor Sharangovich",
+          "Morgan Frost",
+          "Adam Klapka"
+        ],
+        [
+          "William Stromgren",
+          "Jonathan Castagna",
+          "Aydar Suniev"
+        ]
+      ],
+      "defense": [
+        [
+          "Yan Kuznetsov",
+          "Zayne Parekh"
+        ],
+        [
+          "Joel Hanley",
+          "Simon Nemec"
+        ],
+        [
+          "Jake Middleton",
+          "Zach Whitecloud"
+        ]
+      ],
+      "goalies": [
+        "Devin Cooley",
+        "Dustin Wolf"
+      ],
+      "special_teams": [
+        [
+          "Joel Farabee",
+          "Morgan Frost",
+          "Matt Coronato",
+          "Matvei Gridin",
+          "Zayne Parekh"
+        ],
+        [
+          "Aydar Suniev",
+          "Ryan Strome",
+          "Yegor Sharangovich",
+          "Adam Klapka",
+          "Simon Nemec"
+        ],
+        [
+          "Joel Farabee",
+          "Martin Pospisil",
+          "Jake Middleton",
+          "Zach Whitecloud"
+        ],
+        [
+          "Yegor Sharangovich",
+          "Jonathan Castagna",
+          "Joel Hanley",
+          "Yan Kuznetsov"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-14",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020328/cgy-at-ana-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "ANA": {
+      "forwards": [
+        [
+          "Cutter Gauthier",
+          "Leo Carlsson",
+          "Judd Caulfield"
+        ],
+        [
+          "Beckett Sennecke",
+          "Mikael Granlund",
+          "Troy Terry"
+        ],
+        [
+          "Jeff Malott",
+          "Tim Washe",
+          "Sam Colangelo"
+        ],
+        [
+          "Nikita Nesterenko",
+          "Roger McQueen",
+          "Alex Killorn"
+        ]
+      ],
+      "defense": [
+        [
+          "Jackson LaCombe",
+          "Drew Helleson"
+        ],
+        [
+          "Tyson Hinds",
+          "Tristan Luneau"
+        ],
+        [
+          "Pavel Mintyukov",
+          "Noah Warren"
+        ]
+      ],
+      "goalies": [
+        "Ville Husso",
+        "Lukas Dostal"
+      ],
+      "special_teams": [
+        [
+          "Cutter Gauthier",
+          "Mikael Granlund",
+          "Leo Carlsson",
+          "Beckett Sennecke",
+          "Jackson LaCombe"
+        ],
+        [
+          "Alex Killorn",
+          "Nikita Nesterenko",
+          "Troy Terry",
+          "Judd Caulfield",
+          "Tristan Luneau"
+        ],
+        [
+          "Alex Killorn",
+          "Tim Washe",
+          "Drew Helleson",
+          "Pavel Mintyukov"
+        ],
+        [
+          "Nikita Nesterenko",
+          "Judd Caulfield",
+          "Tyson Hinds",
+          "Noah Warren"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-14",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020328/cgy-at-ana-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "VAN": {
+      "forwards": [
+        [
+          "Jake DeBrusk",
+          "Elias Pettersson",
+          "Jonathan Lekkerimaki"
+        ],
+        [
+          "Paul Cotter",
+          "Filip Chytil",
+          "Brock Boeser"
+        ],
+        [
+          "Liam Ohgren",
+          "Marco Rossi",
+          "Linus Karlsson"
+        ],
+        [
+          "Drew O'Connor",
+          "Max Sasson",
+          "Brendan Gallagher"
+        ]
+      ],
+      "defense": [
+        [
+          "Zeev Buium",
+          "Filip Hronek"
+        ],
+        [
+          "Elias Pettersson",
+          "Tom Willander"
+        ],
+        [
+          "Jamie Oleksiak",
+          "Cameron Crotty"
+        ]
+      ],
+      "goalies": [
+        "Kevin Lankinen",
+        "Leevi Merilainen"
+      ],
+      "special_teams": [
+        [
+          "Jake DeBrusk",
+          "Elias Pettersson",
+          "Brock Boeser",
+          "Jonathan Lekkerimaki",
+          "Filip Hronek"
+        ],
+        [
+          "Paul Cotter",
+          "Filip Chytil",
+          "Linus Karlsson",
+          "Marco Rossi",
+          "Zeev Buium"
+        ],
+        [
+          "Elias Pettersson",
+          "Brock Boeser",
+          "Filip Hronek",
+          "Elias Pettersson (D)"
+        ],
+        [
+          "Filip Chytil",
+          "Max Sasson",
+          "Jamie Oleksiak",
+          "Cameron Crotty"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-13",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020329/van-at-vgk-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "VGK": {
+      "forwards": [
+        [
+          "Ivan Barbashev",
+          "Jack Eichel",
+          "Mark Stone"
+        ],
+        [
+          "Brett Howden",
+          "William Karlsson",
+          "Mitch Marner"
+        ],
+        [
+          "Trevor Connelly",
+          "Tomas Hertl",
+          "Victor Olofsson"
+        ],
+        [
+          "Raphael Lavoie",
+          "Nic Dowd",
+          "Braeden Bowman"
+        ]
+      ],
+      "defense": [
+        [
+          "Shea Theodore",
+          "Brayden McNabb"
+        ],
+        [
+          "Jeremy Lauzon",
+          "Rasmus Andersson"
+        ],
+        [
+          "Parker Wotherspoon",
+          "Dylan Coghlan"
+        ]
+      ],
+      "goalies": [
+        "Carter Hart",
+        "Adin Hill"
+      ],
+      "special_teams": [
+        [
+          "Victor Olofsson",
+          "Tomas Hertl",
+          "Jack Eichel",
+          "Mark Stone",
+          "Mitch Marner"
+        ],
+        [
+          "Trevor Connelly",
+          "William Karlsson",
+          "Braeden Bowman",
+          "Shea Theodore",
+          "Rasmus Andersson"
+        ],
+        [
+          "Jack Eichel",
+          "Mark Stone",
+          "Rasmus Andersson",
+          "Jeremy Lauzon"
+        ],
+        [
+          "William Karlsson",
+          "Mitch Marner",
+          "Brayden McNabb",
+          "Shea Theodore"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-13",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020329/van-at-vgk-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "NSH": {
+      "forwards": [
+        [
+          "Steven Stamkos",
+          "Ryan O'Reilly",
+          "Mavrik Bourque"
+        ],
+        [
+          "Filip Forsberg",
+          "Shane Wright",
+          "Nils Hoglander"
+        ],
+        [
+          "Reid Schaefer",
+          "Alexander Kerfoot",
+          "Vitali Pinchuk"
+        ],
+        [
+          "Ross Colton",
+          "Jack Drury",
+          "Adam Edstrom"
+        ]
+      ],
+      "defense": [
+        [
+          "Roman Josi",
+          "Adam Wilsby"
+        ],
+        [
+          "Brady Skjei",
+          "Nick Perbix"
+        ],
+        [
+          "Daemon Hunt",
+          "Jayden Struble"
+        ]
+      ],
+      "goalies": [
+        "Juuse Saros",
+        "Justus Annunen"
+      ],
+      "special_teams": [
+        [
+          "Filip Forsberg",
+          "Steven Stamkos",
+          "Ryan O'Reilly",
+          "Mavrik Bourque",
+          "Roman Josi"
+        ],
+        [
+          "Nils Hoglander",
+          "Alexander Kerfoot",
+          "Shane Wright",
+          "Vitali Pinchuk",
+          "Brady Skjei"
+        ],
+        [
+          "Ryan O'Reilly",
+          "Adam Edstrom",
+          "Roman Josi",
+          "Brady Skjei"
+        ],
+        [
+          "Alexander Kerfoot",
+          "Jack Drury",
+          "Nick Perbix",
+          "Adam Wilsby"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-13",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020330/nsh-at-sjs-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    },
+    "SJS": {
+      "forwards": [
+        [
+          "Ivar Stenberg",
+          "Macklin Celebrini",
+          "Will Smith"
+        ],
+        [
+          "Mason Marchment",
+          "Michael Misa",
+          "Collin Graf"
+        ],
+        [
+          "Tyler Toffoli",
+          "Ty Dellandrea",
+          "Kiefer Sherwood"
+        ],
+        [
+          "Barclay Goodrow",
+          "Zack Ostapchuk",
+          "Adam Gaudette"
+        ]
+      ],
+      "defense": [
+        [
+          "Darnell Nurse",
+          "Michael Kesselring"
+        ],
+        [
+          "Sam Dickinson",
+          "Jacob Trouba"
+        ],
+        [
+          "Dmitry Orlov",
+          "Eric Pohlkamp"
+        ]
+      ],
+      "goalies": [
+        "Alex Nedeljkovic",
+        "Yaroslav Askarov"
+      ],
+      "special_teams": [
+        [
+          "Mason Marchment",
+          "Kiefer Sherwood",
+          "Ivar Stenberg",
+          "Macklin Celebrini",
+          "Sam Dickinson"
+        ],
+        [
+          "Tyler Toffoli",
+          "Will Smith",
+          "Michael Misa",
+          "Adam Gaudette",
+          "Dmitry Orlov"
+        ],
+        [
+          "Zack Ostapchuk",
+          "Collin Graf",
+          "Jacob Trouba",
+          "Darnell Nurse"
+        ],
+        [
+          "Barclay Goodrow",
+          "Ty Dellandrea",
+          "Michael Kesselring",
+          "Sam Dickinson"
+        ]
+      ],
+      "special_teams_evidence": {
+        "scope": "observed_previous_game",
+        "observed_date": "2026-11-14",
+        "source_title": "Lines from last game: Power play and Penalty kill",
+        "source_url": "https://daily.hockey/games/2026020330/nsh-at-sjs-2026-11-15",
+        "note": "Observed 5-on-4 and 4-on-5 combinations in the most recent completed game. Not a projection or confirmation for this upcoming matchup."
+      }
+    }
+  }
+}
