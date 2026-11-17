@@ -1,3 +1,14 @@
+## Nov 17 source-gap classification and acting-bench readiness hardening — development only
+
+- The previous read-only full-slate source probe reported **11 games / 22 clubs**, with **12 clubs** passing limited roster/previous-game/lineup source checks. Ten clubs remain incomplete: ANA, BOS, BUF, CBJ, CHI, DAL, FLA, STL, TBL, WSH. This is the verified *prior* probe count, not proof of a fully ready briefing.
+- `src/observed_lineups.py` now categorizes unresolved evidence in `issue_types` without fabricating personnel: missing 5v5 line, source PP/PK unit not observed, atypical penalty-kill count, unresolved official last-game surname/role, roster identity, source-page structure and observed date. These statuses are diagnostic and **do not convert missing PP2/PK2 into verified units**. Duplicate-team evidence is permanently excluded even if a club appears three or more times in malformed slate data.
+- The prior-game date parser handles genuine **December-to-January** year rollover, rejects observations from the slate date or later and observations older than 31 days; official last-game date matching remains mandatory when available.
+- `scripts/probe_current_slate.py` and `src/research_coverage.py` propagate typed source blockers per club, facilitating targeted source remediation.
+- `src/daily_readiness.py` now explicitly blocks a **reported acting coach with `game_day_bench_status=unconfirmed`**, including Columbus / Don Granato until confirmed, even when a dated coaching research profile is present.
+- Offline regression tests cover issue classification, season-year rollover, threefold duplicate club appearance and unconfirmed acting-bench blocking. Final matching GitHub Actions run must be confirmed after docs commits.
+- No staging submission, merge, production-site publication, or schedule activation. Data-quality rules remain fail-closed; verified current-slate PP/PK for all 22 clubs and full L5/L10 collection are still outstanding.
+- **Next:** investigate each distinct source class (missing PP2 row, 3-skater PK, absent L4 and absent previous-game skater). Develop verifiable alternate **official gamecenter/shift-report** evidence where available, while preserving missing states; rerun full slate and full readiness before any staging ingest.
+
 ## November 17 full 11-game source probe — actual GitHub runner evidence (development only)
 
 - Exact live-source probe code commit `be0e1502d02045322f6a4085e170a5de5d6de878`; [PR regression #44140521996](https://github.com/linuxdood/mainer-special/actions/runs/44140521996) **success**. `scripts/probe_current_slate.py` and `tests/test_current_slate_probe.py` run and test a **read-only, never-publishing** audit; an extra nonblocking step in `.github/workflows/pr-offline-regression.yml` uploads artifact `mainer-current-slate-source-probe`, **artifact ID 14354431571**. This is diagnostics, not the full `daily-data.yml` run.
