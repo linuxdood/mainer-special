@@ -4,6 +4,7 @@ import unittest
 
 from src.official_manpower_events import (
     clock_seconds, event_manpower, intersection, investigate_game, add_event_diagnostics,
+    official_game_skaters, assign_sample_teams,
 )
 
 GAME = 2026020291
@@ -12,6 +13,18 @@ GAME = 2026020291
 def play(second="02:05", code="1541", period=1):
     return {"timeInPeriod": second, "situationCode": code,
             "periodDescriptor": {"number": period}}
+
+
+def boxscore(game=GAME):
+    def skaters(offset):
+        return [{"playerId": offset + i, "name": {"default": f"Player {i}"}} for i in range(18)]
+    return {"id": game, "awayTeam": {"abbrev": "ANA"},
+            "homeTeam": {"abbrev": "BOS"},
+            "playerByGameStats": {
+                "awayTeam": {"forwards": skaters(8470000)[:12],
+                             "defense": skaters(8470000)[12:]},
+                "homeTeam": {"forwards": skaters(8480000)[:12],
+                             "defense": skaters(8480000)[12:]}}}
 
 
 class EventManpowerTests(unittest.TestCase):
@@ -57,6 +70,8 @@ class EventManpowerTests(unittest.TestCase):
                 return json.dumps({"data": [{"id": 1, "gameId": GAME,
                     "playerId": 8470001, "period": 1,
                     "startTime": "01:00", "endTime": "03:00"}]}).encode()
+            if url.endswith("/boxscore"):
+                return json.dumps(boxscore()).encode()
             return json.dumps({"id": GAME, "plays": [play()]}).encode()
         result = investigate_game(GAME, fetch)
         self.assertEqual(result["overlap_status"], "sampled")
@@ -70,6 +85,47 @@ class EventManpowerTests(unittest.TestCase):
         self.assertEqual(updated["official_manpower_games_checked"], 1)
         self.assertEqual(updated["teams_with_source_evidence"], 0)
         self.assertFalse(updated["publication_ready"])
+
+    def test_real_previous_game_ids_map_away_and_home_without_guessing(self):
+        official = official_game_skaters(boxscore(), GAME)
+        sample = {"status": "sampled",
+                  "samples": [{"period": 1, "second": 125,
+                               "situation": "1541",
+                               "active_player_ids": [8470001, 8480001, 8480002]}]}
+        out = assign_sample_teams(sample, official)
+        self.assertEqual(out["status"], "incomplete_samples")
+        self.assertEqual(out["samples"][0]["away_team"], "ANA")
+        self.assertEqual(out["samples"][0]["away_player_ids"], [8470001])
+        self.assertEqual(out["samples"][0]["home_player_ids"], [8480001, 8480002])
+        self.assertEqual(out["exact_count_samples"], 0)
+        self.assertFalse(out["units_verified"])
+
+    def test_sample_count_exact_is_not_a_unit_confirmation(self):
+        official = official_game_skaters(boxscore(), GAME)
+        sample = {"status": "sampled", "samples": [{
+            "period": 1, "second": 100, "situation": "1541",
+            "active_player_ids": list(range(8470000, 8470005)) +
+                                 list(range(8480000, 8480004))}]}
+        out = assign_sample_teams(sample, official)
+        self.assertEqual(out["exact_count_samples"], 1)
+        self.assertEqual(out["status"], "team_mapped_sampled")
+        self.assertFalse(out["units_verified"])
+
+    def test_bad_game_id_and_duplicate_player_identity_fail_closed(self):
+        with self.assertRaisesRegex(ValueError, "game ID"):
+            official_game_skaters(boxscore(GAME + 1), GAME)
+        duplicate = boxscore()
+        duplicate["playerByGameStats"]["homeTeam"]["forwards"][0]["playerId"] = 8470000
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            official_game_skaters(duplicate, GAME)
+
+    def test_unknown_shift_player_is_not_assigned_by_surname(self):
+        official = official_game_skaters(boxscore(), GAME)
+        out = assign_sample_teams({"status": "sampled", "samples": [{
+            "period": 1, "second": 10, "situation": "1451",
+            "active_player_ids": [9999999]}]}, official)
+        self.assertEqual(out["samples"][0]["unresolved_player_ids"], [9999999])
+        self.assertEqual(out["exact_count_samples"], 0)
 
     def test_missing_data_fail_closed(self):
         result = investigate_game(GAME, lambda url: b"{}")
