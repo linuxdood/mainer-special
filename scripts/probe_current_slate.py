@@ -129,6 +129,12 @@ def main() -> None:
                       "official_manpower_games_checked": report.get("official_manpower_games_checked"),
                       "official_manpower_sampled_teams": sum(v.get("overlap_status") == "sampled"
                           for v in report.get("official_manpower_event_diagnostics", {}).values()),
+                      "official_manpower_status_by_team": {
+                          team: {"event_state_status": status.get("event_state_status"),
+                                 "manpower_event_count": status.get("manpower_event_count"),
+                                 "overlap_status": status.get("overlap_status"),
+                                 "issues": status.get("issues", [])}
+                          for team, status in report.get("official_manpower_event_diagnostics", {}).items()},
                       "official_shiftchart_available": sum(v.get("status") == "available"
                             for v in report.get("official_shiftchart_diagnostics", {}).values()),
                       "source_error": report.get("issues"),
