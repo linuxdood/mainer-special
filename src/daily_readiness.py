@@ -46,7 +46,41 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
     source_date = snapshot.get("as_of")
     issues = []
     teams = {}
+    game_checks = []
     roster_data = rosters or {}
+    if history_audit is None:
+        issues.append("Independent official player-history audit missing")
+    seen_game_ids = set()
+    seen_clubs = set()
+    for entry in slate.get("games", []):
+        game = entry.get("game") or {}
+        gid = str(game.get("id") or "")
+        away, home = game.get("away"), game.get("home")
+        problems = []
+        if not gid or gid in seen_game_ids:
+            problems.append("missing or duplicate NHL game ID")
+        if not away or not home or away == home:
+            problems.append("invalid participating teams")
+        if away in seen_clubs or home in seen_clubs:
+            problems.append("team appears in multiple slate games")
+        if entry.get("data_status") != "ready":
+            problems.append("matchup data incomplete or stale")
+        if not isinstance(entry.get("player_opportunities"), dict) or not all(
+            team in entry["player_opportunities"] for team in (away, home)
+        ):
+            problems.append("player screening missing for one or both teams")
+        if gid:
+            seen_game_ids.add(gid)
+        seen_clubs.update(team for team in (away, home) if team)
+        if problems:
+            issues.append(f"{away}@{home} ({gid or 'unknown'}): {', '.join(problems)}")
+        game_checks.append({"game_id": gid or None, "away": away, "home": home,
+                            "status": "incomplete" if problems else "structure_verified",
+                            "issues": problems})
+    declared_count = slate.get("games_upcoming")
+    if declared_count is not None and declared_count != len(game_checks):
+        issues.append("Declared upcoming game count does not match slate games")
+
     for game in slate.get("games", []):
         match = game.get("game", {})
         for team in (match.get("away"), match.get("home")):
@@ -69,10 +103,9 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
                     "invalid" if bad_candidates or matched_ratio < 0.5
                     else "verified"
                 )
-            if history_audit is not None:
-                official = (history_audit.get("teams") or {}).get(team, {})
-                if official.get("status") != "official_verified":
-                    issues.append(f"{team}: independent official player-history collection incomplete")
+            official = ((history_audit or {}).get("teams") or {}).get(team, {})
+            if official.get("status") != "official_verified":
+                issues.append(f"{team}: independent official player-history collection incomplete")
             if not source_players:
                 issues.append(f"{team}: no L10 skater histories in source")
             if not candidates:
@@ -140,6 +173,7 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
         "snapshot_as_of": source_date,
         "games": len(slate.get("games", [])),
         "teams": teams,
+        "game_checks": game_checks,
         "lineups_source_dated": lineups_ok,
         "coaching_profiles_present": coaches_ok,
         "issues": issues,
