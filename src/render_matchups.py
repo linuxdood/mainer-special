@@ -935,7 +935,8 @@ if(LIVE_FEED_URL){
    .then(response=>{if(!response.ok)throw Error('Feed HTTP '+response.status);return response.json();})
    .then(payload=>{
     if(!(HOBBY_MODE?hobbyEnvelope(payload):verifiedEnvelope(payload)))
-      throw Error('Missing, stale or date-mismatched briefing');
+      throw Error(HOBBY_MODE?'Missing, stale or date-mismatched hobby briefing':
+                              'Missing, stale or incomplete verification');
     DATA=payload.briefing;
     document.body.classList.remove('feed-unverified');
     selected=0;
