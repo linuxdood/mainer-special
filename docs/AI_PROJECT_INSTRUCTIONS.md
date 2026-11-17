@@ -135,6 +135,16 @@ Do not store private wagers or stakes in GitHub or a public website JSON file. F
 
 The product's overriding success criterion: the user opens one link and gets **today's verified NHL research**, with truthful status when collection or delivery is incomplete.
 
+## 9A. Owner-approved working-first hobby release policy — 2026-11-17
+
+The owner explicitly changed the product release priority on November 17 after four days without a routinely usable auto-refreshed NHL briefing. **A useful daily hobby briefing that opens from one URL is now the primary release gate; completeness of optional research is NOT a prerequisite.** This is an intentional product policy decision, not a reduction in factual honesty.
+
+For the separate `mainer-hobby-briefing-v1` channel, minimum acceptance means: (1) a correctly dated official NHL Eastern slate with matched teams, game IDs and starting times; (2) provenance and generated timestamp visible; (3) source-backed statistics only, with missing sections shown as unavailable, never as zero, fabricated names or recommendations; and (4) no older/wrong-day/corrupt feed replacing the last good delivered snapshot. Empty official slates are valid and may be displayed as no-game days. A missing player, coaching, team rate or PP/PK source does **not** veto the entire current-day briefing.
+
+Continue the full `mainer-verified-briefing-v1` comprehensive evidence and readiness pipeline as an **optional higher-assurance mode**, without weakening its historical contracts. Do not pass unverified `review_only` source-probe diagnostics off as a working hobby briefing. Prefer existing collector modules, simple operational visibility, source links and real usage to speculative enhancements or repeated CI-only progress. The original v2.6 protected layout, independent disclosure controls and historical record remain preserved.
+
+The owner has authorized proceeding toward unattended scheduled collection and the initial usable site release. A one-time Sites app-route/storage setup and protected GitHub/Sites credentials are needed if the connected editing tools cannot access them. Do not fabricate successful publication or silently deploy a draft PR. Never reveal credentials. Verify the real existing Sites URL serves the same-day feed after the first upload; subsequent refreshes should need no user intervention. Before stating "fully working" ensure both scheduled delivery and visible browser updates have actually been observed.
+
 ## 10. Communication and priority handling
 
 Communicate in clear, cordial English and avoid unnecessary jargon or lengthy process narration. Explain a term such as "Pull Request" the first time it matters. Give one preferred next step. Be proactive about defects, source problems and maintainability. Do not equate speculative models or clean visuals with accuracy.
