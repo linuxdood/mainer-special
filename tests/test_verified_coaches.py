@@ -20,7 +20,8 @@ class CoachingLibraryTests(unittest.TestCase):
 
     def test_four_clubs_source_reviewed(self):
         self.assertEqual(set(self.library["teams"]),{"MTL","NYR","VAN","UTA",
-                                                     "LAK","BOS","EDM","FLA"})
+                                                     "LAK","BOS","EDM","FLA",
+                                                     "NYI","BUF","PHI"})
         profiles=coaching_for_slate(
             {"slate_date_eastern":"2026-11-16","games":[
                 {"game":{"away":"MTL","home":"NYR"}},
@@ -32,7 +33,7 @@ class CoachingLibraryTests(unittest.TestCase):
         self.assertTrue(all(v["url"].startswith("https://") for v in profiles["teams"].values()))
 
     def test_new_club_coaching_sources_have_separate_publication_and_review_dates(self):
-        for code in ("LAK", "BOS", "EDM", "FLA"):
+        for code in ("LAK", "BOS", "EDM", "FLA", "NYI", "BUF", "PHI"):
             record = self.library["teams"][code]
             self.assertEqual(record["reviewed_on"], "2026-11-17")
             self.assertLessEqual(record["source_published_on"], record["reviewed_on"])
@@ -44,6 +45,16 @@ class CoachingLibraryTests(unittest.TestCase):
         data = coaching_for_slate(today, self.library)
         self.assertEqual(set(data["teams"]), {"LAK", "BOS", "EDM", "FLA"})
         self.assertEqual(data["reviewed_on"], "2026-11-17")
+
+    def test_recent_coach_review_for_additional_today_clubs(self):
+        slate = {"slate_date_eastern": "2026-11-17", "games": [
+            {"game": {"away": "BUF", "home": "PHI"}},
+            {"game": {"away": "CBJ", "home": "NYI"}}]}
+        self.assertIsNotNone(coach_for_team("NYI", "2026-11-17", self.library))
+        self.assertIsNotNone(coach_for_team("BUF", "2026-11-17", self.library))
+        self.assertIsNotNone(coach_for_team("PHI", "2026-11-17", self.library))
+        self.assertIsNone(coach_for_team("CBJ", "2026-11-17", self.library))
+        self.assertIsNone(coaching_for_slate(slate, self.library))
 
     def test_source_review_expires_without_silent_reuse(self):
         self.assertIsNotNone(coaching_for_slate(self.slate("2026-11-23"),self.library))
