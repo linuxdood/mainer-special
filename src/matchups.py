@@ -14,6 +14,7 @@ from src.deployment import gather as gather_deployment
 from src.situational_toi import gather_situational
 from src.momentum import classify_momentum
 from src.shortlist import shortlist as build_shortlist
+from src.rolling_pressure import build as gather_rolling_pressure
 
 NHL_SCORE="https://api-web.nhle.com/v1/score"
 EASTERN=ZoneInfo("America/Toronto")
@@ -388,6 +389,22 @@ def main():
             for record in usage["players"].values():
                 record.pop("_appearances",None)
     result=build(snapshot,payload,day,now,team_assets=assets,usage_data=usage)
+    # Supplemental official all-situations totals. Fail closed if NHL boxscore
+    # reconciliation cannot confirm a complete 5/10-game window.
+    try:
+        pressure=gather_rolling_pressure(codes,season,day)
+        result["all_situations_pressure_audit"]=pressure["audit"]
+        for entry in result["games"]:
+            away=canonical(entry["game"]["away"])
+            home=canonical(entry["game"]["home"])
+            entry["all_situations_pressure"]={
+                "away":pressure["teams"].get(away),
+                "home":pressure["teams"].get(home),
+                "source":pressure["source"],"as_of":pressure["as_of"]}
+    except Exception as exc:
+        result["all_situations_pressure_audit"]={
+            "status":"unavailable","error":str(exc)[:180]}
+        print("Official all-situations pressure unavailable:",str(exc)[:180])
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     print(json.dumps({"date_et":day,"games_upcoming":result["games_upcoming"],
