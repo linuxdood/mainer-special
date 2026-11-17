@@ -80,6 +80,13 @@ class CoachingLibraryTests(unittest.TestCase):
         self.assertIsNone(coach_for_team("NYR", "2026-11-24", library))
         self.assertIsNone(coaching_for_slate(self.slate("2026-11-24"), library))
 
+    def test_source_cannot_be_published_after_research_review(self):
+        library = copy.deepcopy(self.library)
+        library["teams"]["LAK"]["source_published_on"] = "2026-11-18"
+        self.assertIsNone(coach_for_team("LAK", "2026-11-17", library))
+        library["teams"]["LAK"]["source_published_on"] = "not-a-date"
+        self.assertIsNone(coach_for_team("LAK", "2026-11-17", library))
+
     def test_future_dated_or_broken_profile_fails_closed(self):
         library = copy.deepcopy(self.library)
         library["teams"]["MTL"]["reviewed_on"] = "2026-11-25"
