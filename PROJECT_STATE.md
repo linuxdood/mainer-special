@@ -1,3 +1,13 @@
+## Full-team research coverage diagnostics and partial lineup recovery — November 17, 2026 (development only)
+
+- `src/observed_lineups.py` now validates each side of a two-team source page independently. One team's bad jersey, outdated observed date or unresolved PP/PK unit no longer discards a separately verified opponent. Unresolved teams remain absent from trusted lineup profiles, and the strict publication readiness gate still blocks incomplete data.
+- Observed lineup audit now records `expected_teams`, `verified_teams`, `missing_teams` and per-team failures. Cross-game duplicate team evidence is rejected.
+- New `src/research_coverage.py` emits **non-publishing** per-team diagnostics covering official roster presence, official skater history status, sourced observed lines/PP/PK and the time-bounded source-reviewed coaching library.
+- New offline regression tests check partial lineup recovery and independent per-club source deficiencies. Daily development workflow saves `dist/research_coverage.json` in both success and failure diagnostics, before readiness.
+- **Important limitation:** `data/verified_coaching_library.json` currently covers only MTL, NYR, VAN and UTA, reviewed November 16. It is not full 32-club researched coverage. Historical third-party lineup URLs may no longer provide source text. We did not fabricate additional coach narratives, personnel or deployment.
+- No production merge, Sites publish, staging upload or automatic schedule change. Exact final commit and CI must be verified.
+- **Next:** use the coverage inventory against an actual entire current slate, prioritize source gaps, develop a durable per-club coaching review workflow and a backup independently sourceable observed PP/PK collection path. Only then seek a genuinely ready package for staging.
+
 ## Independent date-scoped NHL scoreboard reconciliation — November 17, 2026 (development only)
 
 - New `src/official_slate_verify.py` **re-fetches the NHL web scoreboard** for the generated Eastern date and compares every regular-season game ID, both teams, exact scheduled UTC starts and game state, with duplicate/missing detection.
