@@ -3,6 +3,14 @@
 **Status:** planning and non-destructive hardening only · **Date:** 2026-11-16  
 **Production branch:** `main` · **development:** `audit/sites-consolidation-v2` · **draft integration request:** [PR #1](https://github.com/linuxdood/mainer-special/pull/1)
 
+## Owner-approved first working hobby release — November 17, 2026
+
+**Immediate priority supersedes the old all-or-nothing release order.** Deliver a usable daily briefing automatically at the existing MAINER SPECIAL Site before further optional PP/PK, coach, and research enhancements. The separate `mainer-hobby-briefing-v1` feed requires only exact NHL slate identity/date, source-backed facts, visible unavailable states, and no older or wrong-day replacement. Preserve `mainer-verified-briefing-v1` as a higher-assurance optional path; its comprehensive gate must not block the hobby feed.
+
+The GitHub development implementation now includes `scripts/build_hobby_briefing.py`, optional existing player/5v5 collector enrichment, `sites/staging/briefing-api.mjs` hobby routes, isolated `0002_hobby_briefing.sql`, date-aware live `src/render_matchups.py --hobby-mode`, `scripts/push_hobby_feed.py`, `scripts/verify_hobby_site.py` and a default-branch-only scheduled `.github/workflows/hobby-daily.yml`. `docs/HOBBY_GO_LIVE.md` covers the necessary **one-time** Sites routing/storage and protected credential setup. Do not blindly merge the entire diverged draft PR into main.
+
+**Launch gating:** (1) publish currently sourced hobby data via a working, authorized Sites endpoint; (2) real readback digest and page verify; (3) enable schedule from the default branch after isolated release integration; (4) verify first unattended run actually updated the same published URL. Then return to advanced source checking, reliability and analytics improvements. Neither an Actions artifact nor a staging editor preview proves the web URL was refreshed.
+
 ## Evidence-led inventory
 
 The development branch is **91 commits ahead and 1 behind** `main` at this review. This is not a simple fast-forward; do not use a blind merge, overwrite `main`, or delete historical artifacts.
