@@ -17,6 +17,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Canonical ChatGPT instructions and project bootstrap | 2026-11-16 | `docs/AI_PROJECT_INSTRUCTIONS.md` added on development branch and linked from README and PROJECT_STATE; latest exact-commit CI must be checked | **Governance only; not published** | Full instructions version-controlled in GitHub; short Project Instructions direct new conversations to fetch and verify the authoritative state |
 
+| Data-driven briefing transport and unpublished shell prototype | 2026-11-17 | Dev-only `src/briefing_feed.py`, optional renderer `--live-feed-url`, strict date/readiness/unit tests; `docs/LIVE_FEED_DELIVERY.md`; exact final SHA/CI must be checked | **No live endpoint or Sites deployment; preview shell only** | Verified read-only JSON package is produced by the dev daily workflow only after completeness gate; Sites `/api/briefing/current` is a planned, unprovisioned path. Historical Nov 16 external lineup refetch is no longer dependable; retained as diagnostic, not proof of present-day coverage |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
