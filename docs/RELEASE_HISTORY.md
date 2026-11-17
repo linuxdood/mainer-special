@@ -35,6 +35,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | November 17 NHL coaching-research expansion (21/22 clubs) | 2026-11-17 | Added 21 independently sourced, article-dated coaching reviews to a 25-club library; provenance validation and regression tests; latest SHA CI to be verified | **Development only: neither staging nor production updated** | CBJ game-day coaching not yet certified due Bowness absence; no proof of complete live player history, lineups or PP/PK observations; full-slate briefing not approved |
 
+| Nov 17 full-slate read-only source probe, 11 games | 2026-11-17 | Current official scoreboard + NHL rosters/last-game evidence + daily.hockey observations: 12/22 clubs pass limited per-team source probe, ten have missing/ambiguous PP/PK or L4 rows. [Code CI #44140521996](https://github.com/linuxdood/mainer-special/actions/runs/44140521996) passed, artifact ID 14354431571. CBJ Don Granato reported acting, game-day bench unconfirmed. | **Diagnostic-only; no staging ingest, no production change** | Not a full-slate approved briefing; player L10/L5 official history and all readiness gates were not run end-to-end on this slate; keep last-good briefing. |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
