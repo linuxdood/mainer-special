@@ -267,8 +267,14 @@ header h1{font-size:23px}
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
 const LIVE_FEED_URL=__LIVE_FEED_URL__;
+const HOBBY_MODE=__HOBBY_MODE__;
 const COVERAGE_REVIEW=__COVERAGE_REVIEW__;
 let DATA=JSON.parse(document.getElementById('snapshot').textContent);
+if(DATA.hobby_release===true){
+ const banner=document.getElementById('review-only-warning');
+ banner.hidden=false;
+ banner.textContent='HOBBY BRIEFING · Official NHL schedule and only source-backed statistics. Some player, 5v5 and PP/PK research may be incomplete. Missing figures are not zeros or predictions.';
+}
 if(DATA.review_only===true){
  const banner=document.getElementById('review-only-warning');
  banner.hidden=false;
@@ -869,6 +875,28 @@ if(LIVE_FEED_URL){
   const part=name=>fields.find(x=>x.type===name)?.value||'';
   return part('year')+'-'+part('month')+'-'+part('day');
  };
+ const hobbyEnvelope=payload=>{
+  if(!payload||payload.schema_version!=='mainer-hobby-briefing-v1'||
+     payload.slate_date_eastern!==etDate())return false;
+  const doc=payload.briefing;
+  if(!doc||doc.schema_version!=='mainer-matchups-v1'||
+     doc.slate_date_eastern!==payload.slate_date_eastern||
+     doc.generated_at_utc!==payload.generated_at_utc||
+     doc.hobby_release!==true||!Array.isArray(doc.games)||
+     doc.games_upcoming!==doc.games.length)return false;
+  const stamp=Date.parse(doc.generated_at_utc),now=Date.now();
+  if(!Number.isFinite(stamp)||stamp>now+300000||now-stamp>36*3600000)return false;
+  const seen=new Set();
+  for(const x of doc.games){
+   const g=x.game||{};
+   if(!g.id||seen.has(String(g.id))||!g.away||!g.home||g.away===g.home||
+      !g.start_utc||!Number.isFinite(Date.parse(g.start_utc))||
+      !x.player_opportunities||!Array.isArray(x.player_opportunities[g.away])||
+      !Array.isArray(x.player_opportunities[g.home]))return false;
+   seen.add(String(g.id));
+  }
+  return true;
+ };
  const verifiedEnvelope=payload=>{
   if(!payload||payload.schema_version!=='mainer-verified-briefing-v1')return false;
   const fresh=payload.slate_date_eastern===etDate();
@@ -906,7 +934,8 @@ if(LIVE_FEED_URL){
   fetch(LIVE_FEED_URL,{cache:'no-store',mode:'cors'})
    .then(response=>{if(!response.ok)throw Error('Feed HTTP '+response.status);return response.json();})
    .then(payload=>{
-    if(!verifiedEnvelope(payload))throw Error('Missing, stale or incomplete verification');
+    if(!(HOBBY_MODE?hobbyEnvelope(payload):verifiedEnvelope(payload)))
+      throw Error('Missing, stale or date-mismatched briefing');
     DATA=payload.briefing;
     document.body.classList.remove('feed-unverified');
     selected=0;
@@ -920,8 +949,12 @@ if(LIVE_FEED_URL){
      ' screened players · Source through '+esc(DATA.data_snapshot_as_of)+'</span>';
     $('snapshot').textContent=JSON.stringify(DATA);
     render();
-    status('Verified NHL briefing loaded for '+DATA.slate_date_eastern+
-     ' ET · Data generated '+DATA.generated_at_utc+'. This confirms the feed loaded, not that other visitors or deployments refreshed.');
+    if(HOBBY_MODE){
+     const banner=$('review-only-warning');banner.hidden=false;
+     banner.textContent='HOBBY BRIEFING · Official NHL slate; available player and team statistics reflect sourced history. Unavailable analysis is not zero or a prediction.';
+    }
+    status((HOBBY_MODE?'Hobby research':'Verified NHL briefing')+' loaded for '+DATA.slate_date_eastern+
+     ' ET · Generated '+DATA.generated_at_utc+'.');
    }).catch(error=>{
     status('Unable to load a verified briefing for '+etDate()+
      ' ET ('+String(error.message||'feed unavailable')+
@@ -948,7 +981,7 @@ def eligible_coverage(data, coverage):
     return coverage
 
 
-def render(data, live_feed_url=None, coverage_review=None):
+def render(data, live_feed_url=None, coverage_review=None, hobby_mode=False):
     if data.get("schema_version")!="mainer-matchups-v1":
         raise ValueError("Invalid matchup schema")
     serialized=json.dumps(data,separators=(",",":"),ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
@@ -967,14 +1000,15 @@ def render(data, live_feed_url=None, coverage_review=None):
                      .replace("&", "\\u0026")) if coverage else "null"
     live_url=json.dumps(live_feed_url,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026") if live_feed_url else "null"
     return (HTML.replace("__MATCHUP_DATA__",serialized).replace("__SOURCE_REVISION__",revision[:12])
-            .replace("__LIVE_FEED_URL__",live_url).replace("__COVERAGE_REVIEW__",coverage_json)
+            .replace("__LIVE_FEED_URL__",live_url).replace("__HOBBY_MODE__","true" if hobby_mode else "false").replace("__COVERAGE_REVIEW__",coverage_json)
             .replace("__BODY_CLASS__","feed-unverified" if live_feed_url else ""))
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",default="data/matchups.json")
     p.add_argument("--output",default="dist/Mainer_Special_Matchups.html")
     p.add_argument("--backtest",default="data/backtest_results.json")
-    p.add_argument("--live-feed-url",help="Same-origin /path or HTTPS verified briefing JSON; prototype only")
+    p.add_argument("--live-feed-url",help="Same-origin /path or HTTPS briefing JSON")
+    p.add_argument("--hobby-mode",action="store_true",help="Accept date-scoped hobby feed (opt-in); keep advanced verified mode intact")
     p.add_argument("--coverage-report", help="Optional date/game-matched source review JSON; offline QA only")
     args=p.parse_args()
     if args.live_feed_url:
@@ -1003,7 +1037,7 @@ def main():
             data["coaching_profiles"]=profiles
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     coverage=json.loads(Path(args.coverage_report).read_text(encoding="utf-8")) if args.coverage_report else None
-    dest.write_text(render(data,live_feed_url=args.live_feed_url,coverage_review=coverage),encoding="utf8")
+    dest.write_text(render(data,live_feed_url=args.live_feed_url,coverage_review=coverage,hobby_mode=args.hobby_mode),encoding="utf8")
     print(f"Offline matchup screen generated: {dest} ({dest.stat().st_size:,} bytes)")
 if __name__=="__main__":
     main()
