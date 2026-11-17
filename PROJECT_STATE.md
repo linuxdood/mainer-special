@@ -79,6 +79,20 @@ No unsupported coach/system assertions, bookmaker value/odds, lineups, starting 
 - **Not yet deployed**: this is all on the development branch. The exact CI result of the latest head and actual production/Sites deployment must be independently checked before release.
 - **Next implementation gate:** reconcile the diverged branches, run the full data pipeline on a staging merge candidate, resolve no-game slate handling and schedule reliability, and separately verify an unattended Sites data delivery mechanism. Notifications must reflect a **verified page refresh**, not simply an Actions green check.
 
+## Data-driven Sites delivery prototype — development only (2026-11-17)
+
+**User authorized next-phase development**, not a production merge, live Sites publication, external hosting or unattended scheduled publishing. On November 17 the user reported the actual existing Site was still on an **older November 15 briefing without v2.6 collapsible sections**; this is user observation, not proof of GitHub deployment version.
+
+- `src/briefing_feed.py` and tests add a fail-closed `mainer-verified-briefing-v1` read-only JSON transport, only emitted after `daily_readiness --require-complete`. It checks slate date, source date, game readiness, game/team coverage and pregame cutoff, and optionally carries the prospective backtest.
+- The `src/render_matchups.py` v2.6 UI now has **optional** `--live-feed-url` support for a separately hosted HTTPS or same-origin JSON feed. The default offline self-contained dashboard stays intact. In live mode, old embedded research panels are hidden until a same-day Eastern verified package passes browser checks. Missing/stale/invalid feed shows a clear warning, not yesterday's research as fresh.
+- `.github/workflows/daily-data.yml` packages `dist/verified_briefing.json` after its strict audit, but **does not deploy it**. PR CI generates `Mainer_Special_Live_Feed_Prototype.html`, pointing at the **unprovisioned** route `/api/briefing/current`. This is a QA prototype, not a functioning website update.
+- `docs/LIVE_FEED_DELIVERY.md` documents endpoint security/privacy, Sites compatibility checks, independent page verification, failure behavior, alternative hosting options and the next integration gate.
+- **New regression issue discovered:** the old PR preview re-ran matchup discovery for the live November 17 slate while carrying four frozen November 16 rosters; now corrected with `scripts/rescreen_frozen_preview.py`. Older third-party daily.hockey Nov 16 preview pages no longer expose the former lineup section, so their external historical refetch is a **nonblocking diagnostic**; offline tests remain strict. No source-reconciliation success is claimed for today's November 17 full slate.
+- **Blocking dependency:** no connected Sites publication/storage administration is available in this development context, and no working endpoint exists yet. Verify whether the existing ChatGPT Site can host/update a same-origin, access-controlled data resource, or obtain approval for another hosting mechanism. Never embed private GitHub tokens or wager data in client HTML.
+- **Further data blocker:** the verified source library/research needs expansion beyond the four November 16 clubs before the 22-club November 17 slate is complete. No fabricated coaching or PP/PK units.
+
+**Next:** confirm a real Sites storage/update route and authorize staging-only delivery; in parallel extend current slate independent sources. Do not describe the user-facing daily briefing as automated until a verified live page updates without manual HTML publication.
+
 ## Next authorized objective — confirmed handoff, 2026-11-16
 
 **Next engineering phase: safe production integration and automatic daily site refresh.** The UI/feature work has passed user visual review; do not rebuild the approved dashboard.
