@@ -39,6 +39,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | PP/PK source gap classification, year-rollover and acting-coach readiness hardening | 2026-11-17 | Diagnostic per-team missing-unit vs identity mismatch issue types, triple duplicate club exclusion, Dec–Jan source-date cutoff test; strict readiness rejects unconfirmed acting game-day bench. Full exact-SHA CI pending at documentation commit | **Development only; no staging ingest or production Sites change** | Existing 12/22 count belongs to prior limited live probe, not a completed live briefing; unknown source personnel still unverified |
 
+| Official NHL shiftchart source fallback feasibility (Nov 17) | 2026-11-17 | Read-only `src/official_shiftcharts.py` cross-checks exact game IDs, shift IDs and NHL player IDs. [CI #44142994910](https://github.com/linuxdood/mainer-special/actions/runs/44142994910) passed; 9 unique prior games provided official shifts for 10 unresolved clubs | **Development diagnostics only; no staging/prod updates** | 12/22 limited source coverage unchanged; shift data alone cannot verify PP1/PP2/PK1/PK2 membership or manpower; final docs-head CI must be confirmed |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
