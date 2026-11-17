@@ -1,0 +1,61 @@
+# MAINER SPECIAL — Data-driven website delivery prototype
+
+**Status:** Unpublished development prototype, 2026-11-17 · **User goal:** open one link each morning and see today's independently verified NHL research.
+
+## What changed (no deployment)
+
+- **Read-only feed package:** `src/briefing_feed.py` exports `mainer-verified-briefing-v1` with the full briefing, slate date, generation time and a validated readiness summary; it refuses stale/incomplete/contradictory records.
+- **Approved v2.6 renderer preserved:** `src/render_matchups.py` has a separate optional `--live-feed-url` mode. Its default remains fully offline, source-embedded HTML for reproducible visual QA and recovery.
+- **Live shell:** explicit same-origin `/api/briefing/current` or allowed `https://` read-only JSON URL (no credentials in HTML) is requested on page open with `fetch(..., {cache:'no-store'})`. The shell verifies the envelope, readiness, same-day Eastern slate, generation time and team/game coverage before replacing its in-memory data and rerendering the original interactive UI.
+- **Fail-closed interface:** In live mode, embedded historical research is hidden until the current validated feed is loaded. When the endpoint is absent, unreachable, incomplete, malformed or stale, a clear warning displays and the old research is **not** presented as today's briefing. Offline mode remains unchanged.
+- **Development artifacts:** PR regression uploads `Mainer_Special_Live_Feed_Prototype.html` separately from `Mainer_Special_Matchups.html`. The first points to a **planned endpoint that does not exist yet**. A warning is expected until the route is provisioned; it is not a functioning daily Sites refresh.
+- **Daily data workflow:** after its existing strict `daily_readiness --require-complete` gate, it also builds `dist/verified_briefing.json` as a downloadable artifact. This does **not** upload the artifact to the Sites website or create a public API.
+- **Historical QA:** Historical November 16 screenshots must be tested against their original slate and pregame cutoff; rerunning current-date game discovery while using November 16 roster fixtures mixes dates. The archived daily.hockey lines pages are not reliable forever. Current source compatibility must be evaluated separately from reproducible offline baseline tests.
+
+## The missing hosting decision
+
+The existing ChatGPT Sites project is user-managed and not accessible via a publishing/hosting connector in this GitHub development conversation. GitHub Actions artifacts are temporary and are **not** browser-fetchable permanent feeds. A static page hosted on Sites cannot fetch a private GitHub repository directly without an authorization service; embedding a GitHub token in client JavaScript is prohibited.
+
+**Preferred architecture:** a first-party, same-origin, access-controlled Sites data resource serving a JSON response at `/api/briefing/current` (or equivalent documented route) with independent write/update capability. The website must return the latest **successfully verified** briefing without republishing the entire UI. Confirm actual Sites support before choosing this route; it is not proven.
+
+**Alternative if Sites cannot receive background updates:** host a standalone application / verified JSON endpoint under an approved hosting account, then connect or redirect the existing link only after the user approves migration, privacy/attribution review and visual equivalence testing. Do not claim this is already configured.
+
+Required future host behavior:
+1. Receive the transport JSON only after independent verification, without accepting a bad/incomplete run.
+2. Commit/update a last-good record atomically, preserve previous versions and timestamp, and restrict writing to an authorized job.
+3. Serve current record over HTTPS to the browser; if cross-origin, allow CORS for the approved Sites origin, not unrestricted private operations. Never put secrets into HTML.
+4. Check page-visible slate date and source revision separately from GitHub Actions. A green collection run is not proof of delivery.
+5. Expose readable status when there is no NHL slate, data is late, or a source is temporarily unavailable.
+6. Only after end-to-end success, optionally notify via Telegram/email that the **site itself** is refreshed.
+
+## Commands (development only)
+
+```bash
+# After the verified daily collector has produced all inputs:
+python -m src.briefing_feed \
+  --slate data/matchups.json \
+  --readiness data/daily_readiness.json \
+  --backtest data/backtest_results.json \
+  --output dist/verified_briefing.json
+
+# Generate a preview shell expecting a same-origin endpoint, NOT yet created:
+python -m src.render_matchups \
+  --input data/matchups.json \
+  --backtest data/backtest_results.json \
+  --live-feed-url /api/briefing/current \
+  --output dist/Mainer_Special_Live_Feed_Prototype.html
+
+python -m unittest discover -s tests -v
+node scripts/smoke_matchups.cjs dist/Mainer_Special_Live_Feed_Prototype.html
+```
+
+## Known release blockers and next decisions
+
+- New live feed needs a verified hosting/storage implementation and actual Sites endpoint support.
+- Data pipeline still needs daily-scale, all-teams verification and source maintenance. The current coaching library covers only the previously reviewed clubs; historical daily.hockey lineup pages may become unavailable. Do not fabricate missing lineups or claim a complete slate.
+- New full-slate readiness must be evaluated separately from frozen historical PR smoke fixtures.
+- No-game days, late first collection, DST, player-team roster changes, source API outages, pregame data cutoffs and duplicate/partial updates require explicit automated behavior.
+- Security and information licensing must be checked before exposing research data outside private Sites.
+- Website user-approval, production merge and recurring publishing remain prohibited until separately authorized.
+
+**Next actionable engineering milestone:** verify whether the existing ChatGPT Sites can expose/update a same-origin, private JSON resource without manually republishing HTML; implement a staged delivery adapter only after confirming the mechanism. In parallel, repair fresh-slate roster/coaching/lineup coverage so the independent daily readiness check can actually pass.
