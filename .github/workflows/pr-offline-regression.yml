@@ -30,11 +30,15 @@ jobs:
       - name: Render enriched historical matchup preview
         run: |
           python -m src.render_matchups --input dist/pr_preview_matchups.json --backtest data/backtest_results.json --output dist/Mainer_Special_Matchups.html
+      - name: Render opt-in data-driven shell (endpoint intentionally not provisioned)
+        run: python -m src.render_matchups --input dist/pr_preview_matchups.json --backtest data/backtest_results.json --live-feed-url /api/briefing/current --output dist/Mainer_Special_Live_Feed_Prototype.html
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Generated dashboard JavaScript and feature regression
         run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Matchups.html
+      - name: Validate data-driven shell JavaScript and protected layout
+        run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Live_Feed_Prototype.html
       - name: Live official skater history verification for preview slate
         run: |
           python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
@@ -127,5 +131,6 @@ jobs:
           name: mainer-pr-regression-preview
           path: |
             dist/Mainer_Special_Matchups.html
+            dist/Mainer_Special_Live_Feed_Prototype.html
             dist/official_player_audit.json
           retention-days: 7
