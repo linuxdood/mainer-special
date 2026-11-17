@@ -45,7 +45,7 @@ class EmbeddedCoverageTests(unittest.TestCase):
         self.assertIn('id="lineups"', raw)
         self.assertIn('id="contextual-matchup-lens"', raw)
         self.assertEqual(len(item["games"]), 1)
-        self.assertNotIn("ready_for_auto_publish", raw)
+        self.assertIn('"publication_ready":false', raw)
 
     def test_mismatched_date_drops_overlay_instead_of_reusing_stale_source(self):
         item = slate()
