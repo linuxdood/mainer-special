@@ -25,6 +25,7 @@ def coverage(slate: dict, history: dict, lineup_audit: dict,
     lineups = (slate.get("lineup_profiles") or {}).get("teams") or {}
     observed = set(lineups)
     lineup_errors = (lineup_audit or {}).get("issues") or {}
+    lineup_issue_types = (lineup_audit or {}).get("issue_types") or {}
     official_history = (history or {}).get("teams") or {}
     roster_set = set(official_rosters or {})
     reports = {}
@@ -45,6 +46,7 @@ def coverage(slate: dict, history: dict, lineup_audit: dict,
             "official_roster_present": code in roster_set,
             "observed_lineup_present": code in observed,
             "observed_lineup_error": lineup_errors.get(code),
+            "observed_lineup_issue_type": lineup_issue_types.get(code),
             "coaching_review_present": code in coach_teams,
         }
     return {
