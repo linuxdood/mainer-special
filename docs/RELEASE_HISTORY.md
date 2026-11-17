@@ -31,6 +31,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Incremental source-reviewed coach dates and verified PP/PK observation cutoff | 2026-11-17 | Coaching per-team `reviewed_on` overrides library date, time-bounded checks in readiness; observed prior-game units must match official last-game date; additional offline tests; exact CI evidence to follow | **Development-only; no Sites changes** | Four source-reviewed coaching clubs still in library; no new identities invented, full current-slate data not claimed |
 
+| Live-slate coaching library expansion (7 clubs) | 2026-11-17 | NHL/club source-reviewed articles for LAK, BOS, EDM, FLA, NYI, BUF, PHI; individual reviewed and published dates; regression added for provenance; exact final CI to be checked | **Development only; no Sites deployment** | 7/22 participating clubs have dated coaching profiles; CBJ game-day bench uncertain; full slate not yet ready |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
