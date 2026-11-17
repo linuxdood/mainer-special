@@ -905,12 +905,15 @@ def main():
     p.add_argument("--input",default="data/matchups.json")
     p.add_argument("--output",default="dist/Mainer_Special_Matchups.html")
     p.add_argument("--backtest",default="data/backtest_results.json")
-    p.add_argument("--live-feed-url",help="HTTPS URL to separately hosted verified briefing JSON; preview only")
+    p.add_argument("--live-feed-url",help="Same-origin /path or HTTPS verified briefing JSON; prototype only")
     args=p.parse_args()
     if args.live_feed_url:
         url=urlsplit(args.live_feed_url)
-        if url.scheme!="https" or not url.netloc or url.username or url.password or url.fragment:
-            p.error("--live-feed-url requires an HTTPS endpoint without credentials or fragment")
+        same_origin=(not url.scheme and not url.netloc and url.path.startswith("/")
+                     and not args.live_feed_url.startswith("//"))
+        external=(url.scheme=="https" and bool(url.netloc))
+        if not (same_origin or external) or url.username or url.password or url.fragment:
+            p.error("--live-feed-url requires a same-origin /path or HTTPS URL, without credentials or fragment")
     data=json.loads(Path(args.input).read_text(encoding="utf-8"))
     backtest_path=Path(args.backtest)
     if backtest_path.exists():
