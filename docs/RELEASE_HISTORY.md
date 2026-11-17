@@ -27,6 +27,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Independent NHL date-scoreboard reconciliation gate | 2026-11-17 | `src/official_slate_verify.py`, `tests/test_official_slate_verify.py`, required in dev daily workflow and readiness; exact final SHA/CI to be rechecked | **Development only; no Sites or production change** | Re-fetches same NHL-operated source separately, verifies all official game IDs/teams/UTC starts/state, blocks started/missing fixtures; `verified_empty` distinguishes no-game slate but remains non-publishable; live full-slate source completion not established |
 
+| Full-team research coverage diagnostics and per-side lineup recovery | 2026-11-17 | New `src/research_coverage.py` and tests; `src/observed_lineups.py` keeps separately verified team observation if opponent fails; daily workflow stores gap report; exact final CI pending | **Development-only; no staging delivery or publication** | Verified sides remain traceable, unresolved clubs stay unverified, coaching library only 4 clubs; full current NHL slate still unverified |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
