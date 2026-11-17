@@ -151,13 +151,13 @@ No inferred PP1/PP2/PK1/PK2 units or player opportunities are shown.</div>
 source-linked third-party lineup observations. Source availability does not equal complete
 statistical readiness. Unpublished GitHub Actions preview; no changes to the approved v2.6 interface.</footer>
 </main><script>
-for(const b of document.querySelectorAll('[data-filter]')) b.addEventListener('click',()=>{
+for(const b of document.querySelectorAll('[data-filter]')) b.addEventListener('click',()=>{{
  const state=b.dataset.filter;
  for(const control of document.querySelectorAll('[data-filter]'))
     control.setAttribute('aria-pressed', String(control===b));
  for(const card of document.querySelectorAll('.game'))
     card.hidden=state!=='all'&&card.dataset.state!==state;
-});
+}});
 </script></body></html>"""
 
 
