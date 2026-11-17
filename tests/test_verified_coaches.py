@@ -60,7 +60,10 @@ class CoachingLibraryTests(unittest.TestCase):
         cbj = coach_for_team("CBJ", "2026-11-17", self.library)
         self.assertEqual(cbj["role_status"], "acting_reported")
         self.assertEqual(cbj["game_day_bench_status"], "unconfirmed")
-        self.assertIsNone(coaching_for_slate(slate, self.library))
+        profile = coaching_for_slate(slate, self.library)
+        self.assertIsNotNone(profile)
+        self.assertEqual(profile["teams"]["CBJ"]["role_status"], "acting_reported")
+        self.assertEqual(profile["teams"]["CBJ"]["game_day_bench_status"], "unconfirmed")
 
     def test_source_review_expires_without_silent_reuse(self):
         self.assertIsNotNone(coaching_for_slate(self.slate("2026-11-23"),self.library))
