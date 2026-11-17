@@ -1,7 +1,7 @@
 """Offline source-layout and lineup provenance tests."""
 import unittest
 
-from src.observed_lineups import parse_game, parse_game_partial, collect, roster_map
+from src.observed_lineups import parse_game, parse_game_partial, collect, roster_map, observed_day, source_issue_type
 
 
 def roster(prefix):
@@ -78,6 +78,35 @@ class ObservedLineupsTests(unittest.TestCase):
         self.assertEqual(report["missing_teams"], ["MTL"])
         self.assertEqual(report["verified_teams"], ["NYR"])
         self.assertIn("MTL", report["issues"])
+        self.assertEqual(report["issue_types"]["MTL"], "official_roster_identity_unverified")
+
+    def test_year_transition_and_stale_source_are_explicit(self):
+        self.assertEqual(observed_day("Tue, Dec 30 at BOS", "2027-01-02"),
+                         "2026-12-30")
+        with self.assertRaisesRegex(ValueError, "too old"):
+            observed_day("Thu, Nov 12 at BOS", "2026-12-30")
+        with self.assertRaisesRegex(ValueError, "not prior"):
+            observed_day("Thu, Nov 19 vs ANA", "2026-11-17")
+
+    def test_source_issue_types_distinguish_absence_from_identity_mismatch(self):
+        self.assertEqual(source_issue_type("ValueError: PP2: observation row missing"),
+                         "special_team_unit_not_observed")
+        self.assertEqual(source_issue_type("ValueError: PP1: unresolved surname/role Tkachuk/L"),
+                         "official_last_game_player_identity_unresolved")
+        self.assertEqual(source_issue_type("ValueError: Missing L4 5v5 source row"),
+                         "missing_observed_5v5_line")
+        self.assertEqual(source_issue_type("ValueError: PK1: expected 4 explicit player/position roles"),
+                         "penalty_kill_skater_count_unverified")
+
+    def test_repeat_team_can_never_be_readded_after_conflict(self):
+        match = {"slate_date_eastern": "2026-11-16",
+                 "games": [{"game": self.game} for _ in range(3)]}
+        result, audit = collect(match, self.rosters, getter=lambda _: page())
+        self.assertNotIn("MTL", result["teams"])
+        self.assertNotIn("NYR", result["teams"])
+        self.assertIn("MTL", audit["issues"])
+        self.assertIn("NYR", audit["issues"])
+        self.assertEqual(audit["team_count"], 0)
 
     def test_wrong_date_and_future_observation_rejected(self):
         with self.assertRaises(ValueError):
