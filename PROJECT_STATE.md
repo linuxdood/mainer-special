@@ -1,3 +1,10 @@
+## November 17 — observed Lineups restored in a real hobby release candidate (not live v7 yet)
+
+- **Verified first passing code regression:** [PR Offline Regression #44186647057](https://github.com/linuxdood/mainer-special/actions/runs/44186647057), exact code commit `d055d8ba803d4a8180b6b202ca4ca9b5b2d7a72f` SUCCESS. Extracted artifact `mainer-hobby-usable-briefing` ID **14375920001** and directly inspected `hobby_briefing.json`: **Nov 17, 11 games, 12 teams with dated observed lineups**, and 263 historical player screening records. Source collector verified 22/22 current rosters; remaining 10 clubs lacked fully observed or unambiguous units. Existing source attribution, centered team-column rendering and observed-vs-confirmed caveats remain. Smoke now accepts one sourced side without inventing missing other team.
+- New packaged files: `hobby_briefing.json`, `Mainer_Special_Hobby_Briefing.html`, `Mainer_Special_Hobby_Live_Shell.html`. These files have **not** been ingested into the current Sites v7 yet. The one-time live route exists per Sites report; upload new JSON via existing authorized Sites ingestion without replacing v2.6 UI, then confirm exact digest/date readback to show lines.
+- Next operational priority is enabling unattended GitHub schedule: selective release from main (not blind merge), protected secrets and host variable setup, manual workflow POST/GET verification, first unattended run confirmation. Scoped `release/hobby-autorefresh-2026-11-17` remains INCOMPLETE and MUST NOT be merged in present state.
+- Final governance documentation HEAD CI may differ from code CI; verify it before public release claim.
+
 ## November 17 — live v7 acknowledged; restore missing lineup data before enhancements
 
 - User confirms **the existing MAINER SPECIAL Sites version 7 is live**, but sees missing Lineups and other data. Previous Sites result reported real Nov 17 11-game D1 ingest/readback with exact SHA-256; browser visual completeness is user-reported separately. Version 4 remains Sites rollback reference.
