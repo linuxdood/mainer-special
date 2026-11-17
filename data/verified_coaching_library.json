@@ -243,6 +243,18 @@
       "url": "https://www.nhl.com/sharks/news/nashville-predators-san-jose-sharks-game-recap-november-15-2026-x4549",
       "source_published_on": "2026-11-16",
       "reviewed_on": "2026-11-17"
+    },
+    "CBJ": {
+      "name": "Don Granato (acting; Rick Bowness absent)",
+      "style": "Interim bench leadership with coordination of coaching preparation",
+      "commentary": "On November 16, NHL reporting identified assistant Don Granato as acting coach during Rick Bowness's health-related absence. Granato described working closely with Bowness on practice and video preparation. Bowness's exact return to the bench remained unconfirmed; this is not confirmation of who ultimately led the November 17 game.",
+      "implication": "Preserve acting-coach uncertainty and do not attribute an established game-day scheme or deployment to either coach without direct pregame evidence.",
+      "source_title": "NHL: Bowness planning on return during road trip (Nov 16, 2026)",
+      "url": "https://www.nhl.com/news/columbus-blue-jackets-coach-rick-bowness-planning-to-return-during-road-trip",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17",
+      "role_status": "acting_reported",
+      "game_day_bench_status": "unconfirmed"
     }
   }
 }
