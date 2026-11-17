@@ -23,7 +23,7 @@ class CoachingLibraryTests(unittest.TestCase):
                                                      "LAK","BOS","EDM","FLA",
                                                      "NYI","BUF","PHI","OTT","WPG","WSH","TBL",
                                                      "TOR","CHI","NSH","MIN",
-                                                     "ANA","STL","DAL","VGK","CGY","SJS"})
+                                                     "ANA","STL","DAL","VGK","CGY","SJS","CBJ"})
         profiles=coaching_for_slate(
             {"slate_date_eastern":"2026-11-16","games":[
                 {"game":{"away":"MTL","home":"NYR"}},
@@ -37,7 +37,7 @@ class CoachingLibraryTests(unittest.TestCase):
     def test_new_club_coaching_sources_have_separate_publication_and_review_dates(self):
         for code in ("LAK", "BOS", "EDM", "FLA", "NYI", "BUF", "PHI",
                      "OTT", "WPG", "WSH", "TBL", "TOR", "CHI", "NSH", "MIN",
-                     "ANA", "STL", "DAL", "VGK", "CGY", "SJS"):
+                     "ANA", "STL", "DAL", "VGK", "CGY", "SJS", "CBJ"):
             record = self.library["teams"][code]
             self.assertEqual(record["reviewed_on"], "2026-11-17")
             self.assertLessEqual(record["source_published_on"], record["reviewed_on"])
@@ -57,7 +57,9 @@ class CoachingLibraryTests(unittest.TestCase):
         self.assertIsNotNone(coach_for_team("NYI", "2026-11-17", self.library))
         self.assertIsNotNone(coach_for_team("BUF", "2026-11-17", self.library))
         self.assertIsNotNone(coach_for_team("PHI", "2026-11-17", self.library))
-        self.assertIsNone(coach_for_team("CBJ", "2026-11-17", self.library))
+        cbj = coach_for_team("CBJ", "2026-11-17", self.library)
+        self.assertEqual(cbj["role_status"], "acting_reported")
+        self.assertEqual(cbj["game_day_bench_status"], "unconfirmed")
         self.assertIsNone(coaching_for_slate(slate, self.library))
 
     def test_source_review_expires_without_silent_reuse(self):
