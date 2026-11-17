@@ -43,6 +43,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | NHL gamecenter event-state + official shift overlap diagnostic | 2026-11-17 | Added `src/official_manpower_events.py` and offline tests for exact game, regulation 5v4/4v5 snapshots, period clocks and shift intersections; read-only current-slate diagnostic pipeline. Exact final SHA CI must be confirmed. | **Development-only; no staging or live change** | Event snapshots do not prove continuous PP/PK deployment, player-team assignment, unit composition or PP1/PP2/PK1/PK2 rank; full slate remains unapproved |
 
+| NHL official gamecenter manpower-event / shift-time source probe | 2026-11-17 | `src/official_manpower_events.py` and tests: official gamecenter 5v4/4v5 regulation play snapshots reconciled to official shift-time sample, invalid shift rows excluded and reported; [CI #44145849488](https://github.com/linuxdood/mainer-special/actions/runs/44145849488) passed, 10/10 previously unresolved clubs had **partial event samples**. | **Development-only diagnostic; no staging / Sites change** | Source-complete clubs still 12/22; partial snapshots are not verified PP/PK units and cannot satisfy full readiness |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
