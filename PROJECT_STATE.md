@@ -1,3 +1,11 @@
+## November 17 — NHL event-manpower and shift intersection diagnostics (development only)
+
+- Added `src/official_manpower_events.py`: parses the *official* NHL gamecenter `/v1/gamecenter/{game_id}/play-by-play` feed, verifies exact game ID and individual regulation play event clocks, accepts only manpower snapshot situation codes `1541` and `1451` (5v4, 4v5 with goalies) and intersects event instants with independently retrieved NHL shift intervals. It deliberately does **not** infer continuous game-state intervals, individual PP/PK TOI, stable same-team five/four-player combinations, or PP1/PP2/PK1/PK2 unit rank. Individual event shift overlaps are exploratory evidence only.
+- New deterministic `tests/test_official_manpower_events.py`: rejects wrong game IDs, malformed clocks, invalid shift intervals, empty/invalid sources and false positive unit completeness; supports multiple teams sharing one previous official game without duplicate fetches.
+- `scripts/probe_current_slate.py` now adds official manpower-event diagnostics for the **previously unresolved** observed PP/PK clubs. Probe remains read-only with `publication_ready=false` and no lineup mutating path. Existing **12/22** coverage baseline only changes upon fresh source proof and a new fully independent readiness run.
+- This is not the same as verified special-teams units. Next engineering step is exact team assignment of official NHL player IDs (from the previous completed game's official boxscore), validated chronological manpower intervals and overlap clustering with rigorously justified PP1/PP2 rank or an explicit `unverified` status. Do not relax missing source policy, do not publish, merge or ingest staging unless full release gate passes.
+- GitHub PR regression run must be verified for the exact final doc HEAD; no Sites deployment was attempted.
+
 ## November 17 official NHL shiftchart fallback feasibility — development only
 
 - New `src/official_shiftcharts.py` queries the NHL stats endpoint `https://api.nhle.com/stats/rest/en/shiftcharts?cayenneExp=gameId=...` for each **independently verified previous completed game ID** associated with unresolved observed PP/PK evidence. Checks response shape, exact game ID, stable player IDs, repeated shift IDs and empty data; source errors are isolated per game. Read-only, no publishing or lineup mutation.
