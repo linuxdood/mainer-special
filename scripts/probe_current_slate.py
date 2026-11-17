@@ -129,11 +129,21 @@ def main() -> None:
                       "official_manpower_games_checked": report.get("official_manpower_games_checked"),
                       "official_manpower_sampled_teams": sum(v.get("overlap_status") in ("sampled", "sampled_partial")
                           for v in report.get("official_manpower_event_diagnostics", {}).values()),
+                      "official_team_mapped_samples": sum(v.get("team_mapped_samples", 0)
+                          for v in {str(x.get("game_id")): x for x in
+                                  report.get("official_manpower_event_diagnostics", {}).values()}.values()),
+                      "official_exact_instantaneous_count_samples": sum(
+                          v.get("exact_instantaneous_count_samples", 0)
+                          for v in {str(x.get("game_id")): x for x in
+                                  report.get("official_manpower_event_diagnostics", {}).values()}.values()),
                       "official_manpower_status_by_team": {
                           team: {"event_state_status": status.get("event_state_status"),
                                  "manpower_event_count": status.get("manpower_event_count"),
                                  "overlap_status": status.get("overlap_status"),
                                  "excluded_shift_rows": status.get("excluded_shift_rows", 0),
+                                 "team_mapping_status": status.get("team_mapping_status"),
+                                 "team_mapped_samples": status.get("team_mapped_samples", 0),
+                                 "exact_instantaneous_count_samples": status.get("exact_instantaneous_count_samples", 0),
                                  "issues": status.get("issues", [])}
                           for team, status in report.get("official_manpower_event_diagnostics", {}).items()},
                       "official_shiftchart_available": sum(v.get("status") == "available"
