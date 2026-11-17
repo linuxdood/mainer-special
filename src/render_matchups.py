@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HTML='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mainer Special | Matchup Screen</title><meta name="mainer-source-revision" content="__SOURCE_REVISION__"><style>
@@ -251,7 +252,7 @@ header h1{font-size:23px}
 @media(max-width:620px){.major-section .major-summary{padding:11px 12px}.major-section .major-content{padding:0 10px 11px}.major-section.slate-overview .major-summary{flex-wrap:wrap}}
 </style></head><body>
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="intro" class="panel"></div>
+<main><div id="feed-status" class="panel small" role="status" aria-live="polite" hidden></div><div id="intro" class="panel"></div>
 <details open class="major-section slate-overview" id="section-slate"><summary class="major-summary slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></summary><div class="major-content"><div id="choices" class="games"></div></div></details>
 <details open class="major-section" id="section-shortlist"><summary class="major-summary"><h2>Daily research shortlist</h2></summary><div class="major-content"><div id="shortlist"></div></div></details>
 <details open class="major-section" id="section-selected-matchup"><summary class="major-summary"><h2>Selected matchup · team form</h2></summary><div class="major-content"><div id="match-form"></div></div></details>
@@ -264,7 +265,8 @@ header h1{font-size:23px}
 <div class="muted small">Data: NHL official schedule + MoneyPuck 5v5 team records + historical skater logs. No goalie, injury, line combinations, PP roles, current odds or predictive betting probabilities are verified in this screen.</div></main>
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
-const DATA=JSON.parse(document.getElementById('snapshot').textContent);
+const LIVE_FEED_URL=__LIVE_FEED_URL__;
+let DATA=JSON.parse(document.getElementById('snapshot').textContent);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selected=0;
 const dateFmt=x=>new Date(x).toLocaleString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'});
@@ -806,8 +808,80 @@ function render(){
  if(expand)expand.onclick=()=>{playerShowAll=!playerShowAll;render()};
 }
 render();
+if(LIVE_FEED_URL){
+ const feedStatus=$('feed-status');
+ feedStatus.hidden=false;
+ const status=(message,isError=false)=>{
+  feedStatus.className='panel small'+(isError?' warn':'');
+  feedStatus.textContent=message;
+ };
+ const etDate=()=>{
+  const fields=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',
+   year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const part=name=>fields.find(x=>x.type===name)?.value||'';
+  return part('year')+'-'+part('month')+'-'+part('day');
+ };
+ const verifiedEnvelope=payload=>{
+  if(!payload||payload.schema_version!=='mainer-verified-briefing-v1')return false;
+  const fresh=payload.slate_date_eastern===etDate();
+  const audit=payload.readiness;
+  const doc=payload.briefing;
+  if(!fresh||audit?.ready_for_auto_publish!==true||!Array.isArray(audit.issues)||
+     audit.issues.length!==0||!doc||doc.schema_version!=='mainer-matchups-v1'||
+     audit.slate_date_eastern!==payload.slate_date_eastern||
+     doc.slate_date_eastern!==payload.slate_date_eastern||
+     doc.data_snapshot_as_of!==payload.slate_date_eastern||
+     payload.generated_at_utc!==doc.generated_at_utc||
+     !Array.isArray(doc.games)||doc.games.length!==doc.games_upcoming||
+     doc.games.length===0||!audit.teams)return false;
+  const collected=new Date(doc.generated_at_utc).getTime();
+  const now=Date.now();
+  if(!Number.isFinite(collected)||collected>now+300000||
+     now-collected>24*60*60*1000)return false;
+  const ids=new Set();
+  for(const entry of doc.games){
+   const game=entry.game||{};
+   if(!game.id||ids.has(String(game.id))||entry.data_status!=='ready'||
+      !['FUT','PRE'].includes(game.game_state)||!game.away||!game.home||
+      !audit.teams[game.away]||!audit.teams[game.home]||
+      !entry.player_opportunities||
+      !Array.isArray(entry.player_opportunities[game.away])||
+      !Array.isArray(entry.player_opportunities[game.home]))return false;
+   ids.add(String(game.id));
+  }
+  return true;
+ };
+ status('Checking today\'s independently verified NHL briefing…');
+ if(typeof fetch!=='function'){
+  status('Live-feed access is unavailable. Showing the embedded historical snapshot only; not a current verified briefing.',true);
+ }else{
+  fetch(LIVE_FEED_URL,{cache:'no-store',mode:'cors'})
+   .then(response=>{if(!response.ok)throw Error('Feed HTTP '+response.status);return response.json();})
+   .then(payload=>{
+    if(!verifiedEnvelope(payload))throw Error('Missing, stale or incomplete verification');
+    DATA=payload.briefing;
+    selected=0;
+    $('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source snapshot '+
+     DATA.data_snapshot_as_of+' • Data collection '+DATA.generated_at_utc;
+    $('slate-date').textContent=DATA.slate_date_eastern+' ET';
+    $('intro').innerHTML='<strong>Snapshot overview</strong><span class="small muted" style="margin-left:12px">'+
+     DATA.games_upcoming+' games · '+
+     new Set(DATA.games.flatMap(g=>Object.values(g.player_opportunities||{}).flat()
+      .map(p=>p.team+':'+p.source_player_id))).size+
+     ' screened players · Source through '+esc(DATA.data_snapshot_as_of)+'</span>';
+    $('snapshot').textContent=JSON.stringify(DATA);
+    render();
+    status('Verified NHL briefing loaded for '+DATA.slate_date_eastern+
+     ' ET · Data generated '+DATA.generated_at_utc+'. This confirms the feed loaded, not that other visitors or deployments refreshed.');
+   }).catch(error=>{
+    status('Unable to load a verified briefing for '+etDate()+
+     ' ET ('+String(error.message||'feed unavailable')+
+     '). Embedded snapshot is historical; do not treat it as today\'s verified analysis.',true);
+   });
+ }
+}
 </script></body></html>'''
-def render(data):
+def render(data, live_feed_url=None):
     if data.get("schema_version")!="mainer-matchups-v1":
         raise ValueError("Invalid matchup schema")
     serialized=json.dumps(data,separators=(",",":"),ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
@@ -820,13 +894,19 @@ def render(data):
             revision=""
     if not re.fullmatch(r"[a-fA-F0-9]{7,40}",revision):
         revision="unknown"
-    return HTML.replace("__MATCHUP_DATA__",serialized).replace("__SOURCE_REVISION__",revision[:12])
+    live_url=json.dumps(live_feed_url,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026") if live_feed_url else "null"
+    return HTML.replace("__MATCHUP_DATA__",serialized).replace("__SOURCE_REVISION__",revision[:12]).replace("__LIVE_FEED_URL__",live_url)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",default="data/matchups.json")
     p.add_argument("--output",default="dist/Mainer_Special_Matchups.html")
     p.add_argument("--backtest",default="data/backtest_results.json")
+    p.add_argument("--live-feed-url",help="HTTPS URL to separately hosted verified briefing JSON; preview only")
     args=p.parse_args()
+    if args.live_feed_url:
+        url=urlsplit(args.live_feed_url)
+        if url.scheme!="https" or not url.netloc or url.username or url.password or url.fragment:
+            p.error("--live-feed-url requires an HTTPS endpoint without credentials or fragment")
     data=json.loads(Path(args.input).read_text(encoding="utf-8"))
     backtest_path=Path(args.backtest)
     if backtest_path.exists():
@@ -845,7 +925,7 @@ def main():
         if profiles.get("as_of")=="2026-11-15":
             data["coaching_profiles"]=profiles
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
-    dest.write_text(render(data),encoding="utf8")
+    dest.write_text(render(data,live_feed_url=args.live_feed_url),encoding="utf8")
     print(f"Offline matchup screen generated: {dest} ({dest.stat().st_size:,} bytes)")
 if __name__=="__main__":
     main()
