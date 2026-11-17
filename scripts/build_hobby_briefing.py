@@ -52,8 +52,9 @@ def build(day, scoreboard, *, assets=None, research=None, generated_at=None):
             if not original:
                 continue
             ref = original.get("game", {})
-            if any(ref.get(key) != row["game"].get(key)
-                   for key in ("id", "away", "home", "start_utc")):
+            if str(ref.get("id")) != str(row["game"]["id"]) or any(
+                    ref.get(key) != row["game"].get(key)
+                    for key in ("away", "home", "start_utc")):
                 continue
             for field in ("away_team", "home_team", "player_opportunities",
                           "tactical_signals", "matchup_assessment", "review_interest",
