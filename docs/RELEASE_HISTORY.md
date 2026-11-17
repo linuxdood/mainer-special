@@ -21,6 +21,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Private Sites delivery adapter and browser feed QA | 2026-11-17 | Development-only `scripts/push_verified_feed.py`, `tests/test_push_verified_feed.py`, `scripts/smoke_live_feed.cjs`; exact final CI to be verified | **No endpoint created, no tokens issued, no Sites publish** | OpenAI Sites documentation confirms D1 and bypass-token mechanisms in general; actual existing Site binding/route access still unverified. Upload disabled by default; SHA-256 receipt and allowlist required |
 
+| Staging D1 briefing API backend reference | 2026-11-17 | `sites/staging/briefing-api.mjs` and `migrations/0001_verified_briefing.sql`; [CI #44107524202](https://github.com/linuxdood/mainer-special/actions/runs/44107524202) successful, 104 Python tests + staging API smoke | **Development source only; no actual Sites route or D1 binding deployed** | Separate write authorization, SHA-256 exact receipt, atomic last-good data, source validation, replay rejection, browser live-feed tests; historical third-party lineup re-fetch remains diagnostic. Integration must be adapted to the real Sites framework and verified as an unpublished preview |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
