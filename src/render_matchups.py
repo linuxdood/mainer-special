@@ -851,7 +851,7 @@ if(LIVE_FEED_URL){
   }
   return true;
  };
- status('Checking today\'s independently verified NHL briefing…');
+ status("Checking today’s independently verified NHL briefing…");
  if(typeof fetch!=='function'){
   status('Live-feed access is unavailable. Showing the embedded historical snapshot only; not a current verified briefing.',true);
  }else{
@@ -876,7 +876,7 @@ if(LIVE_FEED_URL){
    }).catch(error=>{
     status('Unable to load a verified briefing for '+etDate()+
      ' ET ('+String(error.message||'feed unavailable')+
-     '). Embedded snapshot is historical; do not treat it as today\'s verified analysis.',true);
+     '). Embedded snapshot is historical; do not treat it as today’s verified analysis.',true);
    });
  }
 }
