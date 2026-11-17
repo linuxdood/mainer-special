@@ -175,7 +175,8 @@ export function verifyHobbyEnvelope(p,{now=Date.now(),allowHistorical=false}={})
   const ids=new Set(),clubs=new Set();
   for(const entry of b.games){
     const g=entry?.game;
-    if(!record(g)||!new RegExp('^[0-9]{10}||
+    if(!record(g)||String(g.id||'').length!==10||
+       ![...String(g.id)].every(ch=>ch>='0'&&ch<='9')||
        !g.away||!g.home||g.away===g.home||
        ids.has(String(g.id))||clubs.has(g.away)||clubs.has(g.home)||
        !Number.isFinite(utcStamp(g.start_utc))||
