@@ -98,6 +98,7 @@ class EventManpowerTests(unittest.TestCase):
         self.assertEqual(out["samples"][0]["away_player_ids"], [8470001])
         self.assertEqual(out["samples"][0]["home_player_ids"], [8480001, 8480002])
         self.assertEqual(out["exact_count_samples"], 0)
+        self.assertEqual(out["count_patterns"], {"1-2-unknown0": 1})
         self.assertFalse(out["units_verified"])
 
     def test_sample_count_exact_is_not_a_unit_confirmation(self):
