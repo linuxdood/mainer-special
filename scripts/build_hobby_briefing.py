@@ -52,9 +52,16 @@ def build(day, scoreboard, *, assets=None, research=None, generated_at=None):
             if not original:
                 continue
             ref = original.get("game", {})
-            if str(ref.get("id")) != str(row["game"]["id"]) or any(
-                    ref.get(key) != row["game"].get(key)
-                    for key in ("away", "home", "start_utc")):
+            same_start = False
+            try:
+                left = datetime.fromisoformat(str(ref.get("start_utc")).replace("Z", "+00:00"))
+                right = datetime.fromisoformat(str(row["game"]["start_utc"]).replace("Z", "+00:00"))
+                same_start = left == right and left.tzinfo is not None
+            except (TypeError, ValueError):
+                pass
+            if (str(ref.get("id")) != str(row["game"]["id"])
+                    or any(ref.get(key) != row["game"].get(key)
+                           for key in ("away", "home")) or not same_start):
                 continue
             for field in ("away_team", "home_team", "player_opportunities",
                           "tactical_signals", "matchup_assessment", "review_interest",
