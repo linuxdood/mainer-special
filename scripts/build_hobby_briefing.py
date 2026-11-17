@@ -18,7 +18,7 @@ EASTERN = ZoneInfo("America/Toronto")
 SCHEMA = "mainer-hobby-briefing-v1"
 
 
-def build(day, scoreboard, *, assets=None, research=None, generated_at=None):
+def build(day, scoreboard, *, assets=None, research=None, lineups=None, generated_at=None):
     games = official_games(scoreboard, day)
     now = datetime.now(timezone.utc)
     generated_at = generated_at or now.isoformat()
@@ -85,6 +85,17 @@ def build(day, scoreboard, *, assets=None, research=None, generated_at=None):
                 item = research.get(key)
                 if item and item.get("as_of") == day:
                     slate[key] = item
+    # Reuse existing dated lineup collector independently of optional team/player success.
+    # Collectors are partial by design: never require every team or every unit.
+    if isinstance(lineups, dict) and lineups.get("as_of") == day and isinstance(lineups.get("teams"), dict):
+        matching_teams = {t for row in slate["games"] for t in
+                          (row["game"]["away"], row["game"]["home"])}
+        filtered = {team: entry for team, entry in lineups["teams"].items()
+                    if team in matching_teams and isinstance(entry, dict)
+                    and entry.get("lineup_evidence", {}).get("observed_date", "") < day
+                    and entry.get("lineup_evidence", {}).get("source_url", "").startswith("https://")}
+        if filtered:
+            slate["lineup_profiles"] = {**lineups, "teams": filtered}
     slate["review_only"] = False
     slate["publication_ready"] = False  # comprehensive certification is separately gated
     slate["hobby_release"] = True
@@ -105,6 +116,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--day", help="Eastern NHL slate day, defaults to today")
     p.add_argument("--research", help="Optional same-day matchups JSON")
+    p.add_argument("--lineups", help="Optional dated observed previous-game lineup JSON")
     p.add_argument("--output", default="dist/hobby_briefing.json")
     p.add_argument("--html", default="dist/Mainer_Special_Hobby_Briefing.html")
     args = p.parse_args()
@@ -120,7 +132,8 @@ def main():
     research = None
     if args.research and Path(args.research).exists():
         research = json.loads(Path(args.research).read_text(encoding="utf8"))
-    result = build(day, source, assets=assets, research=research)
+    lineups = json.loads(Path(args.lineups).read_text(encoding="utf8")) if args.lineups and Path(args.lineups).exists() else None
+    result = build(day, source, assets=assets, research=research, lineups=lineups)
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8")
