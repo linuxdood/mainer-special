@@ -253,7 +253,7 @@ header h1{font-size:23px}
 .feed-unverified .major-section,.feed-unverified #lineups,.feed-unverified #intro{display:none!important}
 </style></head><body class="__BODY_CLASS__">
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="feed-status" class="panel small" role="status" aria-live="polite" hidden></div><div id="intro" class="panel"></div><div id="coverage-status" class="panel small" hidden aria-label="Observed research coverage"></div>
+<main><div id="feed-status" class="panel small" role="status" aria-live="polite" hidden></div><div id="intro" class="panel"></div><div id="coverage-status" class="panel small" hidden aria-label="Observed research coverage"></div><div id="review-only-warning" class="panel warn small" hidden role="status"></div>
 <details open class="major-section slate-overview" id="section-slate"><summary class="major-summary slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></summary><div class="major-content"><div id="choices" class="games"></div></div></details>
 <details open class="major-section" id="section-shortlist"><summary class="major-summary"><h2>Daily research shortlist</h2></summary><div class="major-content"><div id="shortlist"></div></div></details>
 <details open class="major-section" id="section-selected-matchup"><summary class="major-summary"><h2>Selected matchup · team form</h2></summary><div class="major-content"><div id="match-form"></div></div></details>
@@ -269,6 +269,11 @@ header h1{font-size:23px}
 const LIVE_FEED_URL=__LIVE_FEED_URL__;
 const COVERAGE_REVIEW=__COVERAGE_REVIEW__;
 let DATA=JSON.parse(document.getElementById('snapshot').textContent);
+if(DATA.review_only===true){
+ const banner=document.getElementById('review-only-warning');
+ banner.hidden=false;
+ banner.textContent='UNPUBLISHED SOURCE-COVERAGE REVIEW · Not a verified daily briefing. Matchups are official; player opportunities, form, 5v5 metrics, lineup units and coaching systems remain unavailable unless independently sourced. Never publish or use for bet decisions.';
+}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selected=0;
 const dateFmt=x=>new Date(x).toLocaleString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'});
