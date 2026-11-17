@@ -47,6 +47,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Official previous-game NHL player/goalie ID mapping and exact manpower-event sampling | 2026-11-17 | Official boxscore skaters **and goalies** mapped to shift-chart IDs, stable teams and game IDs, plus 5v4/4v5 event snapshots; [CI #44147398592](https://github.com/linuxdood/mainer-special/actions/runs/44147398592) passed; **260/281** instantaneous events match exact skater+goalie count; 21 remain mismatched. | **Diagnostic only; no staging or live Sites changes** | These are isolated event instants, **not** confirmed PP1/PP2/PK1/PK2 groupings or durations; verified lineup coverage unchanged 12/22; docs-head CI requires confirmation |
 
+| Unpublished current-slate research coverage HTML artifact | 2026-11-17 | `scripts/render_coverage_preview.py` renders actual official NHL schedule and per-team source-linked research/gaps, distinct from v2.6 dashboard; [PR CI #44152501378](https://github.com/linuxdood/mainer-special/actions/runs/44152501378) **passed** at `d7138f63`; artifact `mainer-current-slate-coverage-review`, ID **14360126097**, expires 2026-11-24 | **GitHub HTML artifact only; neither staging nor production deployed** | Research review explicitly incomplete, no promoted PP/PK units or loosened readiness; earlier template syntax failure fixed before green run |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
