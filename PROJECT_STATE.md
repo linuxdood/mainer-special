@@ -93,6 +93,13 @@ No unsupported coach/system assertions, bookmaker value/odds, lineups, starting 
 
 **Next:** confirm a real Sites storage/update route and authorize staging-only delivery; in parallel extend current slate independent sources. Do not describe the user-facing daily briefing as automated until a verified live page updates without manual HTML publication.
 
+## Verified Sites delivery architecture — staging-only preparation (2026-11-17)
+
+- Official OpenAI Sites guidance documents **D1 relational storage**, local storage bindings, save-versus-deploy stages and **private-site service-to-service calls via a bypass token**. This is a viable candidate for the existing MAINER SPECIAL Site, but whether its actual project has D1, a backend route or API access is **unverified**. See [docs/LIVE_FEED_DELIVERY.md](docs/LIVE_FEED_DELIVERY.md).
+- New **manual-only uploader** `scripts/push_verified_feed.py` (with focused unit tests) requires an explicit `--send`, allowlisted site hostname, site bypass token and separate API write token. It refuses to report success without matching acknowledgement digest/date. **No credentials, endpoint, scheduled upload or external changes were activated.**
+- PR CI now exercises actual live-feed browser behavior: a valid same-day package loads and reveals UI; a stale package or network error leaves the historical research hidden. Historical third-party lineup pages may expire; regression diagnostics show that rather than pretending to have sourced current units.
+- User's still-published November 15 page remains unchanged. **Next external handoff** is to open the existing Sites project in an authorized Sites development context, inspect the current app/version, provision a staging D1 (or proven equivalent) resource, implement authenticated `POST /api/briefing/ingest` and `GET /api/briefing/current`, then test an unpublished version against an actual verified payload. Do not publish or activate unattended collection before user approval and a separate end-to-end check.
+
 ## Next authorized objective — confirmed handoff, 2026-11-16
 
 **Next engineering phase: safe production integration and automatic daily site refresh.** The UI/feature work has passed user visual review; do not rebuild the approved dashboard.
