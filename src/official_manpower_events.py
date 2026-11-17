@@ -136,7 +136,18 @@ def official_game_skaters(payload: dict, game_id: str | int) -> dict:
             players[player_id] = player.get("name", {})
         if not 15 <= len(players) <= 21:
             raise ValueError(f"{side}: incomplete official previous-game skaters")
-        sides[side] = {"team": team, "player_ids": sorted(players)}
+        goalies = data.get("goalies")
+        if not isinstance(goalies, list) or not goalies:
+            raise ValueError(f"{side}: official previous-game goalies missing")
+        goalie_ids = []
+        for goalie in goalies:
+            player_id = goalie.get("playerId")
+            if type(player_id) is not int or player_id <= 0 or player_id in all_ids:
+                raise ValueError(f"{side}: invalid or duplicate official goalie player ID")
+            all_ids.add(player_id)
+            goalie_ids.append(player_id)
+        sides[side] = {"team": team, "player_ids": sorted(players),
+                       "goalie_ids": sorted(goalie_ids)}
     if sides["away"]["team"] == sides["home"]["team"]:
         raise ValueError("Official boxscore duplicated team identity")
     return {"game_id": str(game_id), "sides": sides,
@@ -155,27 +166,37 @@ def assign_sample_teams(overlap: dict, official: dict) -> dict:
     sides = official["sides"]
     away = set(sides["away"]["player_ids"])
     home = set(sides["home"]["player_ids"])
-    if away & home:
+    away_goalies = set(sides["away"]["goalie_ids"])
+    home_goalies = set(sides["home"]["goalie_ids"])
+    if (away | away_goalies) & (home | home_goalies):
         raise ValueError("Official player IDs overlap between teams")
     samples = []
     matched = 0
     count_patterns = defaultdict(int)
     for point in overlap["samples"]:
         ids = set(point["active_player_ids"])
-        unknown = sorted(ids - away - home)
+        unknown = sorted(ids - away - home - away_goalies - home_goalies)
         away_ids = sorted(ids & away)
         home_ids = sorted(ids & home)
+        observed_away_goalies = sorted(ids & away_goalies)
+        observed_home_goalies = sorted(ids & home_goalies)
         # Code: away goalie, away skaters, home skaters, home goalie.
         expected = (5, 4) if point["situation"] == "1541" else (4, 5)
-        exact = (len(away_ids), len(home_ids)) == expected and not unknown
+        goalies_present = len(observed_away_goalies) == len(observed_home_goalies) == 1
+        exact = ((len(away_ids), len(home_ids)) == expected
+                 and goalies_present and not unknown)
         matched += exact
-        count_patterns[f"{len(away_ids)}-{len(home_ids)}-unknown{len(unknown)}"] += 1
+        count_patterns[
+            f"{len(away_ids)}-{len(home_ids)}-goalies{len(observed_away_goalies)}+{len(observed_home_goalies)}-unknown{len(unknown)}"
+        ] += 1
         samples.append({
             "period": point["period"], "second": point["second"],
             "situation": point["situation"],
             "away_team": sides["away"]["team"],
             "home_team": sides["home"]["team"],
             "away_player_ids": away_ids, "home_player_ids": home_ids,
+            "away_goalie_ids": observed_away_goalies,
+            "home_goalie_ids": observed_home_goalies,
             "unresolved_player_ids": unknown,
             "expected_skaters": list(expected),
             "exact_instantaneous_counts": exact,
