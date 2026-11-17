@@ -12,6 +12,17 @@
 - **Daily data workflow:** after its existing strict `daily_readiness --require-complete` gate, it also builds `dist/verified_briefing.json` as a downloadable artifact. This does **not** upload the artifact to the Sites website or create a public API.
 - **Historical QA:** Historical November 16 screenshots must be tested against their original slate and pregame cutoff; rerunning current-date game discovery while using November 16 roster fixtures mixes dates. The archived daily.hockey lines pages are not reliable forever. Current source compatibility must be evaluated separately from reproducible offline baseline tests.
 
+## Confirmed Sites platform capabilities (documentation reviewed 2026-11-17)
+
+Official OpenAI documentation now describes Sites D1 relational storage, R2 object storage, same-site server identity handling, and service calls to a private Site using a **Sign in with ChatGPT bypass token**. These are platform features, **not proof that the existing MAINER SPECIAL Site has D1 provisioned or any API route deployed**.
+
+- [Sites data and connections](https://learn.chatgpt.com/docs/sites/data-and-connections): D1 for structured data; private Site service calls use `OAI-Sites-Authorization: Bearer <token>`. The bypass token is only for the sign-in gate; the ingestion route **must require its own server-side API write token** via the separate `Authorization` header.
+- [Sites management and deployments](https://learn.chatgpt.com/docs/sites/managing-a-site): storage bindings may be recorded in `.openai/hosting.json`; Sites saves a preview version before deploying a version. Never assume a saved version is live.
+- `scripts/push_verified_feed.py` is a **manual-only**, dry-run-by-default transport adapter for a future authorized `/api/briefing/ingest` route. It demands explicit `--send`, the exact allowlisted host (`MAINER_ALLOWED_SITE_HOST`), bypass token (`MAINER_SITES_BYPASS_TOKEN`), separate server write token (`MAINER_SITES_WRITE_TOKEN`), and a receipt with matching SHA-256 digest and slate day.
+- **Do not generate bypass tokens, obtain credentials, deploy ingestion handlers, change site storage or activate the upload workflow without user authorization.** Never paste tokens in chats, source files, PR descriptions, or public logs. All secrets belong in protected GitHub Actions/Sites secret settings when activation is eventually approved.
+
+**Proposed server side:** authorized POST `/api/briefing/ingest` validates body and audit independently, stores a versioned transaction in D1 (or another verified storage binding), and atomically updates a last-good pointer. Authenticated GET `/api/briefing/current` returns only the verified latest record. The site's built-in access gate and application authorization are distinct, and D1 must be provisioned in the existing Site first.
+
 ## The missing hosting decision
 
 The existing ChatGPT Sites project is user-managed and not accessible via a publishing/hosting connector in this GitHub development conversation. GitHub Actions artifacts are temporary and are **not** browser-fetchable permanent feeds. A static page hosted on Sites cannot fetch a private GitHub repository directly without an authorization service; embedding a GitHub token in client JavaScript is prohibited.
