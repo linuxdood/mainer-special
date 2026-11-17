@@ -54,6 +54,8 @@ jobs:
         run: python -m src.verified_coaches --input data/matchups.json --output data/matchups.json
       - name: Capture dated, observed previous-game lineup and special-team units
         run: python -m src.observed_lineups --slate data/matchups.json --rosters dist/official_rosters.json --output dist/observed_lineups.json --audit-output dist/observed_lineups_audit.json --merge-into data/matchups.json
+      - name: Inventory full-slate research source coverage by club
+        run: python -m src.research_coverage --slate data/matchups.json --history-audit dist/official_player_audit.json --lineup-audit dist/observed_lineups_audit.json --rosters dist/official_rosters.json --output dist/research_coverage.json
       - name: Independently re-fetch and reconcile complete official NHL date scoreboard
         run: python -m src.official_slate_verify --slate data/matchups.json --output dist/official_schedule_audit.json --require-complete
       - name: Require complete verified briefing before archive, rendering or commit
@@ -82,6 +84,7 @@ jobs:
             dist/official_player_audit.json
             dist/official_schedule_audit.json
             dist/observed_lineups_audit.json
+            dist/research_coverage.json
             data/backtest_results.json
             data/research_evidence/
           retention-days: 14
@@ -103,6 +106,7 @@ jobs:
             dist/official_player_audit.json
             dist/official_schedule_audit.json
             dist/observed_lineups_audit.json
+            dist/research_coverage.json
           if-no-files-found: warn
           retention-days: 7
       - name: Commit verified snapshot
