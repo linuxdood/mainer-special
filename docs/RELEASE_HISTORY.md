@@ -53,6 +53,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | **Combined current-slate v2.6 source-only HTML review** | 2026-11-17 | Official 11-game current date source-probe translated into **review-only**, fail-closed `mainer-matchups-v1` slate for original v2.6 dashboard; [CI #44159220184](https://github.com/linuxdood/mainer-special/actions/runs/44159220184) passed at code `305cb08e09ef1abbd11a17f2e51eaff8cc35ef47`; artifact `mainer-current-slate-combined-review` ID `14363220668` | **GitHub artifact only; no Sites staging or production deployment** | All original major sections preserved, but absent player picks, lineups and 5v5 metrics are explicitly unavailable rather than inferred; `publication_ready=false`, visual staging approval pending |
 
+| Current-slate combined v2.6 official team logos and L10 form | 2026-11-17 | Reused existing `src/team_assets.py`; [PR CI #44166570760](https://github.com/linuxdood/mainer-special/actions/runs/44166570760) **SUCCESS** on code `2f8d22f5942f97a0d5ef63a3d85b700ca09a446e`; official L10 form **22/22**, official team logos **22/22**, 11 current matchups, 435,505-byte combined HTML and JavaScript smoke PASS | **Unpublished GitHub Actions artifact only; no Sites update** | User approved clean combined layout and requested logos/real information; no fabricated PP/PK or player evidence, review-only and publication_ready=false. Optional NHL header logo postponed |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
