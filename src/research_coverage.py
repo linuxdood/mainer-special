@@ -19,8 +19,15 @@ def coverage(slate: dict, history: dict, lineup_audit: dict,
     date.fromisoformat(day)
     codes = sorted({entry["game"][side] for entry in slate.get("games", [])
                     for side in ("away", "home")})
-    valid_coaches = coaching_for_slate(slate, coaching_library)
-    coach_teams = (valid_coaches or {}).get("teams") or {}
+    # Verify each team's coach review independently. A missing opponent
+    # cannot erase an otherwise valid, source-reviewed team profile.
+    coach_teams = {}
+    for code in codes:
+        one_team = {"slate_date_eastern": day,
+                    "games": [{"game": {"away": code, "home": code}}]}
+        profile = coaching_for_slate(one_team, coaching_library)
+        if profile and code in profile.get("teams", {}):
+            coach_teams[code] = profile["teams"][code]
     lineups = (slate.get("lineup_profiles") or {}).get("teams") or {}
     observed = set(lineups)
     lineup_errors = (lineup_audit or {}).get("issues") or {}
