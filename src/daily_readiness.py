@@ -9,6 +9,7 @@ to deploy. Never infer a role, a coach, or a roster member from a prior date.
 from __future__ import annotations
 
 import argparse
+from datetime import date as calendar_date
 import json
 import re
 import unicodedata
@@ -170,12 +171,33 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
                 or not str(unit_evidence.get("source_url","")).startswith("https://")
                 or unit_evidence.get("scope") not in ("observed_previous_game","projected")):
             issues.append(f"{team}: sourced PP1/PP2/PK1/PK2 coverage or provenance incomplete")
+        if isinstance(unit_evidence, dict):
+            observed = unit_evidence.get("observed_date")
+            if unit_evidence.get("scope") == "observed_previous_game":
+                try:
+                    if not (calendar_date.fromisoformat(observed) <
+                            calendar_date.fromisoformat(date)):
+                        raise ValueError("observation is not before slate")
+                    official_prior = roster_data.get(team, {}).get("last_game_date")
+                    if official_prior and observed != official_prior:
+                        raise ValueError("observation does not match official last game")
+                except (TypeError, ValueError):
+                    issues.append(f"{team}: previous-game PP/PK observation date missing, "
+                                  "future, or inconsistent with official last game")
         profile=((coaches.get("teams") or {}).get(team) if coaches_ok else None)
         if not isinstance(profile,dict) or not all(
             isinstance(profile.get(field),str) and profile[field].strip()
             for field in ("name","style","commentary","implication","source_title","url")
         ) or not str(profile.get("url","")).startswith("https://"):
             issues.append(f"{team}: source-linked current coaching intelligence unavailable")
+        elif profile.get("reviewed_on") is not None:
+            try:
+                age = (calendar_date.fromisoformat(date) -
+                       calendar_date.fromisoformat(profile["reviewed_on"])).days
+                if not 0 <= age <= 7:
+                    raise ValueError("coach source review too old or future")
+            except (ValueError, TypeError):
+                issues.append(f"{team}: coaching evidence has invalid or expired individual review date")
     result = {
         "slate_date_eastern": date,
         "snapshot_as_of": source_date,
