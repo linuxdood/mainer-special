@@ -190,7 +190,9 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
             for field in ("name","style","commentary","implication","source_title","url")
         ) or not str(profile.get("url","")).startswith("https://"):
             issues.append(f"{team}: source-linked current coaching intelligence unavailable")
-        elif profile.get("reviewed_on") is not None:
+        elif profile.get("game_day_bench_status") == "unconfirmed":
+            issues.append(f"{team}: acting coach identified but game-day bench unconfirmed")
+        if isinstance(profile, dict) and profile.get("reviewed_on") is not None:
             try:
                 age = (calendar_date.fromisoformat(date) -
                        calendar_date.fromisoformat(profile["reviewed_on"])).days
