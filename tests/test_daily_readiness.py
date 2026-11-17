@@ -37,6 +37,10 @@ def rosters():
     }
 
 
+def schedule_audit():
+    return {"status": "verified", "verified": True, "slate_date_eastern": "2026-11-16", "issues": []}
+
+
 def profiles():
     unit = {
         "forwards": [["A", "B", "C"]],
@@ -104,9 +108,16 @@ class DailyReadinessTests(unittest.TestCase):
             lineups=profiles(),
             coaches=coaches(),
         ), rosters(), history_audit={"teams": {"MTL": {"status": "official_verified"},
-                                                 "NYR": {"status": "official_verified"}}})
+                                                 "NYR": {"status": "official_verified"}}}, schedule_audit=schedule_audit())
         self.assertTrue(result["ready_for_auto_publish"])
         self.assertEqual(result["issues"], [])
+
+    def test_missing_schedule_audit_blocks_otherwise_complete_fixture(self):
+        result = audit(source(), slate(lineups=profiles(), coaches=coaches()), rosters(),
+                       {"teams": {"MTL": {"status": "official_verified"},
+                                  "NYR": {"status": "official_verified"}}})
+        self.assertFalse(result["ready_for_auto_publish"])
+        self.assertTrue(any("schedule reconciliation" in x for x in result["issues"]))
 
     def test_missing_independent_history_blocks_otherwise_complete_fixture(self):
         result = audit(source(), slate(lineups=profiles(), coaches=coaches()), rosters())
