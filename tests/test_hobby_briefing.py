@@ -54,6 +54,35 @@ class HobbyBriefingTests(unittest.TestCase):
                      "game":{**research["games"][0]["game"],"away":"NYR"}}]}
         self.assertEqual(build(DAY,source(),research=wrong2,generated_at=STAMP)["quality"]["research_matchups_used"],0)
 
+    def test_partial_observed_lineups_restore_to_hobby_dashboard(self):
+        observed={"as_of":DAY,"published_date":DAY,
+            "status":"observed_previous_game","teams":{
+            "ANA":{"forwards":[["A","B","C"]],"defense":[["D","E"]],
+                   "goalies":["F"],"special_teams":[["A","B","C","D","E"]],
+                   "lineup_evidence":{"observed_date":"2026-11-16",
+                                      "source_url":"https://daily.hockey/games/example"},
+                   "special_teams_evidence":{"scope":"observed_previous_game",
+                        "observed_date":"2026-11-16",
+                        "source_url":"https://daily.hockey/games/example"}},
+            "NYR":{"lineup_evidence":{"observed_date":"2026-11-16",
+                    "source_url":"https://daily.hockey/games/other"}}},
+            "source":{"publisher":"daily.hockey","url":"https://daily.hockey/games/example"}}
+        release=build(DAY,source(),lineups=observed,generated_at=STAMP)
+        profiles=release["briefing"]["lineup_profiles"]
+        self.assertEqual(sorted(profiles["teams"]),["ANA"])
+        html=render(release["briefing"])
+        self.assertIn("A","".join(profiles["teams"]["ANA"]["forwards"][0]))
+        self.assertIn("renderLineups",html)
+        self.assertTrue(release["briefing"]["hobby_release"])
+
+    def test_reject_stale_or_undated_lineups_without_blocking_briefing(self):
+        observed={"as_of":DAY,"teams":{"ANA":{"forwards":[["A"]],
+            "lineup_evidence":{"observed_date":DAY,
+                               "source_url":"https://daily.hockey/"}}}}
+        brief=build(DAY,source(),lineups=observed,generated_at=STAMP)["briefing"]
+        self.assertNotIn("lineup_profiles",brief)
+        self.assertEqual(brief["games_upcoming"],1)
+
     def test_no_game_day_is_valid(self):
         result=build(DAY,source([]),generated_at=STAMP)
         self.assertEqual(result["briefing"]["games_upcoming"],0)
