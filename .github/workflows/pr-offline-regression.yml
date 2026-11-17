@@ -50,9 +50,16 @@ jobs:
         run: |
           python -m src.collect --season 2026 --output dist/hobby_snapshot.json
           python -m src.matchups --input dist/hobby_snapshot.json --output dist/hobby_matchups.json
+      - name: Retrieve and attach previous-game observed lineups (best effort)
+        continue-on-error: true
+        run: |
+          if test -s dist/hobby_matchups.json; then
+            python -m src.fetch_official_rosters --slate dist/hobby_matchups.json --output dist/hobby_rosters.json
+            python -m src.observed_lineups --slate dist/hobby_matchups.json --rosters dist/hobby_rosters.json --output dist/hobby_lineups.json --audit-output dist/hobby_lineup_audit.json
+          fi
       - name: Build live usable-first hobby briefing and dashboard (for release QA)
         run: |
-          python -m scripts.build_hobby_briefing --research dist/hobby_matchups.json --output dist/hobby_briefing.json --html dist/Mainer_Special_Hobby_Briefing.html
+          python -m scripts.build_hobby_briefing --research dist/hobby_matchups.json --lineups dist/hobby_lineups.json --output dist/hobby_briefing.json --html dist/Mainer_Special_Hobby_Briefing.html
           node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Briefing.html
           python - <<'PY'
           import json
