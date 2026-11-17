@@ -1,3 +1,13 @@
+## Incremental source-reviewed coaching and deployment-date hardening — November 17, 2026 (dev only)
+
+- `src/verified_coaches.py`: coaching profiles can carry an individual `reviewed_on`, overriding the legacy library-wide review date; a separately expired, future-dated or malformed team is never reused. Full-slate coaching remains all-or-nothing for readiness; mixed review dates are emitted explicitly per team rather than mislabeled as one shared date.
+- `src/research_coverage.py`: evaluates each club directly via `coach_for_team` rather than manufacturing a same-team matchup for verification.
+- `src/daily_readiness.py`: observed PP/PK source dates must precede the slate and match the official previous-game date when supplied. Explicit individual coaching review dates, if present, must be within seven days.
+- Added regression cases for incremental review, per-team expiry, future/broken source, observed PP/PK date mismatch and stale team coaching evidence.
+- **Still unverified:** only four reviewed coaching profiles currently exist; live identity verification, new sourced coverage for the remaining clubs, and reliable live full-slate PP/PK observations remain outstanding. None was guessed or represented as complete.
+- Development branch only. Exact current-HEAD regression must be checked; no Sites/prod changes, staging ingestion or schedules were activated.
+- **Next:** independently source/review coaches for additional participating teams and obtain full current-slate lineup/PP/PK coverage, using coverage diagnostics to track gaps. Ensure no historical fixture is presented as a current briefing.
+
 ## Full-team research coverage diagnostics and partial lineup recovery — November 17, 2026 (development only)
 
 - `src/observed_lineups.py` now validates each side of a two-team source page independently. One team's bad jersey, outdated observed date or unresolved PP/PK unit no longer discards a separately verified opponent. Unresolved teams remain absent from trusted lineup profiles, and the strict publication readiness gate still blocks incomplete data.
