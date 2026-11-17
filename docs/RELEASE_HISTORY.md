@@ -51,6 +51,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Coverage signals integrated into protected v2.6 renderer (optional matching report) | 2026-11-17 | `src/render_matchups.py` accepts `--coverage-report`, inserts limited source-coverage banner and matchup labels only on exact day/game/opponent match; deterministic tests prevent stale cross-slate or live-feed mixing; exact-head CI verification pending | **GitHub development only; no new Sites integration** | User reports standalone Research Coverage staging view passes 11-game/12-of-22/filter review; the integrated UI itself is not yet reviewed in Sites. Ingestion/readiness gates unchanged |
 
+| **Combined current-slate v2.6 source-only HTML review** | 2026-11-17 | Official 11-game current date source-probe translated into **review-only**, fail-closed `mainer-matchups-v1` slate for original v2.6 dashboard; [CI #44159220184](https://github.com/linuxdood/mainer-special/actions/runs/44159220184) passed at code `305cb08e09ef1abbd11a17f2e51eaff8cc35ef47`; artifact `mainer-current-slate-combined-review` ID `14363220668` | **GitHub artifact only; no Sites staging or production deployment** | All original major sections preserved, but absent player picks, lineups and 5v5 metrics are explicitly unavailable rather than inferred; `publication_ready=false`, visual staging approval pending |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
