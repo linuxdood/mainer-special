@@ -781,7 +781,7 @@ function renderCoverage(){
  const pane=$('coverage-status');
  const review=matchedCoverage();
  if(!pane)return;
- if(!review||document.body.classList.contains('feed-unverified')){pane.hidden=true;pane.innerHTML='';return;}
+ if(!review||document.body?.classList?.contains('feed-unverified')){pane.hidden=true;pane.innerHTML='';return;}
  const verified=Object.values(review.teams||{}).filter(x=>x.status==='source_complete_for_probe').length;
  const total=Object.keys(review.teams||{}).length;
  pane.hidden=false;
