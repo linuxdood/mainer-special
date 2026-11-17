@@ -62,6 +62,25 @@ jobs:
             dist/current_slate_source_probe.json
           if-no-files-found: warn
           retention-days: 7
+      - name: Render combined current-slate v2.6 coverage review (not publishable)
+        if: always()
+        run: |
+          if test -f dist/current_slate_source_probe.json; then
+            python -m scripts.build_current_slate_review --report dist/current_slate_source_probe.json --output dist/current_slate_review_matchups.json
+            python -m src.render_matchups --input dist/current_slate_review_matchups.json --coverage-report dist/current_slate_source_probe.json --backtest dist/nonexistent_backtest.json --output dist/Mainer_Special_Current_Slate_Combined_Review.html
+            node scripts/smoke_matchups.cjs dist/Mainer_Special_Current_Slate_Combined_Review.html
+          fi
+      - name: Preserve combined unpublished v2.6 source coverage review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-current-slate-combined-review
+          path: |
+            dist/Mainer_Special_Current_Slate_Combined_Review.html
+            dist/current_slate_review_matchups.json
+            dist/current_slate_source_probe.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Preserve current-slate source probe report (diagnostic only)
         if: always()
         uses: actions/upload-artifact@v4
