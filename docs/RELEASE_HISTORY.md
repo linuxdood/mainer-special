@@ -29,6 +29,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Full-team research coverage diagnostics and per-side lineup recovery | 2026-11-17 | New `src/research_coverage.py` and tests; `src/observed_lineups.py` keeps separately verified team observation if opponent fails; daily workflow stores gap report; code commit `ba4582d186` passed [CI #44128658534](https://github.com/linuxdood/mainer-special/actions/runs/44128658534) following two corrected test failures | **Development-only; no staging delivery or publication** | Verified sides remain traceable, unresolved clubs stay unverified, coaching library only 4 clubs; full current NHL slate still unverified |
 
+| Incremental source-reviewed coach dates and verified PP/PK observation cutoff | 2026-11-17 | Coaching per-team `reviewed_on` overrides library date, time-bounded checks in readiness; observed prior-game units must match official last-game date; additional offline tests; exact CI evidence to follow | **Development-only; no Sites changes** | Four source-reviewed coaching clubs still in library; no new identities invented, full current-slate data not claimed |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
