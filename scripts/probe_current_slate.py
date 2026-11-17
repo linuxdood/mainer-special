@@ -144,6 +144,7 @@ def main() -> None:
                                  "team_mapping_status": status.get("team_mapping_status"),
                                  "team_mapped_samples": status.get("team_mapped_samples", 0),
                                  "exact_instantaneous_count_samples": status.get("exact_instantaneous_count_samples", 0),
+                                 "instantaneous_count_patterns": status.get("instantaneous_count_patterns", {}),
                                  "issues": status.get("issues", [])}
                           for team, status in report.get("official_manpower_event_diagnostics", {}).items()},
                       "official_shiftchart_available": sum(v.get("status") == "available"
