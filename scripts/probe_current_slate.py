@@ -119,8 +119,12 @@ def main() -> None:
                       "teams_expected": report.get("teams_expected"),
                       "teams_with_source_evidence": report.get("teams_with_source_evidence"),
                       "source_error": report.get("issues"),
-                      "missing": {team: row["blockers"] for team, row in
-                                  report.get("teams", {}).items() if row["blockers"]}},
+                      "missing": {team: {"blockers": row["blockers"],
+                                          "lineup_error": row["lineup_error"],
+                                          "roster_error": row["roster_error"],
+                                          "last_game_error": row["last_game_error"]}
+                                  for team, row in report.get("teams", {}).items()
+                                  if row["blockers"]}},
                      ensure_ascii=False))
     print(f"Diagnostic report: {target}; publication_ready=false always")
 
