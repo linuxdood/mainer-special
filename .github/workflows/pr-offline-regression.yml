@@ -54,6 +54,16 @@ jobs:
         run: |
           python -m scripts.build_hobby_briefing --research dist/hobby_matchups.json --output dist/hobby_briefing.json --html dist/Mainer_Special_Hobby_Briefing.html
           node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Briefing.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from src.render_matchups import render
+          doc=json.loads(Path('dist/hobby_briefing.json').read_text())['briefing']
+          Path('dist/Mainer_Special_Hobby_Live_Shell.html').write_text(
+              render(doc,live_feed_url='/api/hobby/current',hobby_mode=True),
+              encoding='utf-8')
+          PY
+          node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Live_Shell.html
       - name: Save hobby briefing release-candidate artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -61,6 +71,7 @@ jobs:
           path: |
             dist/hobby_briefing.json
             dist/Mainer_Special_Hobby_Briefing.html
+            dist/Mainer_Special_Hobby_Live_Shell.html
           retention-days: 7
       - name: Probe current Eastern NHL slate sources (diagnostic only, never publishes)
         continue-on-error: true
