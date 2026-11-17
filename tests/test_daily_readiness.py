@@ -8,7 +8,8 @@ def slate(date="2026-11-16", candidates=None, lineups=None, coaches=None):
     return {
         "slate_date_eastern": date,
         "games": [{
-            "game": {"away": "MTL", "home": "NYR"},
+            "game": {"id": "2026020300", "away": "MTL", "home": "NYR"},
+            "data_status": "ready",
             "player_opportunities": candidates if candidates is not None else {
                 "MTL": [{"player": "Sample Montreal", "market": "sog2"}],
                 "NYR": [{"player": "Sample Ranger", "market": "sog2"}],
@@ -102,9 +103,25 @@ class DailyReadinessTests(unittest.TestCase):
         result = audit(source(), slate(
             lineups=profiles(),
             coaches=coaches(),
-        ), rosters())
+        ), rosters(), history_audit={"teams": {"MTL": {"status": "official_verified"},
+                                                 "NYR": {"status": "official_verified"}}})
         self.assertTrue(result["ready_for_auto_publish"])
         self.assertEqual(result["issues"], [])
+
+    def test_missing_independent_history_blocks_otherwise_complete_fixture(self):
+        result = audit(source(), slate(lineups=profiles(), coaches=coaches()), rosters())
+        self.assertFalse(result["ready_for_auto_publish"])
+        self.assertIn("Independent official player-history audit missing", result["issues"])
+
+    def test_duplicate_game_and_team_are_detected(self):
+        feed = slate(lineups=profiles(), coaches=coaches())
+        feed["games"].append(dict(feed["games"][0]))
+        report = audit(source(), feed, rosters(),
+                       {"teams": {"MTL": {"status": "official_verified"},
+                                  "NYR": {"status": "official_verified"}}})
+        self.assertFalse(report["ready_for_auto_publish"])
+        self.assertEqual(report["game_checks"][1]["status"], "incomplete")
+        self.assertTrue(any("duplicate NHL game ID" in x for x in report["issues"]))
 
     def test_missing_unit_source_or_wrong_size_blocks_release(self):
         lineup=profiles()
