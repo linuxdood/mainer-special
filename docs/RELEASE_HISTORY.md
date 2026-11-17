@@ -41,6 +41,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Official NHL shiftchart source fallback feasibility (Nov 17) | 2026-11-17 | Read-only `src/official_shiftcharts.py` cross-checks exact game IDs, shift IDs and NHL player IDs. [CI #44142994910](https://github.com/linuxdood/mainer-special/actions/runs/44142994910) passed; 9 unique prior games provided official shifts for 10 unresolved clubs | **Development diagnostics only; no staging/prod updates** | 12/22 limited source coverage unchanged; shift data alone cannot verify PP1/PP2/PK1/PK2 membership or manpower; final docs-head CI must be confirmed |
 
+| NHL gamecenter event-state + official shift overlap diagnostic | 2026-11-17 | Added `src/official_manpower_events.py` and offline tests for exact game, regulation 5v4/4v5 snapshots, period clocks and shift intersections; read-only current-slate diagnostic pipeline. Exact final SHA CI must be confirmed. | **Development-only; no staging or live change** | Event snapshots do not prove continuous PP/PK deployment, player-team assignment, unit composition or PP1/PP2/PK1/PK2 rank; full slate remains unapproved |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
