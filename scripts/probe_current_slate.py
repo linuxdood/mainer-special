@@ -72,6 +72,7 @@ def probe(day: str, scoreboard: dict, roster_getter,
             "roster_error": roster.get("fetch_error"),
             "last_game_error": roster.get("last_game_fetch_error"),
             "lineup_error": audit.get("issues", {}).get(code),
+            "lineup_issue_type": audit.get("issue_types", {}).get(code),
             "coaching_role_status": (coach or {}).get("role_status", "head_reviewed"),
         }
     return {
@@ -121,6 +122,7 @@ def main() -> None:
                       "source_error": report.get("issues"),
                       "missing": {team: {"blockers": row["blockers"],
                                           "lineup_error": row["lineup_error"],
+                                          "lineup_issue_type": row["lineup_issue_type"],
                                           "roster_error": row["roster_error"],
                                           "last_game_error": row["last_game_error"]}
                                   for team, row in report.get("teams", {}).items()
