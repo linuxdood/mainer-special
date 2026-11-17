@@ -41,6 +41,8 @@ jobs:
         run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Live_Feed_Prototype.html
       - name: Browser simulation of verified live-feed swap and stale-feed fallback
         run: node scripts/smoke_live_feed.cjs dist/Mainer_Special_Live_Feed_Prototype.html
+      - name: Offline staging D1 API contract regression
+        run: node scripts/test_sites_staging.mjs
       - name: Live official skater history verification for preview slate
         run: |
           python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
