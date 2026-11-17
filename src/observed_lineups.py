@@ -96,10 +96,18 @@ def observed_day(prefix: str, slate_date: str) -> str:
     if not matches:
         raise ValueError("Last completed game date missing from source")
     month,day=matches[-1]
-    year=date.fromisoformat(slate_date).year
+    cutoff=date.fromisoformat(slate_date)
+    year=cutoff.year
     result=datetime.strptime(f"{year}-{month}-{day}","%Y-%b-%d").date()
-    if result>=date.fromisoformat(slate_date):
-        raise ValueError("Source's observed game is not prior to slate")
+    # A December previous game is valid for a January slate; other
+    # future-looking source rows must not silently roll back one year.
+    if result>=cutoff:
+        if cutoff.month==1 and result.month==12:
+            result=datetime.strptime(f"{year-1}-{month}-{day}","%Y-%b-%d").date()
+        else:
+            raise ValueError("Source's observed game is not prior to slate")
+    if (cutoff-result).days > 31:
+        raise ValueError("Source observation too old for previous completed game")
     return result.isoformat()
 
 
@@ -229,21 +237,45 @@ def parse_game_partial(html: str, game: dict, rosters: dict,
     return output, problems
 
 
+def source_issue_type(detail: str) -> str:
+    """Categorize missing observations without inferring skater identities."""
+    detail=str(detail)
+    if "5v5 source row" in detail:
+        return "missing_observed_5v5_line"
+    if "observation row missing" in detail:
+        return "special_team_unit_not_observed"
+    if "expected 4 explicit player/position roles" in detail:
+        return "penalty_kill_skater_count_unverified"
+    if "expected 5 explicit player/position roles" in detail:
+        return "power_play_skater_count_unverified"
+    if "unresolved surname/role" in detail:
+        return "official_last_game_player_identity_unresolved"
+    if "observation date" in detail or "observed game" in detail or "Last completed game date" in detail:
+        return "observation_date_unverified"
+    if "roster" in detail or "jersey" in detail:
+        return "official_roster_identity_unverified"
+    if "complete last-game lines section" in detail or "two source team" in detail:
+        return "source_page_structure_unavailable"
+    return "source_parse_unverified"
+
+
 def collect(slate:dict,rosters:dict,getter=None) -> tuple[dict,dict]:
     get=getter or (lambda url: fetch(url).decode("utf-8"))
     day=slate.get("slate_date_eastern","")
     teams={}
     problems={}
     source_urls=[]
+    disqualified=set()
     for record in slate.get("games",[]):
         game=record["game"]
         url=f"https://daily.hockey/games/{game['id']}/{game['away'].lower()}-at-{game['home'].lower()}-{day}"
         try:
             items, team_issues = parse_game_partial(get(url),game,rosters,day)
             for code,entry in items.items():
-                if code in teams:
+                if code in teams or code in disqualified:
                     problems[code] = "duplicate team observation across matchups"
                     teams.pop(code, None)
+                    disqualified.add(code)
                 else:
                     teams[code] = entry
             problems.update(team_issues)
@@ -268,7 +300,9 @@ def collect(slate:dict,rosters:dict,getter=None) -> tuple[dict,dict]:
        "verified_teams":sorted(teams),
        "missing_teams":sorted({record["game"][side] for record in slate.get("games",[])
                                for side in ("away","home")} - set(teams)),
-       "issues":problems,"source_urls":source_urls})
+       "issues":problems,
+       "issue_types":{key:source_issue_type(problem) for key,problem in problems.items()},
+       "source_urls":source_urls})
 
 
 def main():
