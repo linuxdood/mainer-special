@@ -19,6 +19,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Data-driven briefing transport and unpublished shell prototype | 2026-11-17 | Dev-only `src/briefing_feed.py`, optional renderer `--live-feed-url`, strict date/readiness/unit tests; `docs/LIVE_FEED_DELIVERY.md`; exact final SHA/CI must be checked | **No live endpoint or Sites deployment; preview shell only** | Verified read-only JSON package is produced by the dev daily workflow only after completeness gate; Sites `/api/briefing/current` is a planned, unprovisioned path. Historical Nov 16 external lineup refetch is no longer dependable; retained as diagnostic, not proof of present-day coverage |
 
+| Private Sites delivery adapter and browser feed QA | 2026-11-17 | Development-only `scripts/push_verified_feed.py`, `tests/test_push_verified_feed.py`, `scripts/smoke_live_feed.cjs`; exact final CI to be verified | **No endpoint created, no tokens issued, no Sites publish** | OpenAI Sites documentation confirms D1 and bypass-token mechanisms in general; actual existing Site binding/route access still unverified. Upload disabled by default; SHA-256 receipt and allowlist required |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
