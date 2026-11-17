@@ -1,3 +1,13 @@
+## Full-slate verification hardening — November 17, 2026 (development only)
+
+- Tightened `src/daily_readiness.py` so missing official player-history audit always blocks readiness; each participating club must have `official_verified` history status.
+- Added `game_checks` diagnostics for individual matchup structure, duplicate/missing game IDs, repeated clubs, incomplete matchup data, missing player-screening keys and inconsistent declared game counts.
+- Added regression fixtures for a complete independent official-history record, missing history and duplicate game/club coverage.
+- This is **structural per-game verification**, not yet an independently retrieved second NHL schedule reconciliation. No current-day verified staging upload, production publication, branch merge or unattended schedule change.
+- The existing empty-slate behavior remains fail-closed; distinguishing officially confirmed no-game days is a follow-on change requiring a separate schedule source.
+- First commits: `8c08176580bf14b030dbf8f89e694bc70a85d6f1`, `0f752652a501272ad6cb39824e58a0de733a331d`. Check CI on the latest resulting HEAD before accepting.
+- **Next:** independently re-fetch the official NHL date-scoped schedule and reconcile exact game IDs/teams/start times with the generated slate, then expand the coaching/observed units coverage and test on the actual entire slate.
+
 # MAINER SPECIAL — Project State and Operating Contract
 
 **Last governance review:** 2026-11-16 (America/Toronto)  
