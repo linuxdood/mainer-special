@@ -1,3 +1,11 @@
+## Production delivery activation — November 17, 2026
+
+**Code shipped to production `main`:** [isolated PR #2](https://github.com/linuxdood/mainer-special/pull/2), squash commit `37517957a7338322dc0d4aef23eb963bbeed1495`. Exact PR code HEAD `8bbe6070554086c9fe329da25ccc45654c8395f0` passed [Hobby Release Check #44195695527](https://github.com/linuxdood/mainer-special/actions/runs/44195695527) before merge. This was NOT a merge of divergent draft PR #1 and NOT a Sites version deployment.
+
+**Owner reports** all four GitHub settings saved: protected secrets `MAINER_SITES_WRITE_TOKEN` and `MAINER_SITES_BYPASS_TOKEN`, repository variables `MAINER_ALLOWED_SITE_HOST=mainer-special.linuxdood.chatgpt.site` and `MAINER_HOBBY_AUTOPUBLISH=false`. GitHub tool cannot inspect protected secret values; no authenticated production delivery has been completed or claimed at this stage.
+
+**To complete:** owner changes `MAINER_HOBBY_AUTOPUBLISH=true` in GitHub repo Actions variables, triggers **Actions > MAINER SPECIAL — Daily Hobby Briefing > Run workflow** on `main`, and inspects workflow delivery + actual digest readback before treating the Site as refreshed. The Site's existing published v7 interface is unchanged until it receives the new feed. Nov17 current research collectors sourced 12/22 teams' previous-game lineups and 22/22 rosters in passing development CI [#44186647057](https://github.com/linuxdood/mainer-special/actions/runs/44186647057). No token should be pasted into chat; never disable POST auth. After successful manual verification, the 12/16/19 UTC schedule will deliver while variable remains true.
+
 # MAINER SPECIAL — Usable-first daily hobby briefing go-live
 
 **Status:** Existing Sites version 7 is published and the November 17 hobby upload/readback succeeded. Recurring GitHub collection and delivery remain pending the protected settings and default-branch workflow release described below.
