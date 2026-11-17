@@ -25,6 +25,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Full-slate structural verification gate (development only) | 2026-11-17 | `src/daily_readiness.py` requires an official history audit and exposes per-game structural diagnostics; new regression coverage; exact HEAD CI pending | **Not deployed; staging untouched** | Blocks missing independent history and duplicated games/teams; official schedule second-fetch reconciliation and full current-slate collection remain unfinished |
 
+| Independent NHL date-scoreboard reconciliation gate | 2026-11-17 | `src/official_slate_verify.py`, `tests/test_official_slate_verify.py`, required in dev daily workflow and readiness; exact final SHA/CI to be rechecked | **Development only; no Sites or production change** | Re-fetches same NHL-operated source separately, verifies all official game IDs/teams/UTC starts/state, blocks started/missing fixtures; `verified_empty` distinguishes no-game slate but remains non-publishable; live full-slate source completion not established |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
