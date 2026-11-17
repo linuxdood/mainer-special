@@ -203,7 +203,7 @@ def parse_game_partial(html: str, game: dict, rosters: dict,
     if start < 0 or end < 0:
         raise ValueError("Game preview missing complete last-game lines section")
     content = content[start:end]
-    anchors = [m.start() for m in re.finditer(r"\\bLW C RW\\b", content)]
+    anchors = [m.start() for m in re.finditer(r"\bLW C RW\b", content)]
     if len(anchors) != 2:
         raise ValueError("Expected exactly two source team lineup sections")
     teams = (game["away"], game["home"])
