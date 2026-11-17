@@ -152,6 +152,18 @@ class DailyReadinessTests(unittest.TestCase):
                     schedule_audit())
         self.assertFalse(out["ready_for_auto_publish"])
 
+    def test_reported_acting_coach_does_not_confirm_game_day_bench(self):
+        coach_data=copy.deepcopy(coaches())
+        coach_data["teams"]["MTL"]["role_status"]="acting_reported"
+        coach_data["teams"]["MTL"]["game_day_bench_status"]="unconfirmed"
+        official={"teams":{"MTL":{"status":"official_verified"},
+                           "NYR":{"status":"official_verified"}}}
+        report=audit(source(), slate(lineups=profiles(),coaches=coach_data),
+                     rosters(), official, schedule_audit())
+        self.assertFalse(report["ready_for_auto_publish"])
+        self.assertTrue(any("game-day bench unconfirmed" in issue for issue in report["issues"]))
+        self.assertTrue(report["coaching_profiles_present"])
+
     def test_expired_individual_coach_review_blocks_publication(self):
         coach = copy.deepcopy(coaches())
         coach["teams"]["MTL"]["reviewed_on"] = "2026-11-01"
