@@ -33,6 +33,46 @@
       "implication": "Test that stated balance against Utah's observed attempts for/against, expected-goals share, and high-danger differential, especially versus Vancouver's recent defensive pressure.",
       "source_title": "Mammoth coach Tourigny on aggression, speed and poise (Apr 28, 2026)",
       "url": "https://www.nhl.com/news/utah-coach-andre-tourigny-real-student-of-the-game"
+    },
+    "LAK": {
+      "name": "Peter Laviolette",
+      "style": "Offensive-zone motion, active support and more aggressive attacking concepts",
+      "commentary": "LA Kings camp reporting describes Laviolette encouraging puck movement, offensive-zone support and defensemen joining attacks. Players described a more aggressive offensive approach without abandoning defensive responsibility. These are attributed coaching priorities from training camp, not verified personnel or on-ice execution for today's matchup.",
+      "implication": "Compare recent 5v5 shot-attempt volume, offensive-zone pressure and power-play observations against actual results; do not infer tonight's PP units from the training-camp account.",
+      "source_title": "LA Kings Insider: Offense the Name of the Game at Kings Camp (Sep 21, 2026)",
+      "url": "https://www.nhl.com/kings/news/insider-offense-the-name-of-the-game-at-kings-training-camp",
+      "source_published_on": "2026-09-21",
+      "reviewed_on": "2026-11-17"
+    },
+    "BOS": {
+      "name": "Marco Sturm",
+      "style": "Defensive responsibility with controlled defenseman activation",
+      "commentary": "Boston's official October report describes Sturm's preference for defensemen joining the rush selectively; his November 16 practice comments emphasize maturity, composure, and development after recent losses. These statements establish coaching priorities rather than confirming a specific matchup tactic.",
+      "implication": "Check recent defenseman shots, ice time, team transition shot rates and verified combinations; defensive activation does not itself guarantee individual opportunities.",
+      "source_title": "Bruins Practice Report: Lohrei, Bruins Look to Bounce Back (Nov 16, 2026)",
+      "url": "https://www.nhl.com/bruins/news/topic/game-day-coverage/practice-report-lohrei-bruins-look-to-bounce-back",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17"
+    },
+    "EDM": {
+      "name": "Mike Babcock",
+      "style": "High practice standards, accountability and adaptation to current players",
+      "commentary": "In November 13 Oilers reporting, Connor McDavid credited Babcock with setting demanding team standards and energizing practices. Babcock emphasized adapting coaching methods rather than assuming past systems will work today. This is documented leadership context, not a sourced formation or special-teams deployment.",
+      "implication": "Evaluate actual opponent pressure, individual deployment and shifts before attributing changes to the coach; do not assume a pregame tactic from organizational messaging.",
+      "source_title": "Oilers: Babcock having fun ahead of Toronto return (Nov 13, 2026)",
+      "url": "https://www.nhl.com/news/blog-babcock-having-fun-with-oilers-ahead-of-making-his-return-to-toronto",
+      "source_published_on": "2026-11-13",
+      "reviewed_on": "2026-11-17"
+    },
+    "FLA": {
+      "name": "Paul Maurice",
+      "style": "Forechecking as a core team identity",
+      "commentary": "In a Florida Panthers game preview published October 22, Maurice explicitly identified the forecheck as a defining part of the team's game and criticized a recent performance for failing to establish it. This reports his stated emphasis; it does not prove present execution or a particular deployment.",
+      "implication": "Cross-check forecheck-related shot pressure, 5v5 territorial play and special-teams records independently; a coach's statement is not evidence of today's lines.",
+      "source_title": "Panthers: Preview at Pittsburgh (Oct 22, 2026)",
+      "url": "https://www.nhl.com/panthers/news/topic/previews/preview-panthers-close-out-back-to-back-in-pittsburgh",
+      "source_published_on": "2026-10-22",
+      "reviewed_on": "2026-11-17"
     }
   }
 }
