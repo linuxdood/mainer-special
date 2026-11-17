@@ -23,6 +23,24 @@ Official OpenAI documentation now describes Sites D1 relational storage, R2 obje
 
 **Proposed server side:** authorized POST `/api/briefing/ingest` validates body and audit independently, stores a versioned transaction in D1 (or another verified storage binding), and atomically updates a last-good pointer. Authenticated GET `/api/briefing/current` returns only the verified latest record. The site's built-in access gate and application authorization are distinct, and D1 must be provisioned in the existing Site first.
 
+## Staging backend implementation prepared — November 17, 2026
+
+**GitHub-only reference implementation, not installed or configured in Sites:**
+
+- `sites/staging/migrations/0001_verified_briefing.sql` provides D1 tables for immutable content-addressed payload records and an atomic pointer to the most recent accepted briefing. Apply to an **unpublished staging database** only after checking the existing Sites runtime and obtaining approval.
+- `sites/staging/briefing-api.mjs` exports a Fetch-style `handleBriefingRequest(request, env)`. It implements `POST /api/briefing/ingest` and `GET /api/briefing/current`. Sites' actual server framework/router is **not known** in this GitHub context, so these handlers are not yet mounted into the real Site.
+- The ingest endpoint requires a distinct 32+ character server-only write token, compares SHA-256 of the received bytes with the client header, validates complete independently sourced NHL team, PP/PK and coaching evidence, enforces Eastern slate date and pregame timestamp boundaries, stores with D1 `batch`, rejects stale/replayed data and returns a receipt echoing the content digest/date.
+- The GET endpoint returns the last successfully accepted JSON, with `Cache-Control: no-store`; the browser already rejects stale records rather than presenting old research as today's briefing.
+- `scripts/test_sites_staging.mjs` mocks the storage binding and exercises success, duplicate delivery, authentication failure, missing source coverage, stale records and retained last-good behavior. PR CI runs this separately from the existing 104 Python tests and UI smoke tests.
+- The optional `MAINER_ENABLE_HISTORICAL_FIXTURES=true` flag is restricted to unpublished staging for testing an old verified fixture. Production must omit/disable it.
+- The external GitHub sender already exists at `scripts/push_verified_feed.py` with `--send` opt-in and distinct Sites bypass and API credentials. No tokens or routes have been created.
+
+**Important:** The handler is a framework-neutral **reference**. It must be adapted to the real Sites application structure and actual `env` D1 binding, then exercised end-to-end. Documentation of Sites capabilities is not proof of an accessible deployment or successful external POST.
+
+### Handoff for Sites editor
+
+Inspect the existing MAINER SPECIAL Sites project in the Sites editor before changing anything. Identify the actual routing framework and current data bindings. Implement the two routes using the reviewed `sites/staging/briefing-api.mjs` contract in an unpublished version only. Apply the migration to a staging D1 binding; never touch existing production data. Test a historical full ready payload in staging and compare the server acknowledgement digest with the original payload SHA-256; GET must return the same data. Test unauthorized POST, missing PP/PK, stale date, and duplicate resend. Preserve approved v2.6 collapsible interface and the live November 15 production page. **Do not publish or provision production credentials, enable cron or send notifications without approval.**
+
 ## The missing hosting decision
 
 The existing ChatGPT Sites project is user-managed and not accessible via a publishing/hosting connector in this GitHub development conversation. GitHub Actions artifacts are temporary and are **not** browser-fetchable permanent feeds. A static page hosted on Sites cannot fetch a private GitHub repository directly without an authorization service; embedding a GitHub token in client JavaScript is prohibited.
