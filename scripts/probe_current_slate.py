@@ -17,6 +17,7 @@ from src.fetch_official_rosters import fetch_team, last_completed_game_skaters
 from src.official_slate_verify import official_games, SCORE_URL
 from src.observed_lineups import collect as collect_lineups
 from src.official_shiftcharts import add_shift_diagnostics
+from src.official_manpower_events import add_event_diagnostics
 from src.verified_coaches import coach_for_team
 
 EASTERN = ZoneInfo("America/Toronto")
@@ -113,6 +114,7 @@ def main() -> None:
         # A secondary diagnostic only for unresolved PP/PK observations.
         # NHL shift charts cannot establish ranked special-team units alone.
         report = add_shift_diagnostics(report, rosters)
+        report = add_event_diagnostics(report, rosters)
     except Exception as exc:
         report = {"schema": "mainer-current-slate-source-probe-v1",
                   "date_eastern": day, "publication_ready": False,
@@ -124,6 +126,9 @@ def main() -> None:
                       "teams_expected": report.get("teams_expected"),
                       "teams_with_source_evidence": report.get("teams_with_source_evidence"),
                       "official_shiftchart_games_checked": report.get("official_shiftchart_games_checked"),
+                      "official_manpower_games_checked": report.get("official_manpower_games_checked"),
+                      "official_manpower_sampled_teams": sum(v.get("overlap_status") == "sampled"
+                          for v in report.get("official_manpower_event_diagnostics", {}).values()),
                       "official_shiftchart_available": sum(v.get("status") == "available"
                             for v in report.get("official_shiftchart_diagnostics", {}).values()),
                       "source_error": report.get("issues"),
