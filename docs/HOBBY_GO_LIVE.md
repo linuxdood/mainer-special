@@ -1,6 +1,6 @@
 # MAINER SPECIAL — Usable-first daily hobby briefing go-live
 
-**Status:** Code prepared on `audit/sites-consolidation-v2`; the existing Sites app is NOT modified merely by these commits. Owner approved unattended publication for a hobby briefing, without requiring optional PP/PK, coaching or all-player completeness. Do not claim it is running until the existing Sites URL is inspected after a live upload.
+**Status:** Existing Sites version 7 is published and the November 17 hobby upload/readback succeeded. Recurring GitHub collection and delivery remain pending the protected settings and default-branch workflow release described below.
 
 ## What is already implemented
 
@@ -35,3 +35,16 @@
 - Official date/game/club identity, actual source provenance and no fabricated numbers are non-negotiable.
 - Optional game-level PP/PK, coaching, official skater reconciliation and all-team completeness are *enhancements*, not blockers for the hobby release.
 - Do not present a successful CI run as successful publication. Validate the public URL itself.
+
+
+## Hobby briefing installed on existing Sites — November 17, 2026
+
+- User authorized publication of the usable-first hobby release with optional PP/PK/coaching gaps visibly retained. Existing project `appgprj_6afa262079e48191b96ddf05ae453ec9` remains owner-private at https://mainer-special.linuxdood.chatgpt.site.
+- Sites version 7 `appgprj_6afa262079e48191b96ddf05ae453ec9~appgver_3bc5823e69248191a84b6aa2e43aa706`, source `b412ddd22178f57860fafcbae12ecec74637793b`, deployment `appgdep_6afcc8517b8c8191ad21f85ab0a4ef19`, succeeded at 2026-11-17 16:34:17 EST. Archive SHA-256 `5276af9b9f8b4ca5931afd93b6a49b3a083d9297c147b373dfc0d40eff36f9be`.
+- Installed supplied `Mainer_Special_Hobby_Live_Shell.html`, retaining v2.6 major sections, nested expanders, filters, existing historical ledger, and Research Coverage route. Package identifies source `8cccec93f2ac80414c155ac719be6ba8f374be73` with successful GitHub PR regression `44173403864`, independently checked. Sites adaptations have their own local checks.
+- Mounted POST `/api/hobby/ingest` and GET `/api/hobby/current` in the existing Fetch Worker, mapping its `DB` to the reference handler's `MAINER_BRIEFINGS_DB`. Applied journaled `0002_hobby_briefing.sql` through the Sites deployment. Production overview now includes `hobby_current`, `hobby_snapshots`, and existing `picks`, `settlements`, `snapshots`. No strict verified briefing tables existed in this production binding.
+- Set protected server-only `MAINER_INGEST_TOKEN`, omitted historical-fixture mode, and reused the existing Site bypass credential. No credential values were written into documentation or source. POST requires the independent write token. GET accepts authenticated visitors or the authorized service credential, behind the private Sites gate.
+- Delivery of supplied real November 17 hobby JSON succeeded, 11 games. Authenticated GET returned the exact submitted bytes and SHA-256 `025bf4ebddc4b204022dae906b0f9f860386a44f94896e677c325411b88ee468`. Root HTML returned HTTP 200 and contains the same-origin hobby feed URL. Browser visual verification of live dashboard is pending because the cloud browser reached the ChatGPT sign-in screen.
+- Local tests passed actual dashboard JavaScript/11-game rendering and disk-backed SQLite ingestion, authorization, exact digest readback, optional research omissions, invalid-update last-good preservation, persistence after database reopen, and existing ledger access. D1 payload cap was reduced to 1.9 MB, received JSON bytes are retained for exact-digest readback, and equal-timestamp conflicting content cannot replace current.
+- **Recurring GitHub delivery remains inactive/unverified.** GitHub connector returned 404 for `.github/workflows/hobby-daily.yml` on `main`. No connected tool for GitHub Actions secret/variable settings was available. Configure protected `MAINER_SITES_BYPASS_TOKEN`, `MAINER_SITES_WRITE_TOKEN` matching Sites secret, and variable `MAINER_ALLOWED_SITE_HOST=mainer-special.linuxdood.chatgpt.site`. Carefully release the workflow and dependencies to default branch, enable `MAINER_HOBBY_AUTOPUBLISH=true`, and verify a manual GitHub dispatch completes collection, delivery and readback before calling the schedule operational.
+- **Rollback** — previously published Sites version 4 `appgprj_6afa262079e48191b96ddf05ae453ec9~appgver_8fcbabe1098c81918932e9f7c57f783c`, source `b11ea59d29c5ab28adca4f6ae0e8936414c131d4`, remains saved. Code rollback leaves additive D1 tables intact. Draft PR #1 and GitHub main were not merged by this Sites integration.
