@@ -1,4 +1,5 @@
 """Regression tests for daily readiness and verified roster provenance."""
+import copy
 import unittest
 
 from src.daily_readiness import audit, normalized_name, official_roster_names
@@ -133,6 +134,33 @@ class DailyReadinessTests(unittest.TestCase):
         self.assertFalse(report["ready_for_auto_publish"])
         self.assertEqual(report["game_checks"][1]["status"], "incomplete")
         self.assertTrue(any("duplicate NHL game ID" in x for x in report["issues"]))
+
+    def test_previous_game_unit_date_must_match_official_last_game(self):
+        lineups = copy.deepcopy(profiles())
+        roster = rosters()
+        roster["MTL"]["last_game_date"] = "2026-11-14"
+        out = audit(source(), slate(lineups=lineups, coaches=coaches()),
+                    roster, {"teams": {"MTL": {"status": "official_verified"},
+                                       "NYR": {"status": "official_verified"}}},
+                    schedule_audit())
+        self.assertFalse(out["ready_for_auto_publish"])
+        self.assertTrue(any("observation date" in issue for issue in out["issues"]))
+        lineups["teams"]["MTL"]["special_teams_evidence"]["observed_date"] = "2026-11-16"
+        out = audit(source(), slate(lineups=lineups, coaches=coaches()),
+                    rosters(), {"teams": {"MTL": {"status": "official_verified"},
+                                          "NYR": {"status": "official_verified"}}},
+                    schedule_audit())
+        self.assertFalse(out["ready_for_auto_publish"])
+
+    def test_expired_individual_coach_review_blocks_publication(self):
+        coach = copy.deepcopy(coaches())
+        coach["teams"]["MTL"]["reviewed_on"] = "2026-11-01"
+        out = audit(source(), slate(lineups=profiles(), coaches=coach),
+                    rosters(), {"teams": {"MTL": {"status": "official_verified"},
+                                          "NYR": {"status": "official_verified"}}},
+                    schedule_audit())
+        self.assertFalse(out["ready_for_auto_publish"])
+        self.assertTrue(any("expired individual review" in issue for issue in out["issues"]))
 
     def test_missing_unit_source_or_wrong_size_blocks_release(self):
         lineup=profiles()
