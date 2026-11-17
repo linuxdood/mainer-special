@@ -183,6 +183,66 @@
       "url": "https://www.nhl.com/wild/news/minnesota-wild-toronto-maple-leafs-game-recap-november-12-2026-x7737",
       "source_published_on": "2026-11-13",
       "reviewed_on": "2026-11-17"
+    },
+    "ANA": {
+      "name": "Joel Quenneville",
+      "style": "Game-to-game personnel integration and adapting available forward roles",
+      "commentary": "NHL reporting in November identifies Quenneville as Anaheim coach and documents the expected reintegration of previously unavailable players. This is roster-management context, not independent evidence of a specific forecheck, PP unit or tactical scheme.",
+      "implication": "Check actual official roster status and observed player roles rather than presuming returning players' deployment.",
+      "source_title": "NHL Status Report: Terry makes season debut for Ducks (Nov 11, 2026)",
+      "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-november-11-2026",
+      "source_published_on": "2026-11-12",
+      "reviewed_on": "2026-11-17"
+    },
+    "STL": {
+      "name": "Jim Montgomery",
+      "style": "Earlier shots, less hesitation after offensive-zone possession",
+      "commentary": "In the Blues' November 16 preview, Montgomery criticized players for delaying shots while seeking perfect shooting lanes after sustained zone time. This is a documented coaching interpretation of a previous game, not proof of a present tactical change.",
+      "implication": "Compare verified shot attempts, shots on goal and blocked attempts against the opponent rather than assuming a higher shot total.",
+      "source_title": "Blues: Preview vs Ducks (Nov 16, 2026)",
+      "url": "https://www.nhl.com/blues/news/preview-blues-vs-ducks-11172026",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17"
+    },
+    "DAL": {
+      "name": "Glen Gulutzan",
+      "style": "Defensive identity and improving offensive execution",
+      "commentary": "A November 12 Stars club video identifies Gulutzan's emphasis on Dallas's defensive identity, while official earlier preseason coverage described seeking offensive gains from sound defensive habits. Neither source establishes tonight's game plan or lineup.",
+      "implication": "Review current defensive chances conceded, breakouts and offensive-zone pressures from recorded games; don't infer individual deployment.",
+      "source_title": "Stars: Gulutzan WPG at DAL pregame discussion (Nov 12, 2026)",
+      "url": "https://www.nhl.com/stars/video/topic/training-camp/wpg-dal-pregame-glen-gulutzan-6408293832112",
+      "source_published_on": "2026-11-12",
+      "reviewed_on": "2026-11-17"
+    },
+    "VGK": {
+      "name": "Ryan Craig",
+      "style": "Puck-moving defenders, defensive activation and competitive role distribution",
+      "commentary": "NHL's September coaching preview describes Craig's stated intention to involve defensemen offensively, balance goaltending usage and preserve elements of the existing Vegas system. This is a preseason intention, not current verified special-teams or goalie assignments.",
+      "implication": "Check individual defenseman shot metrics, recent minutes and official personnel before interpreting these priorities as on-ice changes.",
+      "source_title": "NHL: Craig on Golden Knights' mindset (Sep 15, 2026)",
+      "url": "https://www.nhl.com/news/ryan-craig-talks-vegas-golden-knights-mindset-entering-season",
+      "source_published_on": "2026-09-15",
+      "reviewed_on": "2026-11-17"
+    },
+    "CGY": {
+      "name": "Ryan Huska",
+      "style": "Simple puck progression and attacking-zone skill opportunities",
+      "commentary": "In November 9 NHL game reporting, Huska described playing more simply and relying on skilled plays once Calgary reaches the offensive zone. This is a previously observed coaching statement, not an assumption about tonight's lineup or PP personnel.",
+      "implication": "Verify entries, shots and zone chances together with actual player usage before attributing improvements to these priorities.",
+      "source_title": "NHL: Flames rally past Flyers (Nov 8, 2026)",
+      "url": "https://www.nhl.com/news/philadelphia-flyers-calgary-flames-game-recap-november-8-2026",
+      "source_published_on": "2026-11-09",
+      "reviewed_on": "2026-11-17"
+    },
+    "SJS": {
+      "name": "Ryan Warsofsky",
+      "style": "Fast forecheck and simple direct attacking play",
+      "commentary": "In a November 16 Sharks game recap, Warsofsky described the club's strong first period in terms of skating speed, forechecking and simple play behind the opponent. This is an attributed assessment of one earlier game, not a guarantee the style will recur tonight.",
+      "implication": "Cross-check verified shot pressure, forecheck outcomes, transition play and player-level ice time independently.",
+      "source_title": "Sharks: Win ends Predators streak (Nov 16, 2026)",
+      "url": "https://www.nhl.com/sharks/news/nashville-predators-san-jose-sharks-game-recap-november-15-2026-x4549",
+      "source_published_on": "2026-11-16",
+      "reviewed_on": "2026-11-17"
     }
   }
 }
