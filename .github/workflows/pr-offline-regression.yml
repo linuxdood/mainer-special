@@ -45,9 +45,14 @@ jobs:
         run: node scripts/test_sites_staging.mjs
       - name: Hobby publishable-partial D1 and auth contract regression
         run: node scripts/test_hobby_sites.mjs
+      - name: Gather current public player/5v5 data for hobby preview (best effort)
+        continue-on-error: true
+        run: |
+          python -m src.collect --season 2026 --output dist/hobby_snapshot.json
+          python -m src.matchups --input dist/hobby_snapshot.json --output dist/hobby_matchups.json
       - name: Build live usable-first hobby briefing and dashboard (for release QA)
         run: |
-          python -m scripts.build_hobby_briefing --output dist/hobby_briefing.json --html dist/Mainer_Special_Hobby_Briefing.html
+          python -m scripts.build_hobby_briefing --research dist/hobby_matchups.json --output dist/hobby_briefing.json --html dist/Mainer_Special_Hobby_Briefing.html
           node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Briefing.html
       - name: Save hobby briefing release-candidate artifacts
         uses: actions/upload-artifact@v4
