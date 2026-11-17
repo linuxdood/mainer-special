@@ -103,6 +103,46 @@
       "url": "https://www.nhl.com/flyers/news/flyers-coaches-gather-before-camp",
       "source_published_on": "2026-08-27",
       "reviewed_on": "2026-11-17"
+    },
+    "OTT": {
+      "name": "Travis Green",
+      "style": "Disciplined 200-foot play and accountable defensive details",
+      "commentary": "NHL reporting on November 11 attributed Ottawa's development under Green partly to demanding defensive discipline and responsible play throughout the rink, including improvements among young forwards. This is source-linked coaching context, not a confirmed tactic for the Winnipeg game.",
+      "implication": "Compare current shot suppression, chances conceded, and transition metrics; do not assume team discipline implies a player-specific hit rate.",
+      "source_title": "NHL: Green helping establish Senators foundations (Nov 11, 2026)",
+      "url": "https://www.nhl.com/news/travis-green-helping-to-set-foundational-steps-for-ottawa-senators-as-coach",
+      "source_published_on": "2026-11-11",
+      "reviewed_on": "2026-11-17"
+    },
+    "WPG": {
+      "name": "Scott Arniel",
+      "style": "Faster transitions, forechecking and defensive responsibility",
+      "commentary": "Winnipeg's October club report describes Arniel's offseason review emphasizing speed, structure, responsible rush defense and improved zone attacks. These are stated development goals and do not verify a particular lineup or that results have improved.",
+      "implication": "Check current L5/L10 pace and chance suppression against measured game data and deployed player TOI before claiming effects.",
+      "source_title": "Jets: Morrissey sees faster team taking shape (Oct 1, 2026)",
+      "url": "https://www.nhl.com/jets/news/topic/jets-news/morrissey-sees-faster-jets-team-taking-shape",
+      "source_published_on": "2026-10-01",
+      "reviewed_on": "2026-11-17"
+    },
+    "WSH": {
+      "name": "Spencer Carbery",
+      "style": "Organized power-play entries, zone recoveries and shot-generated momentum",
+      "commentary": "In Capitals reporting on November 14, Carbery described his expectations for an organized power play: controlled entries, offensive-zone time, recoveries, and shot/chance creation even when a goal does not result. He acknowledged inconsistent unit combinations. This does not establish today's PP1 or PP2 personnel.",
+      "implication": "Evaluate observed man-advantage minutes, entries, individual shots and opposing penalty-kill exposure separately; treat the mentioned unit experimentation as historical context.",
+      "source_title": "Capitals: Caps Seeking Power Surge (Nov 14, 2026)",
+      "url": "https://www.nhl.com/capitals/news/caps-seeking-power-surge",
+      "source_published_on": "2026-11-14",
+      "reviewed_on": "2026-11-17"
+    },
+    "TBL": {
+      "name": "Jon Cooper",
+      "style": "Simplified shoot-to-create power play and adaptable unit deployments",
+      "commentary": "Tampa Bay's October 29 club reporting described Cooper's power-play group seeking more shots and rebounds while trying multiple arrangements rather than relying solely on elaborate passing. Cooper explicitly described the units as a work in progress. None of those combinations is confirmed for today's game.",
+      "implication": "Cross-check independently dated PP1/PP2 observations and recent PP TOI, plus shot and rebound opportunities, instead of assuming the article's examples remain current.",
+      "source_title": "Lightning: Simplified power play and shooting mentality (Oct 29, 2026)",
+      "url": "https://www.nhl.com/lightning/news/simplified-lightning-power-play-clicks-with-shooting-mentality-oct-29-2026",
+      "source_published_on": "2026-10-29",
+      "reviewed_on": "2026-11-17"
     }
   }
 }
