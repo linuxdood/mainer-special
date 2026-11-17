@@ -13,7 +13,8 @@ The full, version-controlled instructions for every new MAINER SPECIAL developme
 1. [Current project state](PROJECT_STATE.md) — branch, release, evidence, and authorization status.
 2. [Protected dashboard features](docs/PROTECTED_FEATURES.md) — UI/data behavior that must remain intact.
 3. [Release history](docs/RELEASE_HISTORY.md) — distinguishes GitHub commits, previews and actual published versions.
-4. [Production consolidation plan](docs/PRODUCTION_CONSOLIDATION_PLAN.md) — inventory, safe cleanup, release blockers and future Performance Lab data foundation.
+4. [Production consolidation plan](docs/PRODUCTION_CONSOLIDATION_PLAN.md)
+5. [Verified live-feed delivery prototype](docs/LIVE_FEED_DELIVERY.md) — JSON contract, data-driven shell, Sites hosting prerequisites and failure modes. — inventory, safe cleanup, release blockers and future Performance Lab data foundation.
 
 ## Repository layout
 
