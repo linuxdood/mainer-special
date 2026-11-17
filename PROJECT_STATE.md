@@ -1,3 +1,13 @@
+## Independent date-scoped NHL scoreboard reconciliation — November 17, 2026 (development only)
+
+- New `src/official_slate_verify.py` **re-fetches the NHL web scoreboard** for the generated Eastern date and compares every regular-season game ID, both teams, exact scheduled UTC starts and game state, with duplicate/missing detection.
+- A scoreboard containing started games cannot authorize a complete pregame package; legitimate zero-game days report `verified_empty` without falsely declaring a full playable briefing ready. An absent/malformed upstream source fails closed.
+- `src.daily_readiness` now requires the independent schedule reconciliation report in addition to official player-history, lineup/units and coaching audits. CI workflow `.github/workflows/daily-data.yml` collects this report immediately before readiness; includes it in successful/failed-run diagnostics.
+- This is a **separate acquisition from the same NHL-operated feed**, not verification against a wholly independent third-party schedule. The source's authenticity and availability remain external dependencies; full same-day club research is still not proven.
+- New deterministic offline tests cover exact agreement, missing matchup, wrong team/start, started game, empty day, malformed feed and cross-UTC Eastern-day boundary.
+- Exact commit/run verification must be inspected after all documentation edits. No merge, production schedule activation, Sites deployment or staging payload ingestion was performed.
+- **Next:** handle zero-game dates with a dedicated safe non-briefing state in downstream workflow, add official schedule second-source checks if feasible, and execute real all-team research verification before staging delivery.
+
 ## Full-slate verification hardening — November 17, 2026 (development only)
 
 - Tightened `src/daily_readiness.py` so missing official player-history audit always blocks readiness; each participating club must have `official_verified` history status.
