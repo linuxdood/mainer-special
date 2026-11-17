@@ -250,7 +250,7 @@ header h1{font-size:23px}
 .lineups-section.major-section > .major-content{padding:0 15px 14px}
 @media(prefers-reduced-motion:reduce){.major-summary::after{transition:none!important}}
 @media(max-width:620px){.major-section .major-summary{padding:11px 12px}.major-section .major-content{padding:0 10px 11px}.major-section.slate-overview .major-summary{flex-wrap:wrap}}
-.feed-unverified .major-section,.feed-unverified #lineups,.feed-unverified #intro{display:none!important}
+.feed-unverified .major-section,.feed-unverified #lineups,.feed-unverified #intro,.feed-unverified #review-only-warning{display:none!important}
 </style></head><body class="__BODY_CLASS__">
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="feed-status" class="panel small" role="status" aria-live="polite" hidden></div><div id="intro" class="panel"></div><div id="coverage-status" class="panel small" hidden aria-label="Observed research coverage"></div><div id="review-only-warning" class="panel warn small" hidden role="status"></div>
