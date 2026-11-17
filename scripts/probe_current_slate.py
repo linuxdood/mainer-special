@@ -76,11 +76,20 @@ def probe(day: str, scoreboard: dict, roster_getter,
             "lineup_error": audit.get("issues", {}).get(code),
             "lineup_issue_type": audit.get("issue_types", {}).get(code),
             "coaching_role_status": (coach or {}).get("role_status", "head_reviewed"),
+            "coach_name": (coach or {}).get("name"),
+            "coach_reviewed_on": (coach or {}).get("reviewed_on"),
+            "coach_source_title": (coach or {}).get("source_title"),
+            "coach_source_url": (coach or {}).get("url"),
+            "coach_commentary": (coach or {}).get("commentary"),
+            "coach_implication": (coach or {}).get("implication"),
+            "lineup_source_url": ((observation or {}).get("special_teams_evidence")
+                                  or {}).get("source_url"),
         }
     return {
         "schema": "mainer-current-slate-source-probe-v1",
         "date_eastern": day, "official_scoreboard": f"{SCORE_URL}/{day}",
         "game_ids": [game["id"] for game in games],
+        "matchups": games,
         "games": len(games), "teams_expected": len(teams),
         "teams_with_source_evidence": sum(
             item["status"] == "source_complete_for_probe" for item in review.values()),
