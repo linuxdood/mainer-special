@@ -10,7 +10,7 @@ from datetime import date
 import json
 from pathlib import Path
 
-from src.verified_coaches import coaching_for_slate
+from src.verified_coaches import coach_for_team
 
 
 def coverage(slate: dict, history: dict, lineup_audit: dict,
@@ -19,15 +19,9 @@ def coverage(slate: dict, history: dict, lineup_audit: dict,
     date.fromisoformat(day)
     codes = sorted({entry["game"][side] for entry in slate.get("games", [])
                     for side in ("away", "home")})
-    # Verify each team's coach review independently. A missing opponent
-    # cannot erase an otherwise valid, source-reviewed team profile.
-    coach_teams = {}
-    for code in codes:
-        one_team = {"slate_date_eastern": day,
-                    "games": [{"game": {"away": code, "home": code}}]}
-        profile = coaching_for_slate(one_team, coaching_library)
-        if profile and code in profile.get("teams", {}):
-            coach_teams[code] = profile["teams"][code]
+    # Count independently reviewed team profiles without creating a fake game.
+    coach_teams = {code: profile for code in codes
+                   if (profile := coach_for_team(code, day, coaching_library))}
     lineups = (slate.get("lineup_profiles") or {}).get("teams") or {}
     observed = set(lineups)
     lineup_errors = (lineup_audit or {}).get("issues") or {}
