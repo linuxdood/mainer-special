@@ -92,3 +92,14 @@ A future conversation must not recreate outdated v2.4 instructions when v2.5 was
 - Staging-only service and write credentials were created and kept out of repository content. Historical-fixture mode is enabled only on the isolated staging project. No production credentials, production publication, schedule activation, or PR merge occurred.
 - Earlier staging deployment used source `9cde0f8e1070f44a6e08f5ef9c95f6edea4744ef`, version 1, deployment `appgdep_6afc788857e08191879382f44a6be13e`. This is the staging code rollback reference. Its schema migrations persist across code rollback.
 - **Next milestone** — submit a genuinely independently verified current briefing to staging, verify its digest/date and visible dashboard, then seek separate production rollout approval. Production MAINER SPECIAL remains a separate project `appgprj_6afa262079e48191b96ddf05ae453ec9`.
+
+
+## Research Coverage separate unpublished Sites view — November 17, 2026
+
+User requested a separate Research Coverage preview in existing MAINER SPECIAL project `appgprj_6afa262079e48191b96ddf05ae453ec9`. Saved Sites version 6 (`appgprj_6afa262079e48191b96ddf05ae453ec9~appgver_6e4f8a00cf888191bfa837b7253cdb97`), source `9c1d3d1f18c0a4a6f666bcbb575e2d6c1c51590a`, archive SHA-256 `4fcfc266b1cccf8d56ca2aaad6837884640f52a101745b6e6cfdc6afed1ded3c`, with no deployment ID.
+
+Added `/research-coverage` as an alias for the package HTML asset. Source package reports GitHub commit `16feb9731709bc9eae5938730ac0980c6bf4d450`, workflow `44152796298`, artifact `14359317564`. The imported page contains 11 November 17 matchups, 22 clubs, 12/22 clubs passing limited source checks, 10 clubs with gaps, and 34 HTTPS source links. Coverage is explicitly incomplete. The supplied source findings were preserved without a new independent NHL research audit.
+
+Local browser review verified all-matchups, needs-evidence (8 games), and limited-evidence-present (3 games) filters. Opened the original homepage and ran its HTML smoke check. `public/index.html` remains byte-identical to saved v2.6 source `05d4de487104ee52a9d641294e449e39c50e1070`. The page heading and dated staging label were clarified for this view.
+
+No verified briefing database writes, runtime credential changes, migrations, access-setting changes, or website publication were performed. Next step is user visual review of the separate unpublished coverage view. Current GitHub development HEAD was `40ad8d76f281b477d29c32aed1202053485b5015` before this documentation update. Sites build/browser checks certify the imported view only.
