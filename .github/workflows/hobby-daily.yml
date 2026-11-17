@@ -41,10 +41,18 @@ jobs:
           if test -s dist/hobby_latest.json; then
             python -m src.matchups --input dist/hobby_latest.json --output dist/hobby_matchups.json
           fi
+      - name: Retrieve and attach previous-game observed lineups (best effort)
+        continue-on-error: true
+        run: |
+          if test -s dist/hobby_matchups.json; then
+            python -m src.fetch_official_rosters --slate dist/hobby_matchups.json --output dist/hobby_rosters.json
+            python -m src.observed_lineups --slate dist/hobby_matchups.json --rosters dist/hobby_rosters.json --output dist/hobby_lineups.json --audit-output dist/hobby_lineup_audit.json
+          fi
       - name: Assemble usable hobby research from official NHL slate, form and any same-day player/5v5 data
         run: |
           python -m scripts.build_hobby_briefing \
             --research dist/hobby_matchups.json \
+            --lineups dist/hobby_lineups.json \
             --output dist/hobby_briefing.json \
             --html dist/Mainer_Special_Hobby_Briefing.html
           python - <<'PY'
