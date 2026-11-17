@@ -15,38 +15,63 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_COACH_REVIEW_AGE_DAYS = 7
 
 
-def coaching_for_slate(slate: dict, library: dict, max_age: int = MAX_COACH_REVIEW_AGE_DAYS) -> dict | None:
-    day = slate.get("slate_date_eastern")
-    reviewed = library.get("reviewed_on")
+def coach_for_team(team: str, slate_day: str, library: dict,
+                   max_age: int = MAX_COACH_REVIEW_AGE_DAYS) -> dict | None:
+    """Accept only independently source-reviewed, date-current team evidence.
+
+    Existing library-level review dates remain supported; an individual team's
+    reviewed_on field takes precedence for incremental research updates.
+    """
+    record = (library.get("teams") or {}).get(team)
+    if not isinstance(record, dict):
+        return None
+    reviewed = record.get("reviewed_on", library.get("reviewed_on"))
     try:
-        age = (date.fromisoformat(day) - date.fromisoformat(reviewed)).days
+        age = (date.fromisoformat(slate_day) - date.fromisoformat(reviewed)).days
     except (TypeError, ValueError):
         return None
     if not (0 <= age <= max_age):
         return None
-    teams = {
-        game["game"][side]
-        for game in slate.get("games", []) for side in ("away", "home")
-    }
-    source = library.get("teams") or {}
-    if not teams or not teams.issubset(source):
+    mandatory = ("name", "style", "commentary", "implication",
+                 "source_title", "url")
+    if not all(isinstance(record.get(field), str) and record[field].strip()
+               for field in mandatory):
         return None
-    selected = {}
-    for team in teams:
-        p = source[team]
-        if not all(isinstance(p.get(k), str) and p[k].strip()
-                   for k in ("name", "style", "commentary", "implication", "source_title", "url")):
-            return None
-        if not p["url"].startswith("https://"):
-            return None
-        selected[team] = p
-    return {
-        "as_of": day,
-        "reviewed_on": reviewed,
-        "review_age_days": age,
-        "note": library.get("source_policy", ""),
-        "teams": selected,
-    }
+    if not record["url"].startswith("https://"):
+        return None
+    # Show the actual per-team research date rather than a slate-wide date
+    # that could misrepresent older individual source review.
+    return {**record, "reviewed_on": reviewed, "review_age_days": age}
+
+
+def coaching_for_slate(slate: dict, library: dict,
+                       max_age: int = MAX_COACH_REVIEW_AGE_DAYS) -> dict | None:
+    day = slate.get("slate_date_eastern")
+    try:
+        date.fromisoformat(day)
+        teams = {game["game"][side] for game in slate.get("games", [])
+                 for side in ("away", "home")}
+    except (TypeError, ValueError, KeyError):
+        return None
+    if not teams:
+        return None
+    selected = {team: coach_for_team(team, day, library, max_age)
+                for team in teams}
+    if any(profile is None for profile in selected.values()):
+        return None
+    reviewed_dates = {profile["reviewed_on"] for profile in selected.values()}
+    result = {"as_of": day,
+              "note": library.get("source_policy", ""),
+              "teams": selected}
+    # Legacy fields represent a single common review date only; do not
+    # mislabel a mixed-date slate with a single date.
+    if len(reviewed_dates) == 1:
+        result["reviewed_on"] = next(iter(reviewed_dates))
+        result["review_age_days"] = next(iter(selected.values()))["review_age_days"]
+    else:
+        result["reviewed_on_by_team"] = {team: profile["reviewed_on"]
+                                          for team, profile in selected.items()}
+    return result
 
 
 def enrich(slate: dict, library: dict | None = None) -> dict:
