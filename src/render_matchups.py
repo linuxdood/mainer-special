@@ -250,7 +250,8 @@ header h1{font-size:23px}
 .lineups-section.major-section > .major-content{padding:0 15px 14px}
 @media(prefers-reduced-motion:reduce){.major-summary::after{transition:none!important}}
 @media(max-width:620px){.major-section .major-summary{padding:11px 12px}.major-section .major-content{padding:0 10px 11px}.major-section.slate-overview .major-summary{flex-wrap:wrap}}
-</style></head><body>
+.feed-unverified .major-section,.feed-unverified #lineups,.feed-unverified #intro{display:none!important}
+</style></head><body class="__BODY_CLASS__">
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
 <main><div id="feed-status" class="panel small" role="status" aria-live="polite" hidden></div><div id="intro" class="panel"></div>
 <details open class="major-section slate-overview" id="section-slate"><summary class="major-summary slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></summary><div class="major-content"><div id="choices" class="games"></div></div></details>
@@ -860,6 +861,7 @@ if(LIVE_FEED_URL){
    .then(payload=>{
     if(!verifiedEnvelope(payload))throw Error('Missing, stale or incomplete verification');
     DATA=payload.briefing;
+    document.body.classList.remove('feed-unverified');
     selected=0;
     $('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source snapshot '+
      DATA.data_snapshot_as_of+' • Data collection '+DATA.generated_at_utc;
@@ -895,7 +897,9 @@ def render(data, live_feed_url=None):
     if not re.fullmatch(r"[a-fA-F0-9]{7,40}",revision):
         revision="unknown"
     live_url=json.dumps(live_feed_url,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026") if live_feed_url else "null"
-    return HTML.replace("__MATCHUP_DATA__",serialized).replace("__SOURCE_REVISION__",revision[:12]).replace("__LIVE_FEED_URL__",live_url)
+    return (HTML.replace("__MATCHUP_DATA__",serialized).replace("__SOURCE_REVISION__",revision[:12])
+            .replace("__LIVE_FEED_URL__",live_url)
+            .replace("__BODY_CLASS__","feed-unverified" if live_feed_url else ""))
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",default="data/matchups.json")
