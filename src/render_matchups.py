@@ -253,7 +253,7 @@ header h1{font-size:23px}
 .feed-unverified .major-section,.feed-unverified #lineups,.feed-unverified #intro{display:none!important}
 </style></head><body class="__BODY_CLASS__">
 <header><h1>Mainer Special <span style="color:#72b8ef">/ Matchups</span></h1><div class="muted" id="meta"></div></header>
-<main><div id="feed-status" class="panel small" role="status" aria-live="polite" hidden></div><div id="intro" class="panel"></div>
+<main><div id="feed-status" class="panel small" role="status" aria-live="polite" hidden></div><div id="intro" class="panel"></div><div id="coverage-status" class="panel small" hidden aria-label="Observed research coverage"></div>
 <details open class="major-section slate-overview" id="section-slate"><summary class="major-summary slate-head"><div><h2>Slate overview</h2><span class="small muted">Verified team form · oldest to newest · L5 on tiles, L10 in selected matchup</span></div><span class="badge" id="slate-date"></span></summary><div class="major-content"><div id="choices" class="games"></div></div></details>
 <details open class="major-section" id="section-shortlist"><summary class="major-summary"><h2>Daily research shortlist</h2></summary><div class="major-content"><div id="shortlist"></div></div></details>
 <details open class="major-section" id="section-selected-matchup"><summary class="major-summary"><h2>Selected matchup · team form</h2></summary><div class="major-content"><div id="match-form"></div></div></details>
@@ -267,6 +267,7 @@ header h1{font-size:23px}
 <script type="application/json" id="snapshot">__MATCHUP_DATA__</script>
 <script>
 const LIVE_FEED_URL=__LIVE_FEED_URL__;
+const COVERAGE_REVIEW=__COVERAGE_REVIEW__;
 let DATA=JSON.parse(document.getElementById('snapshot').textContent);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selected=0;
@@ -746,11 +747,52 @@ function renderCrossmarket(game){
  '<div class="crossmarket-list">'+multiple.map(x=>'<div class="crossmarket-item"><strong>'+esc(x.player)+'</strong> <span class="badge">'+esc(x.team)+'</span><p>'+
  [...x.markets].map(([key,hits])=>esc(markets[key]||key)+' '+hits+'/10').join(' · ')+'</p></div>').join('')+'</div>';
 }
+function matchedCoverage(){
+ if(!COVERAGE_REVIEW||COVERAGE_REVIEW.date_eastern!==DATA.slate_date_eastern)return null;
+ if(!Array.isArray(DATA.games)||!Array.isArray(COVERAGE_REVIEW.matchups))return null;
+ const a=DATA.games.map(x=>x.game).filter(Boolean);
+ const b=COVERAGE_REVIEW.matchups;
+ if(a.length!==b.length||!a.length)return null;
+ const ids=x=>new Map(x.map(g=>[String(g.id),g]));
+ const actual=ids(a),reported=ids(b);
+ if(actual.size!==a.length||reported.size!==b.length)return null;
+ for(const [id,g] of actual){
+  const row=reported.get(id);
+  if(!row||g.away!==row.away||g.home!==row.home)return null;
+ }
+ return COVERAGE_REVIEW;
+}
+function coverageTag(code,review){
+ const team=review?.teams?.[code];
+ if(!team)return '<span class="badge" title="No source coverage evidence">Source unknown</span>';
+ const sourced=team.status==='source_complete_for_probe';
+ const label=sourced?'Limited sources reviewed':'Source gaps';
+ const details=(team.blockers||[]).map(x=>String(x).replaceAll('_',' ')).join(', ');
+ return '<span class="badge" title="'+esc(sourced
+  ?'Limited roster, observed previous-game units and coaching sources; NOT complete release readiness'
+  :'Incomplete source evidence: '+(details||'not verified'))+'">'+esc(code)+' · '+label+'</span>';
+}
+function renderCoverage(){
+ const pane=$('coverage-status');
+ const review=matchedCoverage();
+ if(!pane)return;
+ if(!review||document.body.classList.contains('feed-unverified')){pane.hidden=true;pane.innerHTML='';return;}
+ const verified=Object.values(review.teams||{}).filter(x=>x.status==='source_complete_for_probe').length;
+ const total=Object.keys(review.teams||{}).length;
+ pane.hidden=false;
+ pane.innerHTML='<strong>Research source coverage · '+esc(review.date_eastern)+'</strong> '+
+  '<span class="small muted">'+verified+'/'+total+
+  ' teams with limited roster / prior-game lineup / coaching source checks. '+
+  'Missing PP/PK evidence remains unverified. Not a full briefing readiness certificate.</span>';
+}
 function render(){
+ renderCoverage();
+ const review=matchedCoverage();
  $('choices').innerHTML=DATA.games.map((x,i)=>'<button data-i="'+i+'" class="'+(selected===i?'active':'')+'">'+
  '<div class="teams-tile">'+logo(x.game.away,x.team_logos?.away)+'<span class="versus">@</span>'+logo(x.game.home,x.team_logos?.home,true)+'</div>'+
  '<div class="small muted">'+dateFmt(x.game.start_utc)+' ET</div>'+
  formstrip(x.last10_form?.away,x.game.away,5)+formstrip(x.last10_form?.home,x.game.home,5)+
+ (review?'<div class="small">'+coverageTag(x.game.away,review)+' '+coverageTag(x.game.home,review)+'</div>':'')+
  interestBadge(x.review_interest)+'</button>').join('');
  $('choices').querySelectorAll('button').forEach(x=>x.onclick=()=>{selected=Number(x.dataset.i);render()});
  renderSlateShortlist();
@@ -883,7 +925,25 @@ if(LIVE_FEED_URL){
  }
 }
 </script></body></html>'''
-def render(data, live_feed_url=None):
+def eligible_coverage(data, coverage):
+    """Only expose source-review labels for an identical, dated NHL game set."""
+    if not isinstance(coverage, dict) or data.get("slate_date_eastern") != coverage.get("date_eastern"):
+        return None
+    games = [x.get("game") or {} for x in data.get("games", [])]
+    matchups = coverage.get("matchups")
+    if not games or not isinstance(matchups, list) or len(games) != len(matchups):
+        return None
+    by_id = {str(x.get("id")): x for x in matchups if isinstance(x, dict)}
+    if len(by_id) != len(matchups):
+        return None
+    for game in games:
+        row = by_id.get(str(game.get("id")))
+        if not row or any(game.get(key) != row.get(key) for key in ("away", "home")):
+            return None
+    return coverage
+
+
+def render(data, live_feed_url=None, coverage_review=None):
     if data.get("schema_version")!="mainer-matchups-v1":
         raise ValueError("Invalid matchup schema")
     serialized=json.dumps(data,separators=(",",":"),ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
@@ -896,9 +956,13 @@ def render(data, live_feed_url=None):
             revision=""
     if not re.fullmatch(r"[a-fA-F0-9]{7,40}",revision):
         revision="unknown"
+    coverage = eligible_coverage(data, coverage_review) if not live_feed_url else None
+    coverage_json = (json.dumps(coverage, separators=(",", ":"), ensure_ascii=False)
+                     .replace("<", "\\u003c").replace(">", "\\u003e")
+                     .replace("&", "\\u0026")) if coverage else "null"
     live_url=json.dumps(live_feed_url,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026") if live_feed_url else "null"
     return (HTML.replace("__MATCHUP_DATA__",serialized).replace("__SOURCE_REVISION__",revision[:12])
-            .replace("__LIVE_FEED_URL__",live_url)
+            .replace("__LIVE_FEED_URL__",live_url).replace("__COVERAGE_REVIEW__",coverage_json)
             .replace("__BODY_CLASS__","feed-unverified" if live_feed_url else ""))
 def main():
     p=argparse.ArgumentParser()
@@ -906,6 +970,7 @@ def main():
     p.add_argument("--output",default="dist/Mainer_Special_Matchups.html")
     p.add_argument("--backtest",default="data/backtest_results.json")
     p.add_argument("--live-feed-url",help="Same-origin /path or HTTPS verified briefing JSON; prototype only")
+    p.add_argument("--coverage-report", help="Optional date/game-matched source review JSON; offline QA only")
     args=p.parse_args()
     if args.live_feed_url:
         url=urlsplit(args.live_feed_url)
@@ -932,7 +997,8 @@ def main():
         if profiles.get("as_of")=="2026-11-15":
             data["coaching_profiles"]=profiles
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
-    dest.write_text(render(data,live_feed_url=args.live_feed_url),encoding="utf8")
+    coverage=json.loads(Path(args.coverage_report).read_text(encoding="utf-8")) if args.coverage_report else None
+    dest.write_text(render(data,live_feed_url=args.live_feed_url,coverage_review=coverage),encoding="utf8")
     print(f"Offline matchup screen generated: {dest} ({dest.stat().st_size:,} bytes)")
 if __name__=="__main__":
     main()
