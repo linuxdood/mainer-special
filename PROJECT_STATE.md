@@ -5,7 +5,7 @@
 - New `src/research_coverage.py` emits **non-publishing** per-team diagnostics covering official roster presence, official skater history status, sourced observed lines/PP/PK and the time-bounded source-reviewed coaching library.
 - New offline regression tests check partial lineup recovery and independent per-club source deficiencies. Daily development workflow saves `dist/research_coverage.json` in both success and failure diagnostics, before readiness.
 - **Important limitation:** `data/verified_coaching_library.json` currently covers only MTL, NYR, VAN and UTA, reviewed November 16. It is not full 32-club researched coverage. Historical third-party lineup URLs may no longer provide source text. We did not fabricate additional coach narratives, personnel or deployment.
-- No production merge, Sites publish, staging upload or automatic schedule change. Exact final commit and CI must be verified.
+- No production merge, Sites publish, staging upload or automatic schedule change. Code commit `ba4582d186fe8b5a1dfef517a7f676ee37e02062` passed [PR Offline Regression #44128658534](https://github.com/linuxdood/mainer-special/actions/runs/44128658534) after fixing two initial test failures; documentation-only commits require exact-HEAD confirmation.
 - **Next:** use the coverage inventory against an actual entire current slate, prioritize source gaps, develop a durable per-club coaching review workflow and a backup independently sourceable observed PP/PK collection path. Only then seek a genuinely ready package for staging.
 
 ## Independent date-scoped NHL scoreboard reconciliation — November 17, 2026 (development only)
