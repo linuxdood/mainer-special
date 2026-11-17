@@ -22,7 +22,8 @@ class CoachingLibraryTests(unittest.TestCase):
         self.assertEqual(set(self.library["teams"]),{"MTL","NYR","VAN","UTA",
                                                      "LAK","BOS","EDM","FLA",
                                                      "NYI","BUF","PHI","OTT","WPG","WSH","TBL",
-                                                     "TOR","CHI","NSH","MIN"})
+                                                     "TOR","CHI","NSH","MIN",
+                                                     "ANA","STL","DAL","VGK","CGY","SJS"})
         profiles=coaching_for_slate(
             {"slate_date_eastern":"2026-11-16","games":[
                 {"game":{"away":"MTL","home":"NYR"}},
@@ -35,7 +36,8 @@ class CoachingLibraryTests(unittest.TestCase):
 
     def test_new_club_coaching_sources_have_separate_publication_and_review_dates(self):
         for code in ("LAK", "BOS", "EDM", "FLA", "NYI", "BUF", "PHI",
-                     "OTT", "WPG", "WSH", "TBL", "TOR", "CHI", "NSH", "MIN"):
+                     "OTT", "WPG", "WSH", "TBL", "TOR", "CHI", "NSH", "MIN",
+                     "ANA", "STL", "DAL", "VGK", "CGY", "SJS"):
             record = self.library["teams"][code]
             self.assertEqual(record["reviewed_on"], "2026-11-17")
             self.assertLessEqual(record["source_published_on"], record["reviewed_on"])
