@@ -54,8 +54,10 @@ jobs:
         run: python -m src.verified_coaches --input data/matchups.json --output data/matchups.json
       - name: Capture dated, observed previous-game lineup and special-team units
         run: python -m src.observed_lineups --slate data/matchups.json --rosters dist/official_rosters.json --output dist/observed_lineups.json --audit-output dist/observed_lineups_audit.json --merge-into data/matchups.json
+      - name: Independently re-fetch and reconcile complete official NHL date scoreboard
+        run: python -m src.official_slate_verify --slate data/matchups.json --output dist/official_schedule_audit.json --require-complete
       - name: Require complete verified briefing before archive, rendering or commit
-        run: python -m src.daily_readiness --snapshot dist/official_snapshot.json --slate data/matchups.json --rosters dist/official_rosters.json --history-audit dist/official_player_audit.json --output data/daily_readiness.json --require-complete
+        run: python -m src.daily_readiness --snapshot dist/official_snapshot.json --slate data/matchups.json --rosters dist/official_rosters.json --history-audit dist/official_player_audit.json --schedule-audit dist/official_schedule_audit.json --output data/daily_readiness.json --require-complete
       - name: Freeze first independently verified pregame research evidence
         run: python -m src.briefing_evidence --slate data/matchups.json --readiness data/daily_readiness.json --archive-dir data/research_evidence
       - name: Archive first pregame shortlist and verify prior outcomes
@@ -78,6 +80,7 @@ jobs:
             data/audit.json
             data/daily_readiness.json
             dist/official_player_audit.json
+            dist/official_schedule_audit.json
             dist/observed_lineups_audit.json
             data/backtest_results.json
             data/research_evidence/
@@ -98,6 +101,7 @@ jobs:
             data/audit.json
             data/daily_readiness.json
             dist/official_player_audit.json
+            dist/official_schedule_audit.json
             dist/observed_lineups_audit.json
           if-no-files-found: warn
           retention-days: 7
