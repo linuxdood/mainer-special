@@ -32,6 +32,14 @@ def coach_for_team(team: str, slate_day: str, library: dict,
         return None
     if not (0 <= age <= max_age):
         return None
+    published = record.get("source_published_on")
+    if published is not None:
+        try:
+            if calendar_source := date.fromisoformat(published):
+                if calendar_source > date.fromisoformat(reviewed):
+                    return None
+        except (ValueError, TypeError):
+            return None
     mandatory = ("name", "style", "commentary", "implication",
                  "source_title", "url")
     if not all(isinstance(record.get(field), str) and record[field].strip()
