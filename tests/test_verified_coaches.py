@@ -21,7 +21,8 @@ class CoachingLibraryTests(unittest.TestCase):
     def test_four_clubs_source_reviewed(self):
         self.assertEqual(set(self.library["teams"]),{"MTL","NYR","VAN","UTA",
                                                      "LAK","BOS","EDM","FLA",
-                                                     "NYI","BUF","PHI"})
+                                                     "NYI","BUF","PHI","OTT","WPG","WSH","TBL",
+                                                     "TOR","CHI","NSH","MIN"})
         profiles=coaching_for_slate(
             {"slate_date_eastern":"2026-11-16","games":[
                 {"game":{"away":"MTL","home":"NYR"}},
@@ -33,7 +34,8 @@ class CoachingLibraryTests(unittest.TestCase):
         self.assertTrue(all(v["url"].startswith("https://") for v in profiles["teams"].values()))
 
     def test_new_club_coaching_sources_have_separate_publication_and_review_dates(self):
-        for code in ("LAK", "BOS", "EDM", "FLA", "NYI", "BUF", "PHI"):
+        for code in ("LAK", "BOS", "EDM", "FLA", "NYI", "BUF", "PHI",
+                     "OTT", "WPG", "WSH", "TBL", "TOR", "CHI", "NSH", "MIN"):
             record = self.library["teams"][code]
             self.assertEqual(record["reviewed_on"], "2026-11-17")
             self.assertLessEqual(record["source_published_on"], record["reviewed_on"])
