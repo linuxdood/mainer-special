@@ -43,6 +43,20 @@ jobs:
         run: node scripts/smoke_live_feed.cjs dist/Mainer_Special_Live_Feed_Prototype.html
       - name: Offline staging D1 API contract regression
         run: node scripts/test_sites_staging.mjs
+      - name: Hobby publishable-partial D1 and auth contract regression
+        run: node scripts/test_hobby_sites.mjs
+      - name: Build live usable-first hobby briefing and dashboard (for release QA)
+        run: |
+          python -m scripts.build_hobby_briefing --output dist/hobby_briefing.json --html dist/Mainer_Special_Hobby_Briefing.html
+          node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Briefing.html
+      - name: Save hobby briefing release-candidate artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-hobby-usable-briefing
+          path: |
+            dist/hobby_briefing.json
+            dist/Mainer_Special_Hobby_Briefing.html
+          retention-days: 7
       - name: Probe current Eastern NHL slate sources (diagnostic only, never publishes)
         continue-on-error: true
         run: python -m scripts.probe_current_slate --output dist/current_slate_source_probe.json
