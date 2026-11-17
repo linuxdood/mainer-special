@@ -41,7 +41,8 @@ def official_roster_names(roster: dict) -> set[str]:
 
 
 def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
-          history_audit: dict | None = None) -> dict:
+          history_audit: dict | None = None,
+          schedule_audit: dict | None = None) -> dict:
     date = slate.get("slate_date_eastern")
     source_date = snapshot.get("as_of")
     issues = []
@@ -50,6 +51,13 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
     roster_data = rosters or {}
     if history_audit is None:
         issues.append("Independent official player-history audit missing")
+    if (not isinstance(schedule_audit, dict)
+            or schedule_audit.get("status") != "verified"
+            or schedule_audit.get("verified") is not True
+            or schedule_audit.get("slate_date_eastern") != date):
+        issues.append("Independent date-scoped official NHL schedule reconciliation missing or incomplete")
+    if isinstance(schedule_audit, dict):
+        issues.extend(f"Official schedule: {item}" for item in schedule_audit.get("issues", []))
     seen_game_ids = set()
     seen_clubs = set()
     for entry in slate.get("games", []):
@@ -174,6 +182,7 @@ def audit(snapshot: dict, slate: dict, rosters: dict | None = None,
         "games": len(slate.get("games", [])),
         "teams": teams,
         "game_checks": game_checks,
+        "official_schedule": schedule_audit or {"status": "unverified", "verified": False},
         "lineups_source_dated": lineups_ok,
         "coaching_profiles_present": coaches_ok,
         "issues": issues,
@@ -191,7 +200,8 @@ def main() -> None:
     ap.add_argument("--snapshot", required=True)
     ap.add_argument("--slate", required=True)
     ap.add_argument("--rosters", help="Optional JSON object of independently retrieved NHL roster responses")
-    ap.add_argument("--history-audit", help="Optional official gamecenter history verification report")
+    ap.add_argument("--history-audit", help="Official gamecenter history verification report")
+    ap.add_argument("--schedule-audit", help="Independent official NHL date-scoped schedule reconciliation")
     ap.add_argument("--output", default="data/daily_readiness.json")
     ap.add_argument("--require-complete", action="store_true")
     args = ap.parse_args()
@@ -199,7 +209,8 @@ def main() -> None:
     slate = json.loads(Path(args.slate).read_text(encoding="utf-8"))
     rosters = json.loads(Path(args.rosters).read_text(encoding="utf-8")) if args.rosters else None
     history = json.loads(Path(args.history_audit).read_text(encoding="utf-8")) if args.history_audit else None
-    result = audit(snapshot, slate, rosters, history)
+    schedule = json.loads(Path(args.schedule_audit).read_text(encoding="utf-8")) if args.schedule_audit else None
+    result = audit(snapshot, slate, rosters, history, schedule)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
