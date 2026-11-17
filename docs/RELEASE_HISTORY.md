@@ -49,6 +49,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Unpublished current-slate research coverage HTML artifact | 2026-11-17 | `scripts/render_coverage_preview.py` renders actual official NHL schedule and per-team source-linked research/gaps, distinct from v2.6 dashboard; [PR CI #44152501378](https://github.com/linuxdood/mainer-special/actions/runs/44152501378) **passed** at `d7138f63`; artifact `mainer-current-slate-coverage-review`, ID **14360126097**, expires 2026-11-24 | **GitHub HTML artifact only; neither staging nor production deployed** | Research review explicitly incomplete, no promoted PP/PK units or loosened readiness; earlier template syntax failure fixed before green run |
 
+| Coverage signals integrated into protected v2.6 renderer (optional matching report) | 2026-11-17 | `src/render_matchups.py` accepts `--coverage-report`, inserts limited source-coverage banner and matchup labels only on exact day/game/opponent match; deterministic tests prevent stale cross-slate or live-feed mixing; exact-head CI verification pending | **GitHub development only; no new Sites integration** | User reports standalone Research Coverage staging view passes 11-game/12-of-22/filter review; the integrated UI itself is not yet reviewed in Sites. Ingestion/readiness gates unchanged |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
