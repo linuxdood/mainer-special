@@ -117,6 +117,13 @@ if(data.games_upcoming){
  assert(element('lineups').innerHTML.includes('daily.hockey'),'Special-teams source attribution missing');
  assert(element('lineups').innerHTML.includes('not tonight’s confirmed units'),'Special-teams confirmation gate missing');
  assert(element('lineups').innerHTML.includes('Goaltenders'),'Goalie rows missing');
+ }else if(data.lineup_profiles?.as_of===data.slate_date_eastern &&
+          [data.games[0].game.away,data.games[0].game.home].some(
+            t=>data.lineup_profiles?.teams?.[t])){
+   assert(element('lineups').innerHTML.includes('Goaltenders'),
+          'Available side of partially observed matchup lineup must render');
+   assert(element('lineups').innerHTML.includes('Not verified'),
+          'Missing opponent details remain unavailable');
  }else{
    assert(element('lineups').innerHTML.includes('No dated, source-verified projected lines'),
           'Missing lineup provenance must fail closed visibly');
