@@ -1,7 +1,7 @@
 """Offline source-layout and lineup provenance tests."""
 import unittest
 
-from src.observed_lineups import parse_game, collect, roster_map
+from src.observed_lineups import parse_game, parse_game_partial, collect, roster_map
 
 
 def roster(prefix):
@@ -63,6 +63,21 @@ class ObservedLineupsTests(unittest.TestCase):
         corrupted=page().replace("MTLF1 # 1","MTLF1 # 999",1)
         with self.assertRaises(ValueError):
             parse_game(corrupted,self.game,self.rosters,"2026-11-16")
+
+    def test_partial_team_failure_preserves_valid_opponent_only(self):
+        damaged = page().replace("MTLF1 # 1", "MTLF1 # 999", 1)
+        items, errors = parse_game_partial(damaged, self.game, self.rosters,
+                                           "2026-11-16")
+        self.assertNotIn("MTL", items)
+        self.assertIn("MTL", errors)
+        self.assertIn("NYR", items)
+        feed = {"slate_date_eastern": "2026-11-16",
+                "games": [{"game": self.game}]}
+        collected, report = collect(feed, self.rosters, getter=lambda _: damaged)
+        self.assertEqual(set(collected["teams"]), {"NYR"})
+        self.assertEqual(report["missing_teams"], ["MTL"])
+        self.assertEqual(report["verified_teams"], ["NYR"])
+        self.assertIn("MTL", report["issues"])
 
     def test_wrong_date_and_future_observation_rejected(self):
         with self.assertRaises(ValueError):
