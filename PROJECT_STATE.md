@@ -271,3 +271,14 @@ No unsupported coach/system assertions, bookmaker value/odds, lineups, starting 
 Maintain [docs/RELEASE_HISTORY.md](docs/RELEASE_HISTORY.md) with evidence and dates. Software releases, daily data snapshots, Sites preview creation and Sites live publishing are four distinct actions. Each deployment entry needs an observed Sites version, live URL, source SHA, deployment time, verification method, approver, and rollback reference. **Unknown fields stay unknown**, never guessed.
 
 When updating this contract, make the smallest possible change on the development PR. Never reset or replace the published site to “catch up” with this document.
+
+
+## Research Coverage separate unpublished Sites view — November 17, 2026
+
+User requested a separate Research Coverage preview in existing MAINER SPECIAL project `appgprj_6afa262079e48191b96ddf05ae453ec9`. Saved Sites version 6 (`appgprj_6afa262079e48191b96ddf05ae453ec9~appgver_6e4f8a00cf888191bfa837b7253cdb97`), source `9c1d3d1f18c0a4a6f666bcbb575e2d6c1c51590a`, archive SHA-256 `4fcfc266b1cccf8d56ca2aaad6837884640f52a101745b6e6cfdc6afed1ded3c`, with no deployment ID.
+
+Added `/research-coverage` as an alias for the package HTML asset. Source package reports GitHub commit `16feb9731709bc9eae5938730ac0980c6bf4d450`, workflow `44152796298`, artifact `14359317564`. The imported page contains 11 November 17 matchups, 22 clubs, 12/22 clubs passing limited source checks, 10 clubs with gaps, and 34 HTTPS source links. Coverage is explicitly incomplete. The supplied source findings were preserved without a new independent NHL research audit.
+
+Local browser review verified all-matchups, needs-evidence (8 games), and limited-evidence-present (3 games) filters. Opened the original homepage and ran its HTML smoke check. `public/index.html` remains byte-identical to saved v2.6 source `05d4de487104ee52a9d641294e449e39c50e1070`. The page heading and dated staging label were clarified for this view.
+
+No verified briefing database writes, runtime credential changes, migrations, access-setting changes, or website publication were performed. Next step is user visual review of the separate unpublished coverage view. Current GitHub development HEAD was `40ad8d76f281b477d29c32aed1202053485b5015` before this documentation update. Sites build/browser checks certify the imported view only.
