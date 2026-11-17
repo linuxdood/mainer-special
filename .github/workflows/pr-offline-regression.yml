@@ -46,6 +46,22 @@ jobs:
       - name: Probe current Eastern NHL slate sources (diagnostic only, never publishes)
         continue-on-error: true
         run: python -m scripts.probe_current_slate --output dist/current_slate_source_probe.json
+      - name: Render reviewable current-slate research coverage (not a briefing)
+        if: always()
+        run: |
+          if test -f dist/current_slate_source_probe.json; then
+            python -m scripts.render_coverage_preview --report dist/current_slate_source_probe.json --output dist/Mainer_Special_Current_Slate_Coverage.html
+          fi
+      - name: Preserve unpublished current-slate coverage HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-current-slate-coverage-review
+          path: |
+            dist/Mainer_Special_Current_Slate_Coverage.html
+            dist/current_slate_source_probe.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Preserve current-slate source probe report (diagnostic only)
         if: always()
         uses: actions/upload-artifact@v4
