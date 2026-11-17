@@ -190,6 +190,45 @@ def parse_game(html: str,game:dict,rosters:dict,slate_date:str) -> dict:
     return output
 
 
+def parse_game_partial(html: str, game: dict, rosters: dict,
+                       slate_date: str) -> tuple[dict, dict]:
+    """Retain independently validated team observations if the other side fails.
+
+    Never infer an incomplete team's lineup from its opponent's evidence.
+    Structural page failures still invalidate both teams.
+    """
+    content = text_from_html(html)
+    start = content.find("Lines from last game")
+    end = content.find("Behind the bench", start + 1)
+    if start < 0 or end < 0:
+        raise ValueError("Game preview missing complete last-game lines section")
+    content = content[start:end]
+    anchors = [m.start() for m in re.finditer(r"\\bLW C RW\\b", content)]
+    if len(anchors) != 2:
+        raise ValueError("Expected exactly two source team lineup sections")
+    teams = (game["away"], game["home"])
+    output, problems = {}, {}
+    source_url = (f"https://daily.hockey/games/{game['id']}/"
+                  f"{teams[0].lower()}-at-{teams[1].lower()}-{slate_date}")
+    for index, code in enumerate(teams):
+        try:
+            roster = rosters.get(code) or {}
+            if not roster.get("forwards"):
+                raise ValueError("no independently verified NHL roster")
+            jerseys, surnames, goalies = roster_map(roster)
+            observed = observed_day(content[:anchors[index]][-100:], slate_date)
+            prior = roster.get("last_game_date")
+            if prior and observed != prior:
+                raise ValueError("observed date disagrees with official NHL last game")
+            fragment = content[anchors[index]:anchors[index + 1]
+                               if index == 0 else len(content)]
+            output[code] = extract_side(fragment, jerseys, surnames, goalies,
+                                        observed, source_url)
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            problems[code] = f"{type(exc).__name__}: {str(exc)[:180]}"
+    return output, problems
+
+
 def collect(slate:dict,rosters:dict,getter=None) -> tuple[dict,dict]:
     get=getter or (lambda url: fetch(url).decode("utf-8"))
     day=slate.get("slate_date_eastern","")
@@ -200,12 +239,16 @@ def collect(slate:dict,rosters:dict,getter=None) -> tuple[dict,dict]:
         game=record["game"]
         url=f"https://daily.hockey/games/{game['id']}/{game['away'].lower()}-at-{game['home'].lower()}-{day}"
         try:
-            items=parse_game(get(url),game,rosters,day)
+            items, team_issues = parse_game_partial(get(url),game,rosters,day)
             for code,entry in items.items():
                 if code in teams:
-                    raise ValueError(f"duplicate team: {code}")
-                teams[code]=entry
-            source_urls.append(url)
+                    problems[code] = "duplicate team observation across matchups"
+                    teams.pop(code, None)
+                else:
+                    teams[code] = entry
+            problems.update(team_issues)
+            if items:
+                source_urls.append(url)
         except Exception as exc:
             problems[f"{game['away']}@{game['home']}"]=f"{type(exc).__name__}: {exc}"[:250]
     return ({
@@ -219,7 +262,13 @@ def collect(slate:dict,rosters:dict,getter=None) -> tuple[dict,dict]:
         },
         "notes":"5v5 and special-teams groupings observed in the most recent completed game, not projected or confirmed for the upcoming game. Goalies shown are current NHL roster members, not confirmed starters.",
         "teams":teams,
-    },{"as_of":day,"games_covered":len(source_urls),"team_count":len(teams),"issues":problems,"source_urls":source_urls})
+    },{"as_of":day,"games_covered":len(source_urls),"team_count":len(teams),
+       "expected_teams":sorted({record["game"][side] for record in slate.get("games",[])
+                                for side in ("away","home")}),
+       "verified_teams":sorted(teams),
+       "missing_teams":sorted({record["game"][side] for record in slate.get("games",[])
+                               for side in ("away","home")} - set(teams)),
+       "issues":problems,"source_urls":source_urls})
 
 
 def main():
