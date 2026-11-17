@@ -73,6 +73,36 @@
       "url": "https://www.nhl.com/panthers/news/topic/previews/preview-panthers-close-out-back-to-back-in-pittsburgh",
       "source_published_on": "2026-10-22",
       "reviewed_on": "2026-11-17"
+    },
+    "NYI": {
+      "name": "Pete DeBoer",
+      "style": "Structured defensive responsibility and accountability",
+      "commentary": "Islanders club reporting describes DeBoer's emphasis on defensive structure and team accountability, citing players who noticed reduced chances against during his initial games. Those early observations are historical context, not evidence that tonight's groupings or defensive tactics are confirmed.",
+      "implication": "Check present game-level attempts conceded, opponent quality and observed player minutes separately; do not treat a coach's reputation as an automatic defensive advantage.",
+      "source_title": "Islanders Ahead of the Curve under Pete DeBoer (May 31, 2026)",
+      "url": "https://www.nhl.com/islanders/news/islanders-ahead-of-the-curve-for-2026-27-after-four-game-sample-size-under-pete-deboer",
+      "source_published_on": "2026-05-31",
+      "reviewed_on": "2026-11-17"
+    },
+    "BUF": {
+      "name": "Lindy Ruff",
+      "style": "Special-teams improvement, stable power-play units and puck control low in the zone",
+      "commentary": "At Buffalo's September 2026 camp opening, Ruff identified power-play performance as an improvement priority after a stronger prior-season penalty kill. The team discussed more consistent power-play units and puck control below the hash marks. The statements are planning evidence, not observed current PP1/PP2 memberships.",
+      "implication": "Measure actual recent power-play TOI, unit continuity, shots and chances; avoid inferring unit assignment or future conversion from the training-camp goal.",
+      "source_title": "Sabres: Ruff sets 2026-27 priorities (Sep 16, 2026)",
+      "url": "https://www.nhl.com/sabres/news/buffalo-sabres-training-camp-jarmo-kekalainen-lindy-ruff",
+      "source_published_on": "2026-09-16",
+      "reviewed_on": "2026-11-17"
+    },
+    "PHI": {
+      "name": "Rick Tocchet",
+      "style": "More aggressive transition play and connected five-player power-play support",
+      "commentary": "Flyers staff meeting coverage described plans to defend less through better puck possession and quicker attacks, and to coordinate forwards and defensemen more closely on the power play. These are publicly reported team objectives rather than verified present-game systems or line deployments.",
+      "implication": "Compare documented zone exits, team shot pressure, individual PP deployment and observed special-team personnel before claiming a player benefits from these plans.",
+      "source_title": "Flyers Coaches Gather Before Camp (Aug 27, 2026)",
+      "url": "https://www.nhl.com/flyers/news/flyers-coaches-gather-before-camp",
+      "source_published_on": "2026-08-27",
+      "reviewed_on": "2026-11-17"
     }
   }
 }
