@@ -44,7 +44,11 @@ class EventManpowerTests(unittest.TestCase):
         self.assertEqual(result["samples"][0]["active_player_ids"], [8470001])
         self.assertFalse(result["units_verified"])
         shifts["rows"][0]["endTime"] = "01:00"
-        self.assertEqual(intersection(events, shifts)["status"], "unverified")
+        partial = intersection(events, shifts)
+        self.assertEqual(partial["status"], "sampled_partial")
+        self.assertEqual(partial["invalid_shift_rows"], 1)
+        self.assertEqual(partial["samples"][0]["active_player_ids"], [])
+        self.assertFalse(partial["units_verified"])
 
     def test_fetch_and_cache_do_not_change_readiness(self):
         shift_url = "https://api.nhle.com/stats/rest/en/shiftcharts"
