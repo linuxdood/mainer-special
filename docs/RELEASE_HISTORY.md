@@ -45,6 +45,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | NHL official gamecenter manpower-event / shift-time source probe | 2026-11-17 | `src/official_manpower_events.py` and tests: official gamecenter 5v4/4v5 regulation play snapshots reconciled to official shift-time sample, invalid shift rows excluded and reported; [CI #44145849488](https://github.com/linuxdood/mainer-special/actions/runs/44145849488) passed, 10/10 previously unresolved clubs had **partial event samples**. | **Development-only diagnostic; no staging / Sites change** | Source-complete clubs still 12/22; partial snapshots are not verified PP/PK units and cannot satisfy full readiness |
 
+| Official previous-game NHL player/goalie ID mapping and exact manpower-event sampling | 2026-11-17 | Official boxscore skaters **and goalies** mapped to shift-chart IDs, stable teams and game IDs, plus 5v4/4v5 event snapshots; [CI #44147398592](https://github.com/linuxdood/mainer-special/actions/runs/44147398592) passed; **260/281** instantaneous events match exact skater+goalie count; 21 remain mismatched. | **Diagnostic only; no staging or live Sites changes** | These are isolated event instants, **not** confirmed PP1/PP2/PK1/PK2 groupings or durations; verified lineup coverage unchanged 12/22; docs-head CI requires confirmation |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
