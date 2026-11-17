@@ -127,12 +127,13 @@ def main() -> None:
                       "teams_with_source_evidence": report.get("teams_with_source_evidence"),
                       "official_shiftchart_games_checked": report.get("official_shiftchart_games_checked"),
                       "official_manpower_games_checked": report.get("official_manpower_games_checked"),
-                      "official_manpower_sampled_teams": sum(v.get("overlap_status") == "sampled"
+                      "official_manpower_sampled_teams": sum(v.get("overlap_status") in ("sampled", "sampled_partial")
                           for v in report.get("official_manpower_event_diagnostics", {}).values()),
                       "official_manpower_status_by_team": {
                           team: {"event_state_status": status.get("event_state_status"),
                                  "manpower_event_count": status.get("manpower_event_count"),
                                  "overlap_status": status.get("overlap_status"),
+                                 "excluded_shift_rows": status.get("excluded_shift_rows", 0),
                                  "issues": status.get("issues", [])}
                           for team, status in report.get("official_manpower_event_diagnostics", {}).items()},
                       "official_shiftchart_available": sum(v.get("status") == "available"
