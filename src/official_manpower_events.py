@@ -107,6 +107,86 @@ def intersection(events: dict, shifts: dict) -> dict:
             "note": "Event instants only. Invalid shifts excluded; team mapping and unit ranking unverified."}
 
 
+
+def official_game_skaters(payload: dict, game_id: str | int) -> dict:
+    """Map stable NHL boxscore player IDs to the *game's* away/home sides.
+
+    Do not use today's roster for historical team assignment or guess from
+    surnames. Missing/duplicate IDs disqualify the mapping.
+    """
+    if not isinstance(payload, dict) or str(payload.get("id")) != str(game_id):
+        raise ValueError("Official boxscore game ID mismatch")
+    stats = payload.get("playerByGameStats")
+    if not isinstance(stats, dict):
+        raise ValueError("Official boxscore skater lists missing")
+    sides = {}
+    all_ids = set()
+    for side in ("away", "home"):
+        team = (payload.get(side + "Team") or {}).get("abbrev")
+        data = stats.get(side + "Team") or {}
+        forwards, defense = data.get("forwards"), data.get("defense")
+        if not isinstance(team, str) or not team or not isinstance(forwards, list) or not isinstance(defense, list):
+            raise ValueError(f"{side}: official boxscore team or skater list missing")
+        players = {}
+        for player in forwards + defense:
+            player_id = player.get("playerId")
+            if type(player_id) is not int or player_id <= 0 or player_id in all_ids:
+                raise ValueError(f"{side}: duplicate or missing stable NHL player ID")
+            all_ids.add(player_id)
+            players[player_id] = player.get("name", {})
+        if not 15 <= len(players) <= 21:
+            raise ValueError(f"{side}: incomplete official previous-game skaters")
+        sides[side] = {"team": team, "player_ids": sorted(players)}
+    if sides["away"]["team"] == sides["home"]["team"]:
+        raise ValueError("Official boxscore duplicated team identity")
+    return {"game_id": str(game_id), "sides": sides,
+            "source_url": f"{GAMECENTER}/{game_id}/boxscore"}
+
+
+def assign_sample_teams(overlap: dict, official: dict) -> dict:
+    """Classify *sampled* shifts by official previous-game team.
+
+    Never assert PP rank, whole-unit attendance or time-on-ice. An event may
+    land on a shift boundary and have extra/missing shifts. Preserve these
+    mismatches and never coerce counts into the expected 5-versus-4.
+    """
+    if overlap.get("status") not in ("sampled", "sampled_partial"):
+        return {"status": "unavailable", "samples": [], "units_verified": False}
+    sides = official["sides"]
+    away = set(sides["away"]["player_ids"])
+    home = set(sides["home"]["player_ids"])
+    if away & home:
+        raise ValueError("Official player IDs overlap between teams")
+    samples = []
+    matched = 0
+    for point in overlap["samples"]:
+        ids = set(point["active_player_ids"])
+        unknown = sorted(ids - away - home)
+        away_ids = sorted(ids & away)
+        home_ids = sorted(ids & home)
+        # Code: away goalie, away skaters, home skaters, home goalie.
+        expected = (5, 4) if point["situation"] == "1541" else (4, 5)
+        exact = (len(away_ids), len(home_ids)) == expected and not unknown
+        matched += exact
+        samples.append({
+            "period": point["period"], "second": point["second"],
+            "situation": point["situation"],
+            "away_team": sides["away"]["team"],
+            "home_team": sides["home"]["team"],
+            "away_player_ids": away_ids, "home_player_ids": home_ids,
+            "unresolved_player_ids": unknown,
+            "expected_skaters": list(expected),
+            "exact_instantaneous_counts": exact,
+        })
+    return {"status": "team_mapped_sampled" if matched else "incomplete_samples",
+            "sample_count": len(samples),
+            "exact_count_samples": matched,
+            "unmatched_count_samples": len(samples) - matched,
+            "samples": samples,
+            "units_verified": False,
+            "note": "Momentary IDs are assigned to official last-game teams; no unit rank, complete deployment or TOI verified."}
+
+
 def investigate_game(game_id: str | int, downloader=fetch) -> dict:
     """Source probe only. Never communicates approval to the daily renderer."""
     url = f"{GAMECENTER}/{game_id}/play-by-play"
@@ -117,12 +197,21 @@ def investigate_game(game_id: str | int, downloader=fetch) -> dict:
         chart = inspect_shiftcharts(shift_payload, game_id)
         chart["rows"] = shift_payload.get("data", [])
         overlap = intersection(events, chart)
+        official = official_game_skaters(
+            json.loads(downloader(f"{GAMECENTER}/{game_id}/boxscore").decode()),
+            game_id)
+        assigned = assign_sample_teams(overlap, official)
         return {"game_id": str(game_id), "gamecenter_source": url,
                 "shift_source": shift_source, "event_state_status": events["event_state_status"],
                 "manpower_event_count": len(events["manpower_events"]),
                 "invalid_events": events["invalid_events"],
                 "overlap_status": overlap["status"],
                 "sampled_events": len(overlap["samples"]),
+                "team_mapping_status": assigned["status"],
+                "team_mapped_samples": assigned.get("sample_count", 0),
+                "exact_instantaneous_count_samples": assigned.get("exact_count_samples", 0),
+                "incomplete_instantaneous_count_samples": assigned.get("unmatched_count_samples", 0),
+                "official_boxscore_source": official["source_url"],
                 "issues": overlap.get("issues", []),
                 "excluded_shift_rows": overlap.get("invalid_shift_rows", 0),
                 "units_verified": False}
