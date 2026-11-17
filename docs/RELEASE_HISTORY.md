@@ -55,6 +55,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Current-slate combined v2.6 official team logos and L10 form | 2026-11-17 | Reused existing `src/team_assets.py`; [PR CI #44166570760](https://github.com/linuxdood/mainer-special/actions/runs/44166570760) **SUCCESS** on code `2f8d22f5942f97a0d5ef63a3d85b700ca09a446e`; official L10 form **22/22**, official team logos **22/22**, 11 current matchups, 435,505-byte combined HTML and JavaScript smoke PASS | **Unpublished GitHub Actions artifact only; no Sites update** | User approved clean combined layout and requested logos/real information; no fabricated PP/PK or player evidence, review-only and publication_ready=false. Optional NHL header logo postponed |
 
+| **Hobby-first usable daily briefing implementation** | **2026-11-17** | Owner authorized a reduced release gate focused on official day/teams, real available statistics and visible missing states; [PR CI #44172544910](https://github.com/linuxdood/mainer-special/actions/runs/44172544910) **passed** at implementation SHA `9dbd995f344bd050c9999362ad032ffd71bd052c`, artifact `mainer-hobby-usable-briefing` ID **14367494035**: 11/11 matched games with 5v5 team analysis, 263 historical player-market candidate records, 22/22 logos and L10 team form, 1 shortlist entry | **Unpublished GitHub HTML and JSON only — NOT delivered to live Sites** | Isolated partial `mainer-hobby-briefing-v1` and new D1 routes prepared; separate stricter verified pipeline preserved. Automated workflow on development branch not active in main and no live Sites route/secret setup |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
