@@ -33,6 +33,8 @@ Evidence status matters. A GitHub commit, successful CI run, Sites preview and p
 
 | Live-slate coaching library expansion (7 clubs) | 2026-11-17 | NHL/club source-reviewed articles for LAK, BOS, EDM, FLA, NYI, BUF, PHI; individual reviewed and published dates; regression added for provenance; exact final CI to be checked | **Development only; no Sites deployment** | 7/22 participating clubs have dated coaching profiles; CBJ game-day bench uncertain; full slate not yet ready |
 
+| November 17 NHL coaching-research expansion (21/22 clubs) | 2026-11-17 | Added 21 independently sourced, article-dated coaching reviews to a 25-club library; provenance validation and regression tests; latest SHA CI to be verified | **Development only: neither staging nor production updated** | CBJ game-day coaching not yet certified due Bowness absence; no proof of complete live player history, lineups or PP/PK observations; full-slate briefing not approved |
+
 ## Live deployment verification checklist
 
 Complete a new row only with these fields:
