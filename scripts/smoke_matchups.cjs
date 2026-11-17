@@ -150,6 +150,7 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes("This is historical screening, not a hit probability."),'Detailed legend hover text missing');
  assert(element('report').innerHTML.includes('tabindex="0"'),'Legend icons are not keyboard focusable');
  assert(element('report').innerHTML.includes('TOI L5'),'Official deployment column missing');
+ if(!data.review_only){
  assert(element('report').innerHTML.includes('Official all-situations'),'Deployment scope explanation missing');
  assert(element('report').innerHTML.includes('class="player-card"'),'Player card layout missing');
  assert(element('report').innerHTML.includes('class="player-metrics"'),'Compact metrics grouping missing');
@@ -159,6 +160,15 @@ if(data.games_upcoming){
  assert(element('report').innerHTML.includes('momentum-mark'),'Opportunity momentum indicators missing');
  assert(element('report').innerHTML.includes('momentum-readout'),'TOI/PP/shot change strip missing');
  assert(element('report').innerHTML.includes('Opportunity momentum:'),'Detailed momentum evidence missing');
+ }else{
+  assert.equal(data.publication_ready,false,'Incomplete source review must not be publish-ready');
+  assert((data.slate_shortlist||[]).length===0,'Source-only review must not invent shortlist leads');
+  assert(data.games.every(x=>x.data_status==='incomplete'),'Incomplete slate must not masquerade as ready');
+  assert(data.games.every(x=>Object.values(x.player_opportunities||{}).every(rows=>Array.isArray(rows)&&rows.length===0)),
+         'Source-only review may not invent player opportunities');
+  assert(element('review-only-warning').textContent.includes('UNPUBLISHED SOURCE-COVERAGE REVIEW'),
+         'Nonpublishing warning missing');
+ }
  assert(!element('report').innerHTML.includes('screen-tier'),'Old repeated text badges remain');
  if(data.games[0].review_interest){
    assert(element('choices').innerHTML.includes('interest-dot'),'Evidence badge missing from tiles');
