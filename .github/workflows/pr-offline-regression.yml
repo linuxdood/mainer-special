@@ -43,6 +43,17 @@ jobs:
         run: node scripts/smoke_live_feed.cjs dist/Mainer_Special_Live_Feed_Prototype.html
       - name: Offline staging D1 API contract regression
         run: node scripts/test_sites_staging.mjs
+      - name: Probe current Eastern NHL slate sources (diagnostic only, never publishes)
+        continue-on-error: true
+        run: python -m scripts.probe_current_slate --output dist/current_slate_source_probe.json
+      - name: Preserve current-slate source probe report (diagnostic only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mainer-current-slate-source-probe
+          path: dist/current_slate_source_probe.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Live official skater history verification for preview slate
         run: |
           python -m src.fetch_official_rosters --slate data/matchups.json --output dist/official_rosters.json
