@@ -50,7 +50,7 @@ jobs:
           PY
       - name: Build and validate separately sourced official-history daily preview
         run: |
-          python -m src.matchups --input dist/official_snapshot.json --output dist/official_matchups.json
+          python -m scripts.rescreen_frozen_preview --input data/matchups.json --snapshot dist/official_snapshot.json --output dist/official_matchups.json
           python -m src.verified_coaches --input dist/official_matchups.json --output dist/official_matchups_coached.json
           python -m src.observed_lineups --slate dist/official_matchups_coached.json --rosters dist/official_rosters.json --output dist/observed_lineups.json --audit-output dist/observed_lineups_audit.json --merge-into dist/official_matchups_coached.json
           python - <<'PY'
