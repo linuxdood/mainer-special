@@ -704,7 +704,7 @@ function renderLineups(game){
   Array.from({length:n},(_,i)=>'<tr><td>'+pair(fn(A,i))+'</td><td>'+
    (title==='Forwards'?'L':title==='Defense'?'D':title==='Goaltenders'?'G':'Unit')+(i+1)+'</td><td>'+
    pair(fn(H,i))+'</td></tr>').join('');
- const lines=safeDate&&A&&H
+ const lines=safeDate&&(A||H)
   ?section('Forwards',4,(team,i)=>team?.forwards?.[i])+
    section('Defense',3,(team,i)=>team?.defense?.[i])+
    section('Goaltenders',2,(team,i)=>team?.goalies?.[i]?[team.goalies[i]]:null)
