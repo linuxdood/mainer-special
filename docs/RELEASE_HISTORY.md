@@ -51,3 +51,18 @@ A future conversation must not recreate outdated v2.4 instructions when v2.5 was
 3. Verify the actual currently published Sites build and determine whether unattended refreshed data can be loaded into the existing site separately from software publication.
 4. Prototype, test and verify end-to-end refresh at the live URL *before* any success notification. Retain last-good evidence and indicate stale data when incomplete.
 5. Consider Telegram/email success and failure alerts after website refresh verification, then future authenticated wagers/parlay journal and outcome reconciliation against immutable research evidence.
+
+
+## Hosted staging integration verified — November 17, 2026
+
+- User authorized an isolated hosted staging database and private staging deployment. Sites project `appgprj_6afc785046e08191bbd951dcc57fec9d` serves https://mainer-special-staging.linuxdood.chatgpt.site.
+- Deployed Sites version 2, version ID `appgprj_6afc785046e08191bbd951dcc57fec9d~appgver_ac96b3ccd44c8191a00bbd7782ff5e9a`, source SHA `b38ee96ba8de056e7ed899b1809c5b3939df0bc0`, deployment `appgdep_6afc78b26c4881919fe0c396b6b4e02f` succeeded at 2026-11-17 10:54:32 EST. Sites deployment status was independently rechecked before this documentation update.
+- Existing application architecture is a Fetch-style Worker with D1 binding `DB`. Production database overview exposed `picks`, `settlements`, and `snapshots`. Isolated staging also has `briefing_snapshots` and `briefing_current`. Production records were not copied into staging.
+- Mounted `POST /api/briefing/ingest` and `GET /api/briefing/current` in the staging Worker. The server renders the stored briefing into the preserved v2.6 dashboard at page load. The independent major-section controls and existing ledger route are retained.
+- Reference backend came from GitHub `097e92211aa7ae836076fded82c41b4fc6ae3736`, passing PR regression run `44107847244`. Sites routing adaptations were tested locally and over hosted HTTP. That GitHub run does not certify the separate adapted Sites source.
+- Local disk-backed SQLite tests covered two updates without rebuilding, restart persistence, exact byte/digest retrieval, authentication failures, older/equal-time conflicting updates, invalid payload rejection, and ledger access.
+- Hosted HTTP tests passed authenticated ingestion, duplicate resend, rejection of unauthorized POST/GET, exact response digest, incomplete-update rejection with last-good retention, and HTML containing the stored historical briefing and stale warning.
+- Hosted fixture is the November 16 historical dashboard with **synthetic readiness evidence for transport QA**. Stored payload digest `cc76d68006e40ff95d0cfac772f414452882358fd5c96b725d58771dc0b60e54`. This test establishes delivery and storage behavior. Current-slate independent verification and browser visual QA of hosted staging remain pending.
+- Staging-only service and write credentials were created and kept out of repository content. Historical-fixture mode is enabled only on the isolated staging project. No production credentials, production publication, schedule activation, or PR merge occurred.
+- Earlier staging deployment used source `9cde0f8e1070f44a6e08f5ef9c95f6edea4744ef`, version 1, deployment `appgdep_6afc788857e08191879382f44a6be13e`. This is the staging code rollback reference. Its schema migrations persist across code rollback.
+- **Next milestone** — submit a genuinely independently verified current briefing to staging, verify its digest/date and visible dashboard, then seek separate production rollout approval. Production MAINER SPECIAL remains a separate project `appgprj_6afa262079e48191b96ddf05ae453ec9`.
