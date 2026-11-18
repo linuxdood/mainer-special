@@ -13,14 +13,15 @@ from urllib.request import Request,urlopen
 from scripts.push_hobby_feed import prepare
 
 
-def verify(payload,endpoint,host,bypass,fetcher=urlopen):
+def verify(payload,endpoint,host,bypass,fetcher=urlopen,write_token=None):
     url=urlsplit(endpoint)
     if (url.scheme!="https" or url.hostname!=host or url.path!="/api/hobby/current"
             or url.fragment or url.query or url.username or url.password):
         raise ValueError("Unapproved Sites read endpoint")
-    if not bypass:
-        raise ValueError("Site access bypass credential missing")
+    if not bypass or not write_token:
+        raise ValueError("Site readback authentication not configured")
     request=Request(endpoint,headers={"OAI-Sites-Authorization":"Bearer "+bypass,
+                                      "Authorization":"Bearer "+write_token,
                                       "Cache-Control":"no-store"})
     with fetcher(request,timeout=30) as response:
         current=json.load(response)
@@ -39,7 +40,8 @@ def main():
     args=p.parse_args()
     payload=json.loads(Path(args.input).read_text(encoding="utf8"))
     result=verify(payload,args.endpoint,os.environ.get("MAINER_ALLOWED_SITE_HOST",""),
-                  os.environ.get("MAINER_SITES_BYPASS_TOKEN",""))
+                  os.environ.get("MAINER_SITES_BYPASS_TOKEN",""),
+                  write_token=os.environ.get("MAINER_SITES_WRITE_TOKEN",""))
     print(json.dumps(result))
 
 
