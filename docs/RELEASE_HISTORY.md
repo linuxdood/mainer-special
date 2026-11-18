@@ -1,5 +1,9 @@
 # MAINER SPECIAL — Release and Deployment History
 
+## November 17, 2026 — full-slate briefing delivered to existing Sites v7
+
+[PR #5](https://github.com/linuxdood/mainer-special/pull/5) merged into main at `fb3d1a4be26e84703e9f017fc08a2e10adc46e2a`. The approved November 17 artifact was delivered once in [run 44217918751](https://github.com/linuxdood/mainer-special/actions/runs/44217918751). The upload receipt and independent authenticated GET matched SHA-256 `40698d3ba159f6a0e8efb7d181eeabd8ce2bea3d7dff8685a54b13e7b38ba760`. The run's later browser installation failed on its runner. The separate [read-only Chromium check](https://github.com/linuxdood/mainer-special/actions/runs/44218356160) passed with both required authorizations, rendering 11 matchup controls, loading 22 lineup teams and opening LAK–BOS. A browser using only the Sites bypass credential received HTTP 401 from the feed route. Signed-in viewer access was not verified by these checks. Scheduled publishing remained off and no Sites code deployment took place.
+
 ## November 17, 2026 — full-slate hobby repair, unpublished
 
 [Draft PR #5](https://github.com/linuxdood/mainer-special/pull/5) at `8d98cbcaf9d6b0538e2c8f988b4e73dd5e7cd671` passed [Hobby Release Check #44215633767](https://github.com/linuxdood/mainer-special/actions/runs/44215633767), artifact ID **14388890495**. Real November 17 collection verified 11/11 research matchups, 22/22 teams with previous-game lineup evidence and 22/22 dated coaching profiles. Special-teams units are audited individually. The workflow's effective autopublish gate evaluated false. Actual Sites v7 deployment at environment revision 2 was independently confirmed; this is a GitHub and review-artifact milestone only.
