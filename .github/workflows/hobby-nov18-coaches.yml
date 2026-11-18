@@ -1,0 +1,64 @@
+name: One-time verified coaching enrichment for November 18
+on:
+  push:
+    branches: [ops/hobby-coaching-nov18]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mainer-hobby-daily
+  cancel-in-progress: false
+jobs:
+  enrich:
+    if: ${{ github.event.before == 'c3a0ebca4f165196c5a52d22067a061d45398ff1' && github.run_attempt == 1 && vars.MAINER_HOBBY_AUTOPUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mainer-hobby-daily
+          run-id: 44310764012
+          github-token: ${{ github.token }}
+          path: briefing
+      - name: Validate and enrich existing briefing
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          from scripts.push_hobby_feed import prepare
+          from src.verified_coaches import enrich
+          p = Path('briefing/hobby_briefing.json')
+          payload = json.loads(p.read_bytes())
+          assert prepare(payload)[0] == '49282fba859a3171f4eee5b870d610cb73a74a6cbc4580094b23f9854cd4e934'
+          assert payload['slate_date_eastern'] == datetime.now(ZoneInfo('America/Toronto')).date().isoformat() == '2026-11-18'
+          original = payload['briefing']
+          slate = enrich(original, allow_partial=True)
+          coached = slate['coaching_profiles']['teams']
+          assert set(coached) == {g['game'][side] for g in slate['games'] for side in ('away', 'home')}
+          for team, record in original['coaching_profiles']['teams'].items():
+              assert coached[team] == record
+          stamp = datetime.now(timezone.utc).isoformat()
+          slate['generated_at_utc'] = stamp
+          payload['generated_at_utc'] = stamp
+          payload['quality']['coaching_teams'] = len(coached)
+          payload['briefing'] = slate
+          p.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf8')
+          print('Verified coaching coverage:', ', '.join(sorted(coached)))
+          PY
+      - name: Publish and independently verify the enriched briefing
+        env:
+          MAINER_ALLOWED_SITE_HOST: ${{ vars.MAINER_ALLOWED_SITE_HOST }}
+          MAINER_SITES_BYPASS_TOKEN: ${{ secrets.MAINER_SITES_BYPASS_TOKEN }}
+          MAINER_SITES_WRITE_TOKEN: ${{ secrets.MAINER_SITES_WRITE_TOKEN }}
+        run: |
+          test "${MAINER_ALLOWED_SITE_HOST}" = mainer-special.linuxdood.chatgpt.site
+          python -m scripts.push_hobby_feed --input briefing/hobby_briefing.json --endpoint "https://${MAINER_ALLOWED_SITE_HOST}/api/hobby/ingest" --send
+          python -m scripts.verify_hobby_site --input briefing/hobby_briefing.json --endpoint "https://${MAINER_ALLOWED_SITE_HOST}/api/hobby/current"
