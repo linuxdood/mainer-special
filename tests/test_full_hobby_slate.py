@@ -92,8 +92,8 @@ class FullHobbySlate(unittest.TestCase):
         roster = {"last_game_id": "2026020000", "last_game_date": prior, "last_game_skaters": [
             {"name": name, "sweaterNumber": jersey, "position": "F"}
             for jersey, name in enumerate(("A One", "B Two", "C Three"), 1)]}
-        html = (f'<p>From the <a href="/games/2026020000/cgy-at-lak-{prior}">'
-                'Sat, Nov 14 game vs CGY</a>, grouped by time.</p>'
+        html = (f'<p>From the<!-- --> <a href="/games/2026020000/cgy-at-lak-{prior}">'
+                'Sat, Nov 14<!-- --> game<!-- --> vs CGY</a>, grouped by time.</p>'
                 '<p>L1 #1 #2 #3 6:00 together at 5-on-5</p>')
         rosters = {"LAK": roster, "BOS": {**roster, "last_game_id": "2026029999"}}
         data, audit = collect_lineups(slate, rosters,

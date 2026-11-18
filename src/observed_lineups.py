@@ -279,6 +279,8 @@ def parse_team_lines(html: str, roster: dict, day: str, source_url: str) -> tupl
     game_id = str(roster.get("last_game_id") or "")
     if not prior or not game_id.isdigit() or not roster.get("last_game_skaters"):
         raise ValueError("Official NHL previous game could not be reconciled")
+    # Remove server-rendered text boundaries before matching the observation link.
+    html = re.sub(r"<!--.*?-->", " ", html, flags=re.S)
     # Bind the source date to its specific linked game, not another date in the page.
     link = re.search(r'From the\s*<a\b[^>]*href=["\'](/games/\d+/[^"\']+)["\'][^>]*>(.*?)</a>',
                      html, re.I | re.S)
