@@ -26,7 +26,7 @@ def fetch_team(team: str) -> dict:
 
 def last_completed_game_skaters(team: str, cutoff: str) -> dict:
     """Use a reconciled official previous game, not a current-roster guess."""
-    year=int(cutoff[:4])
+    year = int(cutoff[:4]) - (int(cutoff[5:7]) < 8)
     season=f"{year}{year+1}"
     from src.collect import fetch
     schedule=json.loads(fetch(f"{ROOT}/club-schedule-season/{team}/{season}").decode("utf-8"))

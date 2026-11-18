@@ -5,7 +5,7 @@ No betting odds, predicted hit probabilities, verified goalies or line deploymen
 from __future__ import annotations
 import argparse
 import json
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from src.collect import canonical, fetch
@@ -22,8 +22,8 @@ UPCOMING={"FUT","PRE"}
 METRIC_FIT={"sog2":("ca60","cf60"),"blocks2":("cf60","ca60"),
             "points1":("xga60","xgf60"),"assists1":("xga60","xgf60")}
 
-def parse_games(payload: dict, day: str, now: datetime) -> list[dict]:
-    """Only future games by both NHL status and actual scheduled UTC time."""
+def parse_games(payload: dict, day: str, now: datetime, *, full_slate=False) -> list[dict]:
+    """Default to pregame evidence collection; opt in to full-day research."""
     if not isinstance(payload.get("games"),list):
         raise ValueError("NHL score API did not provide a games array")
     upcoming=[]
@@ -43,7 +43,7 @@ def parse_games(payload: dict, day: str, now: datetime) -> list[dict]:
         eastern=dt.astimezone(EASTERN)
         if eastern.date().isoformat()!=day:
             continue
-        if status not in UPCOMING or dt<=now:
+        if not full_slate and (status not in UPCOMING or dt<=now):
             continue
         venue=game.get("venue") or {}
         upcoming.append({"id":str(game_id),"away":away,"home":home,
@@ -288,11 +288,13 @@ def choose_players(players: list[dict], team: str, opponent: str,
     return selected
 
 def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: dict|None=None,
-          usage_data:dict|None=None) -> dict:
+          usage_data:dict|None=None, *, full_slate=False) -> dict:
     if snapshot.get("schema_version")!="mainer-collector-v1":
         raise ValueError("Invalid source snapshot version")
     if date.fromisoformat(snapshot["as_of"])>date.fromisoformat(day):
         raise ValueError("Snapshot claims future data relative to slate")
+    if full_slate and snapshot["as_of"] != prior_day(day):
+        raise ValueError("Full-slate research requires a prior-day historical cutoff")
     teams=snapshot["teams"]
     peers={}
     for metric in {"cf60","ca60","xgf60","xga60","ff60","fa60","hdf60","hda60"}:
@@ -301,7 +303,7 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
     out=[]
     usage=(usage_data or {}).get("players",{})
     assets=team_assets or {"teams":{},"logo_assets":{},"audit":{"form_ok":[],"form_missing":{},"logos_ok":[],"logos_missing":{}}}
-    for game in parse_games(payload,day,now):
+    for game in parse_games(payload,day,now,full_slate=full_slate):
         a=teams.get(game["away"],{})
         h=teams.get(game["home"],{})
         away5=a.get("l10")
@@ -344,6 +346,10 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
                  "unverified":["confirmed starting goalies","injury report","line combinations",
                                "power-play usage","sportsbook lines/odds"]}
         out.append(matchup)
+    # Keep original slate indices when excluding already started research rows.
+    upcoming_ids = {g["id"] for g in parse_games(payload, day, now)}
+    eligible = [row if row["game"]["id"] in upcoming_ids else
+                {**row, "data_status": "started"} for row in out]
     return {"schema_version":"mainer-matchups-v1","slate_date_eastern":day,
             "generated_at_utc":now.astimezone(timezone.utc).isoformat(),
             "data_snapshot_as_of":snapshot["as_of"],
@@ -351,21 +357,27 @@ def build(snapshot: dict, payload: dict, day: str, now: datetime, team_assets: d
             "screening_definition":"at least 6/10 observed hits; not a prediction, recommendation, or bet",
             "team_asset_audit":assets["audit"],
             "deployment_audit":(usage_data or {}).get("audit",{"status":"unavailable"}),
-            "slate_shortlist":build_shortlist(out),
+            "slate_shortlist":build_shortlist(eligible),
             "slate_shortlist_method":"Up to 8 historical player-market screens: evidence alignment, usage momentum, then observed L10/L5; maximum 2 per matchup, 3 per market, 1 per player. No odds or projected probabilities.",
             "games":out,"games_upcoming":len(out)}
+
+def prior_day(day: str) -> str:
+    return (date.fromisoformat(day) - timedelta(days=1)).isoformat()
+
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",default="data/latest.json")
     p.add_argument("--output",default="data/matchups.json")
     p.add_argument("--date",default=None,help="ET date YYYY-MM-DD; default current Eastern date")
+    p.add_argument("--full-slate", action="store_true")
+    p.add_argument("--scoreboard", type=Path, help="Reuse an official NHL scoreboard response")
     args=p.parse_args()
     now=datetime.now(timezone.utc)
     day=args.date or now.astimezone(EASTERN).date().isoformat()
     snapshot=json.loads(Path(args.input).read_text(encoding="utf-8"))
-    payload=json.loads(fetch(f"{NHL_SCORE}/{day}").decode("utf-8"))
-    games=parse_games(payload,day,now)
+    payload=json.loads(args.scoreboard.read_bytes() if args.scoreboard else fetch(f"{NHL_SCORE}/{day}"))
+    games=parse_games(payload,day,now,full_slate=args.full_slate)
     codes=sorted({code for g in games for code in (g["away"],g["home"])})
     # Season always comes from the validated statistics, not calendar-year guessing.
     season=snapshot["season"][:4]
@@ -388,7 +400,7 @@ def main():
             usage["audit"]["situational"]={"status":"unavailable","error":str(exc)[:160]}
             for record in usage["players"].values():
                 record.pop("_appearances",None)
-    result=build(snapshot,payload,day,now,team_assets=assets,usage_data=usage)
+    result=build(snapshot,payload,day,now,team_assets=assets,usage_data=usage,full_slate=args.full_slate)
     # Supplemental official all-situations totals. Fail closed if NHL boxscore
     # reconciliation cannot confirm a complete 5/10-game window.
     try:
@@ -405,6 +417,8 @@ def main():
         result["all_situations_pressure_audit"]={
             "status":"unavailable","error":str(exc)[:180]}
         print("Official all-situations pressure unavailable:",str(exc)[:180])
+    if args.full_slate:
+        result["source_snapshot_collected_at_utc"] = snapshot["audit"]["generated_at_utc"]
     dest=Path(args.output);dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(json.dumps(result,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     print(json.dumps({"date_et":day,"games_upcoming":result["games_upcoming"],

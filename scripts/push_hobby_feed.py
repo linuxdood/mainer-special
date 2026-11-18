@@ -8,7 +8,8 @@ import argparse
 import json
 import os
 from pathlib import Path
-from scripts.push_verified_feed import _canonical, upload as upload_verified
+from scripts.push_verified_feed import _canonical
+from scripts.hobby_coverage import require_nondegrading
 from scripts.build_hobby_briefing import SCHEMA
 
 
@@ -46,6 +47,26 @@ def main():
     token=os.environ.get("MAINER_SITES_WRITE_TOKEN")
     if not bypass or not token:
         raise ValueError("Hobby delivery is not configured: Sites authentication missing")
+    from scripts.verify_hobby_site import read_current
+    from urllib.error import HTTPError
+
+    current_url = url._replace(path="/api/hobby/current").geturl()
+    try:
+        current = read_current(current_url, allowed, bypass, token)
+    except HTTPError as error:
+        # Only the application's explicit empty-store response permits a first upload.
+        if error.code != 404:
+            raise
+        try:
+            empty_store = json.load(error).get("error") == "Hobby briefing not yet collected"
+        except (ValueError, AttributeError):
+            empty_store = False
+        if not empty_store:
+            raise
+    else:
+        prepare(current)
+        require_nondegrading(current, payload)
+
     request=Request(args.endpoint,raw,{
         "Content-Type":"application/json",
         "OAI-Sites-Authorization":"Bearer "+bypass,
