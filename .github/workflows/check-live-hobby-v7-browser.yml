@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: ${{ github.event.before == '233e36528950a0058f3131ccb3cab97563aad0cf' }}
+    if: ${{ github.event.before == 'be8fbc28d5a82411374f27cc3c557a59839775f9' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -30,8 +30,24 @@ jobs:
             await page.route(checkUrl, route => route.continue({headers: {
               ...route.request().headers(), 'OAI-Sites-Authorization': 'Bearer ' + process.env.MAINER_SITES_BYPASS_TOKEN,
             }}));
-            await page.goto(origin, {waitUntil: 'domcontentloaded'});
-            await page.locator('#feed-status').getByText(/Hobby research loaded for 2026-11-17 ET/).waitFor({timeout: 20000});
+            let feedStatus = null;
+            page.on('response', response => {
+              if (response.url() === origin + '/api/hobby/current') feedStatus = response.status();
+            });
+            const nav = await page.goto(origin, {waitUntil: 'domcontentloaded'});
+            try {
+              await page.waitForFunction(() => {
+                const snapshot = document.querySelector('#snapshot');
+                if (!snapshot) return false;
+                const data = JSON.parse(snapshot.textContent);
+                return Object.keys(data.lineup_profiles?.teams ?? {}).length === 22 &&
+                  (document.querySelector('#feed-status')?.textContent ?? '').includes('loaded for 2026-11-17 ET');
+              }, null, {timeout: 20000});
+            } catch (error) {
+              console.log('Navigation status:', nav?.status(), 'same-origin:', new URL(page.url()).origin === origin,
+                'feed HTTP:', feedStatus, 'dashboard status:', await page.locator('#feed-status').allTextContents());
+              throw error;
+            }
             const data = JSON.parse(await page.locator('#snapshot').textContent());
             assert.equal(data.games.length, 11);
             const lineups = data.lineup_profiles?.teams ?? {};
