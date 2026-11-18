@@ -1,3 +1,11 @@
+## November 17 ET — full-slate hobby repair in review
+
+[Draft PR #5](https://github.com/linuxdood/mainer-special/pull/5) is the focused production-branch repair. The daily workflow and unpublished release check now use the same collector. It drives matchup and roster coverage from the entire official Eastern-day scoreboard and limits historical statistics to games dated before that day. The pregame shortlist still requires a future start and an upcoming NHL game state. The payload keeps the existing v7 envelope and records the actual history cutoff separately.
+
+Prior-game lineup units are independently retained when reconciled against the NHL previous-game boxscore. Partial coaching coverage uses dated, team-keyed source reviews and expires after seven days. The GitHub uploader now checks the authenticated current feed and rejects a same-day replacement that removes evidence. The existing workflow concurrency group serializes hobby workflow sends. This client-side comparison does not govern other direct clients writing to the Sites endpoint.
+
+Check the release workflow's boolean autopublish diagnostic, coverage and exact-SHA HTML artifact before approval. Sites v7 and its database need no change to accept the repaired feed. The unpublished HTML also includes one-sided evidence display improvements, which need a Sites version review to appear in the existing published shell.
+
 ## Latest operational status and research-repair handoff — November 17, 2026 evening ET
 
 **Transport and live rendering demonstrated; full research NOT healthy.** User-confirmed Sites v7 (environment revision 2) at `https://mainer-special.linuxdood.chatgpt.site/` displays the dated live feed. [Run #44209047623](https://github.com/linuxdood/mainer-special/actions/runs/44209047623) accepted POST for Nov 17 with SHA-256 `525b00839d9a7004f0f5145a85674a5fcfd558c5b842cb2053ea581a0d7ff915`; [read-only run #44210704289](https://github.com/linuxdood/mainer-special/actions/runs/44210704289) passed exact persisted GET digest, reporting **11 games / 4 enriched matchups / 5 teams with source-dated observed Lineups**. User saw browser banner `Hobby research loaded for 2026-11-17 ET · Generated 2026-11-18T00:36:49.944228+00:00.`. This verifies a manual upload and readback, **not** first successful unattended scheduled refresh.

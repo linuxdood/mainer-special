@@ -283,10 +283,10 @@ if(DATA.review_only===true){
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selected=0;
 const dateFmt=x=>new Date(x).toLocaleString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'});
-document.getElementById('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source snapshot '+DATA.data_snapshot_as_of+' • Data collection '+DATA.generated_at_utc;
+document.getElementById('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source through '+(DATA.historical_games_through||DATA.data_snapshot_as_of)+' • Data collection '+DATA.generated_at_utc;
 document.getElementById('intro').innerHTML='<strong>Snapshot overview</strong><span class="small muted" style="margin-left:12px">'+DATA.games_upcoming+' games · '+
  new Set(DATA.games.flatMap(g=>Object.values(g.player_opportunities||{}).flat().map(p=>p.team+':'+p.source_player_id))).size+
- ' screened players · Source through '+esc(DATA.data_snapshot_as_of)+'</span>';
+ ' screened players · Source through '+esc(DATA.historical_games_through||DATA.data_snapshot_as_of)+'</span>';
 const $=x=>document.getElementById(x);
 $('slate-date').textContent=DATA.slate_date_eastern+' ET';
 function profile(team,code,label){
@@ -638,12 +638,13 @@ function coachIntelligence(game){
  }
  const away=game.game.away,home=game.game.home;
  const A=sources.teams?.[away],H=sources.teams?.[home];
- if(!A||!H)return '<div class="coach-status">At least one coaching profile lacks verified sources for this slate.</div>';
- const card=(code,p)=>'<div class="coach-profile"><h4>'+esc(code)+' · '+esc(p.name)+'</h4>'+
+ if(!A&&!H)return '<div class="coach-status">Coaching profiles lack verified sources for this matchup.</div>';
+ const card=(code,p)=>p?'<div class="coach-profile"><h4>'+esc(code)+' · '+esc(p.name)+'</h4>'+
   '<div class="coach-style">'+esc(p.style)+'</div><p>'+esc(p.commentary)+'</p>'+
   '<p><strong>What to test in the numbers:</strong> '+esc(p.implication)+'</p>'+
   '<div class="coach-source">Source: <a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+
-  esc(p.source_title)+'</a></div></div>';
+  esc(p.source_title)+'</a> · Reviewed '+esc(p.reviewed_on||sources.reviewed_on||'date unavailable')+'</div></div>':
+  '<div class="coach-status">'+esc(code)+' coaching profile unavailable.</div>';
  const aCF=verifiedRate(game.away_team?.l10,'cf60'),hCA=verifiedRate(game.home_team?.l10,'ca60');
  const hCF=verifiedRate(game.home_team?.l10,'cf60'),aCA=verifiedRate(game.away_team?.l10,'ca60');
  const aHD=verifiedRate(game.away_team?.l10,'hdf60'),hHA=verifiedRate(game.home_team?.l10,'hda60');
@@ -656,12 +657,12 @@ function coachIntelligence(game){
  return '<div class="coach-intel"><h3>Coaching systems · sourced matchup intelligence</h3>'+
   '<p class="small muted">Coach research last source-reviewed '+esc(sources.reviewed_on||sources.as_of)+' · Slate '+esc(sources.as_of)+'. Published priorities are not proof of a current game plan, unchanged coach assignment or player deployment.</p>'+
   '<div class="coach-grid">'+card(away,A)+card(home,H)+'</div>'+
-  '<div class="coach-tactical-crossover"><strong>System-versus-system assessment</strong>'+
+  (A&&H?'<div class="coach-tactical-crossover"><strong>System-versus-system assessment</strong>'+
   '<p>'+esc(away)+' aims to '+esc(A.style.toLowerCase())+'; '+esc(home)+' emphasizes '+esc(H.style.toLowerCase())+
   '. Those priorities can create different zones of shot volume and chance quality. Recent 5v5 evidence:</p>'+
   (comparisons.length?'<ul>'+comparisons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':
   '<p class="muted">Comparable verified 5v5 rates are unavailable.</p>')+
-  '<p class="small muted">Research implication: pressure may favour shot attempts or defending blocks; only verified role/TOI and the measured Corsi/Fenwick/xG splits can support individual opportunity research. No implied scoring probabilities.</p></div></div>';
+  '<p class="small muted">Research implication: pressure may favour shot attempts or defending blocks; only verified role/TOI and the measured Corsi/Fenwick/xG splits can support individual opportunity research. No implied scoring probabilities.</p></div>':'')+'</div>';
 }
 function renderProtectedSections(game){
  const away=game.game.away,home=game.game.home;
@@ -695,7 +696,7 @@ function renderLineups(game){
  const safeDate=data?.as_of===DATA.slate_date_eastern;
  const A=safeDate?data.teams?.[away]:null,H=safeDate?data.teams?.[home]:null;
  const previousObserved=data?.status==='observed_previous_game';
- const gameSource=A?.lineup_evidence?.source_url||data?.source?.url;
+ const gameSource=A?.lineup_evidence?.source_url||H?.lineup_evidence?.source_url;
  const source=safeDate&&gameSource
   ?'<a href="'+esc(gameSource)+'" target="_blank" rel="noopener noreferrer">'+esc(data.source?.publisher||'Source')+' · '+esc(data.published_date)+'</a>'
   :'Source coverage unavailable';
@@ -704,7 +705,7 @@ function renderLineups(game){
   Array.from({length:n},(_,i)=>'<tr><td>'+pair(fn(A,i))+'</td><td>'+
    (title==='Forwards'?'L':title==='Defense'?'D':title==='Goaltenders'?'G':'Unit')+(i+1)+'</td><td>'+
    pair(fn(H,i))+'</td></tr>').join('');
- const lines=safeDate&&A&&H
+ const lines=safeDate&&(A||H)
   ?section('Forwards',4,(team,i)=>team?.forwards?.[i])+
    section('Defense',3,(team,i)=>team?.defense?.[i])+
    section('Goaltenders',2,(team,i)=>team?.goalies?.[i]?[team.goalies[i]]:null)
@@ -734,8 +735,8 @@ function renderLineups(game){
  const notes='<p class="small muted">Special-teams units show <strong>observed five-player/four-player combinations from each team’s most recent completed game</strong>, not tonight’s confirmed units. Where observed evidence was missing, a separately sourced projection is labelled as such. PP membership may change; PK exposure supports role context but does not predict blocked shots.</p>';
  $('lineups').innerHTML='<details class="major-section panel lineups-section"'+(lineupsWasOpen?' open':'')+'><summary class="major-summary"><h2>Lineups · '+esc(away)+' vs '+esc(home)+'</h2></summary><div class="major-content">'+
   '<div class="lineups-legend"><span class="badge">'+(safeDate?(previousObserved?'Observed previous game · not confirmed tonight':'Projected · not confirmed'):'Not verified')+'</span><span>'+(previousObserved?'Previous-game 5v5 and PP/PK observations; roster-listed goalies only.':'Even-strength lineup projections and latest observed special teams are sourced independently.')+'</span><span>'+source+'</span></div>'+
-  '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+(safeDate&&A&&H?special:'')+'</tbody></table></div>'+
-  (safeDate&&A&&H?notes:'<p class="empty-roster">Special-teams assignments unavailable without dated evidence.</p>')+
+  '<div class="scroll"><table class="lineups-table"><thead><tr><th>'+esc(away)+'</th><th>Unit</th><th>'+esc(home)+'</th></tr></thead><tbody>'+lines+(safeDate&&(A||H)?special:'')+'</tbody></table></div>'+
+  (safeDate&&(A||H)?notes:'<p class="empty-roster">Special-teams assignments unavailable without dated evidence.</p>')+
   '<p class="small muted">'+(previousObserved?'Goalies are drawn from the current NHL team roster only, NOT from a starting-goalie prediction.':'Goalies appear in NHL.com listing order, not confirmed starting order.')+' Review scratches and updated lineup reports before game time.</p></div></details>';
 }
 
@@ -940,14 +941,14 @@ if(LIVE_FEED_URL){
     DATA=payload.briefing;
     document.body.classList.remove('feed-unverified');
     selected=0;
-    $('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source snapshot '+
-     DATA.data_snapshot_as_of+' • Data collection '+DATA.generated_at_utc;
+    $('meta').textContent='Eastern slate '+DATA.slate_date_eastern+' • Source through '+
+     (DATA.historical_games_through||DATA.data_snapshot_as_of)+' • Data collection '+DATA.generated_at_utc;
     $('slate-date').textContent=DATA.slate_date_eastern+' ET';
     $('intro').innerHTML='<strong>Snapshot overview</strong><span class="small muted" style="margin-left:12px">'+
      DATA.games_upcoming+' games · '+
      new Set(DATA.games.flatMap(g=>Object.values(g.player_opportunities||{}).flat()
       .map(p=>p.team+':'+p.source_player_id))).size+
-     ' screened players · Source through '+esc(DATA.data_snapshot_as_of)+'</span>';
+     ' screened players · Source through '+esc(DATA.historical_games_through||DATA.data_snapshot_as_of)+'</span>';
     $('snapshot').textContent=JSON.stringify(DATA);
     render();
     if(HOBBY_MODE){

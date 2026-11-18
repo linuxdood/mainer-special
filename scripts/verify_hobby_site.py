@@ -13,7 +13,7 @@ from urllib.request import Request,urlopen
 from scripts.push_hobby_feed import prepare
 
 
-def verify(payload,endpoint,host,bypass,fetcher=urlopen,write_token=None):
+def read_current(endpoint, host, bypass, write_token, fetcher=urlopen):
     url=urlsplit(endpoint)
     if (url.scheme!="https" or url.hostname!=host or url.path!="/api/hobby/current"
             or url.fragment or url.query or url.username or url.password):
@@ -24,7 +24,11 @@ def verify(payload,endpoint,host,bypass,fetcher=urlopen,write_token=None):
                                       "Authorization":"Bearer "+write_token,
                                       "Cache-Control":"no-store"})
     with fetcher(request,timeout=30) as response:
-        current=json.load(response)
+        return json.load(response)
+
+
+def verify(payload,endpoint,host,bypass,fetcher=urlopen,write_token=None):
+    current = read_current(endpoint, host, bypass, write_token, fetcher)
     wanted,_=prepare(payload)
     observed,_=prepare(current)
     if wanted!=observed or current["slate_date_eastern"]!=payload["slate_date_eastern"]:

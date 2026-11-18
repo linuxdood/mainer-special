@@ -26,7 +26,7 @@ def fetch_team(team: str) -> dict:
 
 def last_completed_game_skaters(team: str, cutoff: str) -> dict:
     """Use a reconciled official previous game, not a current-roster guess."""
-    year=int(cutoff[:4])
+    year = int(cutoff[:4]) - (int(cutoff[5:7]) < 8)
     season=f"{year}{year+1}"
     from src.collect import fetch
     schedule=json.loads(fetch(f"{ROOT}/club-schedule-season/{team}/{season}").decode("utf-8"))
@@ -50,7 +50,8 @@ def last_completed_game_skaters(team: str, cutoff: str) -> dict:
             sweater=p.get("sweaterNumber")
             if not name or sweater is None:
                 raise ValueError(f"{team}: incomplete official last-game player identity")
-            skaters.append({"name":name,"sweaterNumber":sweater,"position":position})
+            skaters.append({"name":name,"sweaterNumber":sweater,"position":position,
+                            "playerId": p.get("playerId")})
     return {
         "last_game_date":selected["date"],"last_game_id":selected["id"],
         "last_game_roster_source":f"{ROOT}/gamecenter/{selected['id']}/boxscore",

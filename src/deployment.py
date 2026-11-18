@@ -104,7 +104,7 @@ def summarize_usage(game_records: list[dict], listed_games: list[str]):
             "avg_shifts":avg(ordered,"shifts"),
             "latest_game_id":ordered[-1]["game_id"] if ordered else None}
 
-def gather(snapshot:dict, slate_games:list[dict], download=fetch, pause=0.25):
+def gather(snapshot:dict, slate_games:list[dict], download=fetch, pause=0.25, *, max_games=MAX_GAMES):
     teams=sorted({team for g in slate_games for team in (g["away"],g["home"])})
     all_players=defaultdict(list)
     for player in snapshot.get("players",[]):
@@ -120,8 +120,8 @@ def gather(snapshot:dict, slate_games:list[dict], download=fetch, pause=0.25):
         if window is not None and len(window.get("game_ids",[]))==10:
             wanted[team]=[str(v) for v in window["game_ids"]]
     game_ids=sorted({id for ids in wanted.values() for id in ids})
-    if len(game_ids)>MAX_GAMES:
-        raise ValueError(f"Deployment requested {len(game_ids)} boxscores; limit {MAX_GAMES}")
+    if len(game_ids)>max_games:
+        raise ValueError(f"Deployment requested {len(game_ids)} boxscores; limit {max_games}")
     cache={}
     failed={}
     for index,gid in enumerate(game_ids):
