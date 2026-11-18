@@ -4,6 +4,8 @@ import json
 import unittest
 from scripts.build_hobby_briefing import build
 from scripts.verify_hobby_site import verify
+from scripts.verify_hobby_receipt import verify_receipt
+from scripts.push_hobby_feed import prepare
 
 DAY = "2026-11-17"
 SCORE = {"games": []}
@@ -26,6 +28,21 @@ class ReadbackAuthenticationTests(unittest.TestCase):
         self.assertEqual(seen[0].get_header("Oai-sites-authorization"), "Bearer private-sites-bypass")
         self.assertEqual(seen[0].get_header("Authorization"), "Bearer private-app-write")
         self.assertEqual(seen[0].get_header("Cache-control"), "no-store")
+
+    def test_readonly_receipt_verifier_matches_exact_saved_payload(self):
+        expected, _ = prepare(self.payload)
+        seen = []
+        def fetch(req, timeout):
+            seen.append(req)
+            return io.BytesIO(json.dumps(self.payload).encode("utf8"))
+        result = verify_receipt(HOST, "private-sites-bypass", "private-app-write",
+                                DAY, expected, getter=fetch)
+        self.assertTrue(result["receipt_readback_verified"])
+        self.assertEqual(result["games"], 0)
+        self.assertEqual(seen[0].get_header("Authorization"), "Bearer private-app-write")
+        self.assertEqual(seen[0].get_header("Oai-sites-authorization"), "Bearer private-sites-bypass")
+        with self.assertRaises(ValueError):
+            verify_receipt(HOST, "bypass", "write", DAY, "f" * 64, getter=fetch)
 
     def test_missing_readback_secret_fails_before_network(self):
         def unexpected(*args, **kwargs):
