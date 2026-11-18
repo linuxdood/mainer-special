@@ -27,7 +27,7 @@ jobs:
           node-version: "22"
       - name: Validate new briefing, source gates and existing Sites API
         run: |
-          python -m unittest tests.test_hobby_briefing tests.test_current_slate_matchups -v
+          python -m unittest tests.test_hobby_briefing tests.test_current_slate_matchups tests.test_verify_hobby_site -v
           node scripts/test_hobby_sites.mjs
           python -m compileall -q scripts src
       - name: Exercise real current official NHL slate (no site upload)
