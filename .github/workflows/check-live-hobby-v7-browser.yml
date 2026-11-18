@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: ${{ github.event.before == 'be8fbc28d5a82411374f27cc3c557a59839775f9' }}
+    if: ${{ github.event.before == '74694eb06b6b3d1af02dbc7eaa0fd8d60693f2ae' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -17,6 +17,7 @@ jobs:
       - name: Verify production dashboard consumed the repaired feed
         env:
           MAINER_SITES_BYPASS_TOKEN: ${{ secrets.MAINER_SITES_BYPASS_TOKEN }}
+          MAINER_SITES_WRITE_TOKEN: ${{ secrets.MAINER_SITES_WRITE_TOKEN }}
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
@@ -27,9 +28,15 @@ jobs:
           try {
             const page = await browser.newPage();
             const checkUrl = url => new URL(url).origin === origin;
-            await page.route(checkUrl, route => route.continue({headers: {
-              ...route.request().headers(), 'OAI-Sites-Authorization': 'Bearer ' + process.env.MAINER_SITES_BYPASS_TOKEN,
-            }}));
+            await page.route(checkUrl, route => {
+              const request = route.request();
+              const headers = {...request.headers(), 'OAI-Sites-Authorization': 'Bearer ' + process.env.MAINER_SITES_BYPASS_TOKEN};
+              if (request.url() === origin + '/api/hobby/current' && request.method() === 'GET') {
+                assert.ok(process.env.MAINER_SITES_WRITE_TOKEN);
+                headers.authorization = 'Bearer ' + process.env.MAINER_SITES_WRITE_TOKEN;
+              }
+              return route.continue({headers});
+            });
             let feedStatus = null;
             page.on('response', response => {
               if (response.url() === origin + '/api/hobby/current') feedStatus = response.status();
