@@ -32,19 +32,39 @@ jobs:
         run: |
           python -m unittest tests.test_hobby_briefing tests.test_current_slate_matchups -v
           node scripts/test_hobby_sites.mjs
+      - name: Resolve single official Eastern slate date for every collection stage
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          day=datetime.now(timezone.utc).astimezone(ZoneInfo('America/Toronto')).date().isoformat()
+          with Path(__import__('os').environ['GITHUB_ENV']).open('a') as out:
+              out.write(f'MAINER_SLATE_DAY={day}\n')
+          print(f'All stages locked to Eastern NHL slate: {day}')
+          PY
       - name: Collect current player and 5v5 source snapshot (optional)
         continue-on-error: true
-        run: python -m src.collect --season "2026" --output dist/hobby_latest.json
+        run: python -m src.collect --season "2026" --as-of "$MAINER_SLATE_DAY" --output dist/hobby_latest.json
       - name: Produce verified historical player screens and 5v5 matchups (optional)
         continue-on-error: true
         run: |
           if test -s dist/hobby_latest.json; then
-            python -m src.matchups --input dist/hobby_latest.json --output dist/hobby_matchups.json
+            python -m src.matchups --input dist/hobby_latest.json --date "$MAINER_SLATE_DAY" --output dist/hobby_matchups.json
+          fi
+      - name: Restore dated prior-game Lineups and PP/PK units when source verified (optional)
+        continue-on-error: true
+        run: |
+          if test -s dist/hobby_matchups.json; then
+            python -m src.fetch_official_rosters --slate dist/hobby_matchups.json --output dist/hobby_rosters.json
+            python -m src.observed_lineups --slate dist/hobby_matchups.json --rosters dist/hobby_rosters.json --output dist/hobby_lineups.json --audit-output dist/hobby_lineup_audit.json
           fi
       - name: Assemble usable hobby research from official NHL slate, form and any same-day player/5v5 data
         run: |
           python -m scripts.build_hobby_briefing \
+            --day "$MAINER_SLATE_DAY" \
             --research dist/hobby_matchups.json \
+            --lineups dist/hobby_lineups.json \
             --output dist/hobby_briefing.json \
             --html dist/Mainer_Special_Hobby_Briefing.html
           python - <<'PY'
@@ -52,10 +72,13 @@ jobs:
           p=json.load(open('dist/hobby_briefing.json'))
           assert p['schema_version']=='mainer-hobby-briefing-v1'
           assert p['quality']['schedule']=='official_nhl'
+          assert p['slate_date_eastern']==__import__('os').environ['MAINER_SLATE_DAY']
+          assert p['quality']['research_matchups_used'] > 0 or not p['briefing']['games_upcoming'], 'Refusing to replace rich live briefing with 0 enriched matchups'
           assert all(g['game']['away'] != g['game']['home'] for g in p['briefing']['games'])
           print('Hobby briefing verified:',p['slate_date_eastern'],
                 p['briefing']['games_upcoming'],'games,',
-                p['quality']['research_matchups_used'],'enriched matchups')
+                p['quality']['research_matchups_used'],'enriched matchups,',
+                len(p['briefing'].get('lineup_profiles',{}).get('teams',{})),'sourced lineup teams')
           PY
       - name: Smoke-test actual approved v2.6 dashboard with current slate
         run: node scripts/smoke_matchups.cjs dist/Mainer_Special_Hobby_Briefing.html
