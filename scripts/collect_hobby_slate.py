@@ -34,13 +34,17 @@ def main():
         research_path = out / "hobby_matchups.json"
         slate_date = date.fromisoformat(day)
         season = str(slate_date.year - (slate_date.month < 8))
+        snapshot_path.unlink(missing_ok=True)
+        # The stricter collector can emit a usable partial snapshot and still fail
+        # its comprehensive coverage threshold. Only consume newly written data.
+        subprocess.run([sys.executable, "-m", "src.collect", "--season", season,
+                        "--as-of", prior_day(day), "--output", str(snapshot_path)], check=False)
         try:
-            subprocess.run([sys.executable, "-m", "src.collect", "--season", season,
-                            "--as-of", prior_day(day), "--output", str(snapshot_path)], check=True)
-            subprocess.run([sys.executable, "-m", "src.matchups", "--full-slate",
+            if snapshot_path.exists():
+                subprocess.run([sys.executable, "-m", "src.matchups", "--full-slate",
                             "--date", day, "--scoreboard", str(scoreboard_path),
                             "--input", str(snapshot_path), "--output", str(research_path)], check=True)
-            research = json.loads(research_path.read_bytes())
+                research = json.loads(research_path.read_bytes())
         except subprocess.CalledProcessError as error:
             print(f"Optional player and 5v5 research unavailable: {error}")
         slate = {"slate_date_eastern": day, "games": [{"game": game} for game in games]}

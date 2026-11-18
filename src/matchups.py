@@ -5,10 +5,11 @@ No betting odds, predicted hit probabilities, verified goalies or line deploymen
 from __future__ import annotations
 import argparse
 import json
+from functools import lru_cache
 from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from src.collect import canonical, fetch
+from src.collect import TEAMS, canonical, fetch
 from src.team_assets import collect as collect_team_assets
 from src.deployment import gather as gather_deployment
 from src.situational_toi import gather_situational
@@ -381,10 +382,14 @@ def main():
     codes=sorted({code for g in games for code in (g["away"],g["home"])})
     # Season always comes from the validated statistics, not calendar-year guessing.
     season=snapshot["season"][:4]
-    assets=collect_team_assets(codes,season,day)
+    # Reuse official schedules and boxscores across form, TOI, and pressure.
+    download = lru_cache(maxsize=len(TEAMS) * 11)(fetch) if args.full_slate else fetch
+    assets=collect_team_assets(codes,season,day,download=download)
     print("Team form/logo asset coverage:",json.dumps(assets["audit"],separators=(",",":")))
     try:
-        usage=gather_deployment(snapshot,games)
+        # Each club contributes at most ten distinct prior games.
+        usage = (gather_deployment(snapshot, games, download=download, max_games=len(codes) * 10)
+                 if args.full_slate else gather_deployment(snapshot, games))
         print("Official player deployment coverage:",json.dumps(usage["audit"],separators=(",",":"))[:1800])
     except Exception as exc:
         # Deployment is supplemental; a source outage cannot fabricate values or
@@ -404,7 +409,7 @@ def main():
     # Supplemental official all-situations totals. Fail closed if NHL boxscore
     # reconciliation cannot confirm a complete 5/10-game window.
     try:
-        pressure=gather_rolling_pressure(codes,season,day)
+        pressure=gather_rolling_pressure(codes,season,day, getter=lambda url: json.loads(download(url)))
         result["all_situations_pressure_audit"]=pressure["audit"]
         for entry in result["games"]:
             away=canonical(entry["game"]["away"])
