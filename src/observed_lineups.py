@@ -18,6 +18,19 @@ from src.collect import fetch
 from src.daily_readiness import normalized_name
 
 
+# Canonical club routes on the observed-lineup provider.
+TEAM_SLUGS = dict(pair.split(":", 1) for pair in """
+ANA:anaheim-ducks BOS:boston-bruins BUF:buffalo-sabres CAR:carolina-hurricanes
+CBJ:columbus-blue-jackets CGY:calgary-flames CHI:chicago-blackhawks COL:colorado-avalanche
+DAL:dallas-stars DET:detroit-red-wings EDM:edmonton-oilers FLA:florida-panthers
+LAK:los-angeles-kings MIN:minnesota-wild MTL:montreal-canadiens NJD:new-jersey-devils
+NSH:nashville-predators NYI:new-york-islanders NYR:new-york-rangers OTT:ottawa-senators
+PHI:philadelphia-flyers PIT:pittsburgh-penguins SEA:seattle-kraken SJS:san-jose-sharks
+STL:st-louis-blues TBL:tampa-bay-lightning TOR:toronto-maple-leafs UTA:utah-mammoth
+VAN:vancouver-canucks VGK:vegas-golden-knights WPG:winnipeg-jets WSH:washington-capitals
+""".split())
+
+
 class VisibleText(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -57,8 +70,13 @@ def roster_map(roster: dict) -> tuple[dict,dict,list[str]]:
     if roster.get("last_game_skaters"):
         # Preferred authority for what actually dressed LAST game; active
         # current rosters may omit subsequently injured or reassigned skaters.
-        skater_entries=[(p.get("position"),p,p.get("name",""),p.get("name","").split()[-1])
-                        for p in roster["last_game_skaters"]]
+        full_names = {p["id"]: _full_name(p) for group in ("forwards", "defensemen")
+                      for p in roster.get(group, []) if p.get("id") and _full_name(p)}
+        skater_entries = []
+        for p in roster["last_game_skaters"]:
+            name = full_names.get(p.get("playerId"), p.get("name", ""))
+            if name:
+                skater_entries.append((p.get("position"), p, name, name.split()[-1]))
     else:
         skater_entries=[]
         for position,category in (("F","forwards"),("D","defensemen")):
@@ -255,6 +273,27 @@ def parse_game_partial(html: str, game: dict, rosters: dict,
     return output, problems
 
 
+def parse_team_lines(html: str, roster: dict, day: str, source_url: str) -> tuple[dict, dict]:
+    """Use the team Lines page only if its observation is the official prior game."""
+    prior = roster.get("last_game_date")
+    game_id = str(roster.get("last_game_id") or "")
+    if not prior or not game_id.isdigit() or not roster.get("last_game_skaters"):
+        raise ValueError("Official NHL previous game could not be reconciled")
+    # Bind the source date to its specific linked game, not another date in the page.
+    link = re.search(r'From the\s*<a\b[^>]*href=["\'](/games/\d+/[^"\']+)["\'][^>]*>(.*?)</a>',
+                     html, re.I | re.S)
+    if not link or not link[1].startswith(f"/games/{game_id}/") or not link[1].endswith(f"-{prior}"):
+        raise ValueError("Team Lines observation does not link to official NHL previous game")
+    date_text = re.sub(r"\bgame\s+(?=(?:at|vs)\b)", "", text_from_html(link[2]))
+    if observed_day(date_text, day) != prior:
+        raise ValueError("Team Lines observation date disagrees with official NHL last game")
+    fragment = text_from_html(html[link.end():]).split("Chemistry web", 1)[0]
+    jerseys, surnames, goalies = roster_map(roster)
+    issues = {}
+    entry = extract_side(fragment, jerseys, surnames, goalies, prior, source_url, unit_issues=issues)
+    return entry, issues
+
+
 def source_issue_type(detail: str) -> str:
     """Categorize missing observations without inferring skater identities."""
     detail=str(detail)
@@ -301,6 +340,24 @@ def collect(slate:dict,rosters:dict,getter=None, *, allow_partial_units=False) -
                 source_urls.append(url)
         except Exception as exc:
             problems[f"{game['away']}@{game['home']}"]=f"{type(exc).__name__}: {exc}"[:250]
+    matchup_source_count = len(source_urls)
+    expected = {record["game"][side] for record in slate.get("games", []) for side in ("away", "home")}
+    fallback_teams = []
+    if allow_partial_units:
+        # Live matchup pages remove the pregame section. The team page still
+        # carries dated observations and is accepted only for the exact prior game.
+        for code in sorted(expected - set(teams) - disqualified):
+            if code not in TEAM_SLUGS:
+                continue
+            url = f"https://daily.hockey/teams/{TEAM_SLUGS[code]}/lines"
+            try:
+                entry, issues = parse_team_lines(get(url), rosters.get(code, {}), day, url)
+                teams[code] = entry
+                fallback_teams.append(code)
+                source_urls.append(url)
+                problems.update({f"{code}/{unit}": problem for unit, problem in issues.items()})
+            except Exception as exc:
+                problems[f"{code}/team_lines"] = f"{type(exc).__name__}: {exc}"[:250]
     return ({
         "as_of":day,
         "published_date":day,
@@ -312,12 +369,11 @@ def collect(slate:dict,rosters:dict,getter=None, *, allow_partial_units=False) -
         },
         "notes":"5v5 and special-teams groupings observed in the most recent completed game, not projected or confirmed for the upcoming game. Goalies shown are current NHL roster members, not confirmed starters.",
         "teams":teams,
-    },{"as_of":day,"games_covered":len(source_urls),"team_count":len(teams),
-       "expected_teams":sorted({record["game"][side] for record in slate.get("games",[])
-                                for side in ("away","home")}),
+    },{"as_of":day,"games_covered":matchup_source_count,"team_count":len(teams),
+       "expected_teams":sorted(expected),
+       "team_page_fallback_teams":fallback_teams,
        "verified_teams":sorted(teams),
-       "missing_teams":sorted({record["game"][side] for record in slate.get("games",[])
-                               for side in ("away","home")} - set(teams)),
+       "missing_teams":sorted(expected - set(teams)),
        "issues":problems,
        "issue_types":{key:source_issue_type(problem) for key,problem in problems.items()},
        "source_urls":source_urls})

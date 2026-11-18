@@ -50,7 +50,8 @@ def last_completed_game_skaters(team: str, cutoff: str) -> dict:
             sweater=p.get("sweaterNumber")
             if not name or sweater is None:
                 raise ValueError(f"{team}: incomplete official last-game player identity")
-            skaters.append({"name":name,"sweaterNumber":sweater,"position":position})
+            skaters.append({"name":name,"sweaterNumber":sweater,"position":position,
+                            "playerId": p.get("playerId")})
     return {
         "last_game_date":selected["date"],"last_game_id":selected["id"],
         "last_game_roster_source":f"{ROOT}/gamecenter/{selected['id']}/boxscore",

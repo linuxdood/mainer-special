@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from scripts.build_hobby_briefing import build as briefing
 from scripts.hobby_coverage import require_nondegrading
 from src.collect import parse_skaters, parse_team_games
-from src.observed_lineups import extract_side
+from src.observed_lineups import collect as collect_lineups, extract_side
 from src.matchups import build, parse_games, prior_day
 from src.verified_coaches import coaching_for_slate
 
@@ -84,6 +84,24 @@ class FullHobbySlate(unittest.TestCase):
         self.assertEqual(result["special_teams"], [[], [], [], []])
         self.assertIn("PP1", issues)
         self.assertIn("PK2", issues)
+
+    def test_live_page_fallback_requires_the_exact_previous_game(self):
+        slate = {"slate_date_eastern": DAY,
+                 "games": [{"game": {"id": "2026020001", "away": "LAK", "home": "BOS"}}]}
+        prior = "2026-11-14"
+        roster = {"last_game_id": "2026020000", "last_game_date": prior, "last_game_skaters": [
+            {"name": name, "sweaterNumber": jersey, "position": "F"}
+            for jersey, name in enumerate(("A One", "B Two", "C Three"), 1)]}
+        html = (f'<p>From the <a href="/games/2026020000/cgy-at-lak-{prior}">'
+                'Sat, Nov 14 game vs CGY</a>, grouped by time.</p>'
+                '<p>L1 #1 #2 #3 6:00 together at 5-on-5</p>')
+        rosters = {"LAK": roster, "BOS": {**roster, "last_game_id": "2026029999"}}
+        data, audit = collect_lineups(slate, rosters,
+                                      lambda url: html if url.endswith("/lines") else "<p>Live</p>",
+                                      allow_partial_units=True)
+        self.assertEqual(list(data["teams"]), ["LAK"])
+        self.assertEqual(audit["team_page_fallback_teams"], ["LAK"])
+        self.assertIn("BOS", audit["missing_teams"])
 
     def test_empty_official_slate_is_valid(self):
         result = briefing(DAY, {"games": []}, strict_history=True, coaching_library={})
