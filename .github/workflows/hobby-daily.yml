@@ -5,8 +5,9 @@ name: MAINER SPECIAL — Daily Hobby Briefing
 # protected repository variable MAINER_HOBBY_AUTOPUBLISH is explicitly set to true.
 on:
   schedule:
-    # 12, 16, 19 UTC: morning, midday and pregame snapshots in EST/EDT.
-    - cron: "0 12,16,19 * * *"
+    # Start 13 minutes before the top of the hour to reduce GitHub scheduler contention.
+    # 11:47, 15:47, 18:47 UTC = 6:47 am, 10:47 am, 1:47 pm EST.
+    - cron: "47 11,15,18 * * *"
   workflow_dispatch:
 
 permissions:
