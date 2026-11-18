@@ -1,5 +1,9 @@
 # MAINER SPECIAL — Release and Deployment History
 
+## November 17, 2026 — full-slate hobby repair, unpublished
+
+[Draft PR #5](https://github.com/linuxdood/mainer-special/pull/5) at `8d98cbcaf9d6b0538e2c8f988b4e73dd5e7cd671` passed [Hobby Release Check #44215633767](https://github.com/linuxdood/mainer-special/actions/runs/44215633767), artifact ID **14388890495**. Real November 17 collection verified 11/11 research matchups, 22/22 teams with previous-game lineup evidence and 22/22 dated coaching profiles. Special-teams units are audited individually. The workflow's effective autopublish gate evaluated false. Actual Sites v7 deployment at environment revision 2 was independently confirmed; this is a GitHub and review-artifact milestone only.
+
 Evidence status matters. A GitHub commit, successful CI run, Sites preview and publicly served Sites release are separate facts. Never backfill missing deployment evidence.
 
 | Version / event | Date (ET) | Source / testing | Sites status | Confidence / notes |

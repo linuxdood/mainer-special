@@ -1,5 +1,7 @@
 # MAINER SPECIAL — Repository consolidation plan
 
+> **November 17 review update:** The focused implementation is in [draft PR #5](https://github.com/linuxdood/mainer-special/pull/5) and passed [exact-head live-source review](https://github.com/linuxdood/mainer-special/actions/runs/44215633767). The active handoff in `PROJECT_STATE.md` records verified coverage and remaining release steps.
+
 **Status:** planning and non-destructive hardening only · **Date:** 2026-11-16  
 **Production branch:** `main` · **development:** `audit/sites-consolidation-v2` · **draft integration request:** [PR #1](https://github.com/linuxdood/mainer-special/pull/1)
 
