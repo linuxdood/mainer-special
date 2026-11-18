@@ -3,6 +3,20 @@
 **Status:** planning and non-destructive hardening only · **Date:** 2026-11-16  
 **Production branch:** `main` · **development:** `audit/sites-consolidation-v2` · **draft integration request:** [PR #1](https://github.com/linuxdood/mainer-special/pull/1)
 
+## ACTIVE DEVELOPMENT PRIORITY — source completeness repair after verified v7 feed (November 17 evening)
+
+**Verified:** GitHub POST to live Sites v7 succeeded and exact GET readback matched SHA-256 in [#44210704289](https://github.com/linuxdood/mainer-special/actions/runs/44210704289); user observed the live November 17 briefing. **Not verified:** healthy complete analytics, current coaching, all-team prior-game Lineups, and first unattended scheduled delivery. The live snapshot had 11 games, 4 source-enriched matchups, 5 teams with dated previous-game Lineups. User screenshots showed LAK–BOS 5v5 analysis, player screening, Lineups and coaching missing. No new Sites UI/version/credential changes required for planned source repair.
+
+**Agreed focused plan (repair branch/PR on up-to-date `main`, no blind development merge or automatic live promotion):**
+1. Decouple full **official Eastern-day matchup research** from FUT/PRE-only game filtering. Source data for each game's pregame assessment must remain strictly bounded by *that game's* puck-drop; preserve the existing pregame shortlist status labels, and distinguish data observed after start from predictive pregame evidence. Same-day late runs must not erase earlier collected valid pregame metrics for started games.
+2. Collect official rosters and source-dated previous-game observed 5v5 forward/defense lines, PP1/PP2/PK1/PK2 for all clubs in the complete official slate regardless of current game state. Maintain strict source identity/date and partial-side visibility; never assert today's projected/confirmed lines or invent unit membership.
+3. Integrate pre-existing reviewed dated coaching intelligence where correct current team and coach identity, revision date and source URL match. Unknown/expired coaching must remain unavailable. Do not modify approved coaching display.
+4. Enforce monotonic same-day coverage: later deliveries cannot silently degrade source-verified research/Lineups compared with the current accepted snapshot; retain last-good or clearly annotate safe patch strategy, without making optional source gaps veto an initial valid daily hobby slate. Read before write where useful; preserve SHA-256 and source/date guards.
+5. Add focused fixtures and end-to-end smoke for staggered starts, late-night, same Eastern date across UTC rollover, DST/no-games, fully started slate, and incomplete coaching/PP/PK; verify all teams retained, candidate evidence still strictly sourced, current published v2.6 UI collapsibles unchanged. Capture generated dated data audits before approval.
+6. Keep `MAINER_HOBBY_AUTOPUBLISH` **false during testing if confirmed**; previous request to disable was made but current value has not been independently established. Do not change production schedule, merge into `main`, or publish Sites without the approved release gate; confirm actual site separately after authorized release.
+
+**Next conversation:** reconcile latest GitHub refs/CI/PR and existing site, implement this scoped patch, run exact-SHA regression and prepare an unpublished preview. Canonical living handoff is top of `PROJECT_STATE.md`. Historical plan paragraphs below reflect earlier pre-launch expectations and are not current deployment status.
+
 ## Owner-approved first working hobby release — November 17, 2026
 
 **Immediate priority supersedes the old all-or-nothing release order.** Deliver a usable daily briefing automatically at the existing MAINER SPECIAL Site before further optional PP/PK, coach, and research enhancements. The separate `mainer-hobby-briefing-v1` feed requires only exact NHL slate identity/date, source-backed facts, visible unavailable states, and no older or wrong-day replacement. Preserve `mainer-verified-briefing-v1` as a higher-assurance optional path; its comprehensive gate must not block the hobby feed.
