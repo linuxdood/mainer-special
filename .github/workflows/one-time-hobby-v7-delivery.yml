@@ -1,0 +1,81 @@
+name: One-time v7 hobby delivery from run 44215633767
+on:
+  push:
+    branches: [ops/hobby-v7-delivery-44215633767]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mainer-hobby-daily
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: ${{ github.event.before == 'fb3d1a4be26e84703e9f017fc08a2e10adc46e2a' && github.run_attempt == 1 && vars.MAINER_HOBBY_AUTOPUBLISH != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb3d1a4be26e84703e9f017fc08a2e10adc46e2a
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mainer-hobby-release-check
+          run-id: 44215633767
+          github-token: ${{ github.token }}
+          path: reviewed
+      - name: Verify reviewed digest and deliver once to existing v7
+        env:
+          MAINER_ALLOWED_SITE_HOST: ${{ vars.MAINER_ALLOWED_SITE_HOST }}
+          MAINER_SITES_BYPASS_TOKEN: ${{ secrets.MAINER_SITES_BYPASS_TOKEN }}
+          MAINER_SITES_WRITE_TOKEN: ${{ secrets.MAINER_SITES_WRITE_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          from scripts.push_hobby_feed import prepare
+          payload = json.loads(Path('reviewed/hobby_briefing.json').read_text())
+          assert os.environ['MAINER_ALLOWED_SITE_HOST'] == 'mainer-special.linuxdood.chatgpt.site'
+          assert payload['slate_date_eastern'] == datetime.now(ZoneInfo('America/Toronto')).date().isoformat()
+          assert prepare(payload)[0] == '40698d3ba159f6a0e8efb7d181eeabd8ce2bea3d7dff8685a54b13e7b38ba760'
+          print('Exact reviewed feed verified. Scheduled publishing is off.')
+          PY
+          python -m scripts.push_hobby_feed --input reviewed/hobby_briefing.json --endpoint "https://${MAINER_ALLOWED_SITE_HOST}/api/hobby/ingest" --send
+          python -m scripts.verify_hobby_site --input reviewed/hobby_briefing.json --endpoint "https://${MAINER_ALLOWED_SITE_HOST}/api/hobby/current"
+      - name: Install browser for read-only live verification
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Verify coverage rendered on production v7
+        env:
+          MAINER_SITES_BYPASS_TOKEN: ${{ secrets.MAINER_SITES_BYPASS_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const origin = 'https://mainer-special.linuxdood.chatgpt.site';
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage();
+            await page.route(origin + '/**', route => route.continue({headers: {
+              ...route.request().headers(), 'OAI-Sites-Authorization': 'Bearer ' + process.env.MAINER_SITES_BYPASS_TOKEN,
+            }}));
+            const live = page.waitForResponse(r => r.url() === origin + '/api/hobby/current' && r.ok(), {timeout: 25000});
+            await page.goto(origin, {waitUntil:'domcontentloaded'});
+            const response = await live;
+            const feed = await response.json();
+            assert.equal(feed.slate_date_eastern, '2026-11-17');
+            assert.equal(feed.quality.research_matchups_used, 11);
+            assert.equal(Object.keys(feed.briefing.lineup_profiles.teams).length, 22);
+            await page.waitForFunction(() => document.querySelectorAll('#choices button').length >= 11);
+            console.log('Live Chromium browser loaded 11 matchup controls and feed coverage for 22 lineup teams.');
+          } finally {
+            await browser.close();
+          }
+          JS
