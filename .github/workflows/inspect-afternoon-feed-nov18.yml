@@ -1,0 +1,31 @@
+name: Read-only November 18 afternoon feed check
+on:
+  push:
+    branches: [ops/check-afternoon-feed-nov18]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb3d1a4be26e84703e9f017fc08a2e10adc46e2a
+          persist-credentials: false
+      - name: Inspect only the current briefing metadata
+        env:
+          MAINER_ALLOWED_SITE_HOST: ${{ vars.MAINER_ALLOWED_SITE_HOST }}
+          MAINER_SITES_BYPASS_TOKEN: ${{ secrets.MAINER_SITES_BYPASS_TOKEN }}
+          MAINER_SITES_WRITE_TOKEN: ${{ secrets.MAINER_SITES_WRITE_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from scripts.verify_hobby_site import read_current
+          from scripts.push_hobby_feed import prepare
+          host = os.environ['MAINER_ALLOWED_SITE_HOST']
+          assert host == 'mainer-special.linuxdood.chatgpt.site'
+          p = read_current('https://' + host + '/api/hobby/current', host, os.environ['MAINER_SITES_BYPASS_TOKEN'], os.environ['MAINER_SITES_WRITE_TOKEN'])
+          b = p['briefing']
+          print(json.dumps(dict(day=p['slate_date_eastern'], stamp=p['generated_at_utc'], digest=prepare(p)[0], games=len(b['games']), coaches=len(b.get('coaching_profiles',{}).get('teams',{})))))
+          PY
