@@ -152,8 +152,9 @@ header h1{font-size:23px}
 .lineups-table td:last-child{text-align:center}
 .lineups-table td:nth-child(2){text-align:center;white-space:nowrap;color:#d2e6f6;font-size:11px;font-weight:700;width:10%}
 .lineups-table tr:hover td{background:#1d3145}
-.lineups-section .lineups-heading{background:#203b52;color:#e1f1fc;font-weight:750;letter-spacing:.065em;text-transform:uppercase}
-.lineups-section .lineups-heading td{text-align:center;padding:8px;color:#e1f1fc;font-weight:750}
+.lineups-section .lineups-heading{background:#275571;color:#fff;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.lineups-section .lineups-heading td{text-align:center;padding:8px;color:#fff;font-size:14px;font-weight:800;border-top:2px solid #76c6ed}
+.lineup-unit-label{display:inline-block;min-width:2.5em;padding:1px 4px;border:1px solid #6097b7;border-radius:4px;background:#244d65;color:#f0f9ff;font-size:12px;font-weight:800;line-height:1.4}
 .lineups-section .empty-roster{color:#e4c99c;font-size:13px}
 @media(max-width:650px){.lineups-table td{font-size:12px;padding:8px 5px}.lineups-table td:nth-child(2){font-size:10px}}
 .coach-intel{font-size:14px;margin:13px 0 2px;border:1px solid #48617a;border-radius:10px;background:#172b3d;padding:13px}
@@ -739,8 +740,8 @@ function renderLineups(game){
   :'Source coverage unavailable';
  const pair=(arr)=>Array.isArray(arr)&&arr.length?arr.map(esc).join(' · '):'<span class="empty-roster">Not verified</span>';
  const section=(title,n,fn)=>'<tr class="lineups-heading"><td colspan="3">'+esc(title)+'</td></tr>'+
-  Array.from({length:n},(_,i)=>'<tr><td>'+pair(fn(A,i))+'</td><td>'+
-   (title==='Forwards'?'L':title==='Defense'?'D':title==='Goaltenders'?'G':'Unit')+(i+1)+'</td><td>'+
+  Array.from({length:n},(_,i)=>'<tr><td>'+pair(fn(A,i))+'</td><td><span class="lineup-unit-label">'+
+   (title==='Forwards'?'L':title==='Defense'?'D':title==='Goaltenders'?'G':'Unit')+(i+1)+'</span></td><td>'+
    pair(fn(H,i))+'</td></tr>').join('');
  const lines=safeDate&&(A||H)
   ?section('Forwards',4,(team,i)=>team?.forwards?.[i])+
@@ -768,7 +769,7 @@ function renderLineups(game){
  const keys=['PP1','PP2','PK1','PK2'];
  const special='<tr class="lineups-heading"><td colspan="3">Special teams · power play</td></tr>'+
   keys.map((key,i)=>(i===2?'<tr class="lineups-heading"><td colspan="3">Special teams · penalty kill</td></tr>':'')+
-   '<tr class="special-team-row"><td>'+stCell(A,key,i)+'</td><td><strong>'+key+'</strong></td><td>'+stCell(H,key,i)+'</td></tr>').join('');
+   '<tr class="special-team-row"><td>'+stCell(A,key,i)+'</td><td><strong class="lineup-unit-label">'+key+'</strong></td><td>'+stCell(H,key,i)+'</td></tr>').join('');
  const notes='<p class="small muted">Special-teams units show <strong>observed five-player/four-player combinations from each team’s most recent completed game</strong>, not tonight’s confirmed units. Where observed evidence was missing, a separately sourced projection is labelled as such. PP membership may change; PK exposure supports role context but does not predict blocked shots.</p>';
  $('lineups').innerHTML='<details class="major-section panel lineups-section"'+(lineupsWasOpen?' open':'')+'><summary class="major-summary"><h2>Lineups · '+esc(away)+' vs '+esc(home)+'</h2></summary><div class="major-content">'+
   '<div class="lineups-legend"><span class="badge">'+(safeDate?(previousObserved?'Observed previous game · not confirmed tonight':'Projected · not confirmed'):'Not verified')+'</span><span>'+(previousObserved?'Previous-game 5v5 and PP/PK observations; roster-listed goalies only.':'Even-strength lineup projections and latest observed special teams are sourced independently.')+'</span><span>'+source+'</span></div>'+
