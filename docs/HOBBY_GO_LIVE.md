@@ -1,3 +1,7 @@
+## November 19 ET — live lineup contrast and unattended refresh verification
+
+Sites v9 deployed the owner-approved stronger lineup headings and unit badges at environment revision 2. [PR #10](https://github.com/linuxdood/mainer-special/pull/10) aligned the upstream renderer and corrected the smoke assertion for PP/PK badges. [Hobby Release Check 44597188241](https://github.com/linuxdood/mainer-special/actions/runs/44597188241) passed on the exact PR head, and the PR merged at `07c60930fbdf58e08d72dfe4fb9667f6afd8555c`. The CI diagnostic confirmed automatic publishing is enabled. A November 20 check is scheduled to verify all three unattended deliveries and their live digest readbacks.
+
 ## November 19 ET — readability release and recurring workflow
 
 [PR #8](https://github.com/linuxdood/mainer-special/pull/8) merged at `13fae0d53e258440f0a730a61854b4df478c6a72`. The three triggers are 11:47, 15:47 and 18:47 UTC (6:47 a.m., 10:47 a.m. and 1:47 p.m. EST). The partial-coaching smoke fix preserves explicit disclosure. Release checks [44527088625](https://github.com/linuxdood/mainer-special/actions/runs/44527088625) and [44530572010](https://github.com/linuxdood/mainer-special/actions/runs/44530572010) passed. [PR #9](https://github.com/linuxdood/mainer-special/pull/9) merged at `3960dd081c07475bc9c9af18385706a6b3554419` and adds modest typography, clearer lineup labels and a matchup-specific plain-language interpretation.
