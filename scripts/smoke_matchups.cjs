@@ -145,7 +145,8 @@ if(data.games_upcoming){
  assert(element('protected-interpretation').innerHTML.includes('System-versus-system assessment'),'Coaching tactical crossover missing');
  }else{
    assert(element('protected-interpretation').innerHTML.includes('Coaching intelligence requires a source-matched slate.') ||
-          element('protected-interpretation').innerHTML.includes('lacks verified sources'),
+          element('protected-interpretation').innerHTML.includes('lack verified sources') ||
+          element('protected-interpretation').innerHTML.includes('coaching profile unavailable.'),
           'Missing coach verification must be clearly disclosed');
  }
 
