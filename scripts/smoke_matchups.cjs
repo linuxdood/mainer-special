@@ -112,7 +112,7 @@ if(data.games_upcoming){
    assert(element('lineups').innerHTML.includes('NHL.com'),'Official lineup source attribution missing');
  }
  assert(element('lineups').innerHTML.includes('Special teams'),'Special teams heading missing');
- for(const unit of ['PP1','PP2','PK1','PK2'])assert(element('lineups').innerHTML.includes('<strong>'+unit+'</strong>'),'Special-teams '+unit+' row missing');
+ for(const unit of ['PP1','PP2','PK1','PK2'])assert(element('lineups').innerHTML.includes('<strong class="lineup-unit-label">'+unit+'</strong>'),'Special-teams '+unit+' row missing');
  const anyUnit = [data.games[0].game.away, data.games[0].game.home].some(team =>
    data.lineup_profiles.teams[team]?.special_teams?.some(unit => unit?.length));
  if (anyUnit) assert(element('lineups').innerHTML.includes('Observed prior game'),'Historical deployment provenance missing');
