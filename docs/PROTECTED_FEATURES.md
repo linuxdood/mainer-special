@@ -34,6 +34,10 @@ Acceptance criteria:
 
 **Status:** Implemented in `src/render_matchups.py` on the development branch, regression-tested and user-reported visually approved in Sites v2.6 preview. The feature is **not independently confirmed published live**. Successful PR regression #43927668673 tested `1ee5c634ddad89976bfc14d4a6487879d785ee60`; the latest dev hardening regression #43944933400 also passed. Preserve the approved behavior during branch consolidation.
 
+## November 19 production refinements
+
+Preserve the approved v2.6 disclosure behavior, centered lineup columns, stronger contrast on lineup headings and PP/PK unit badges, and the plain-language interpretation of verified L10 5-on-5 matchup rates. Sites v9 publication and the distinct upstream renderer checks are recorded in [release history](RELEASE_HISTORY.md).
+
 ## Change-control procedure
 
 1. Before changing a protected area, identify the affected PF IDs and ask for permission if the proposed change would modify an approved feature or layout.
@@ -46,7 +50,7 @@ Acceptance criteria:
 ## Explicitly nonprotected / open research
 
 - Automation mechanism for daily data updates is not approved or proven.
-- Daily previous-game observed lineup and PP/PK collection, official roster cross-checking, and a dated, expiring reviewed coach library exist **on the development branch**; they're not yet deployed on `main`. These are not verified future-game lineups, guaranteed units, or automatic ongoing coach research. Fixed historical reference-slate records are **not** a live data feed.
+- The production hobby path on `main` collects previous-game lineup and PP/PK observations, cross-checks rosters and attaches dated reviewed coaching where available. These are not verified future-game lineups, guaranteed units, or automatic ongoing coach research. Fixed historical reference-slate records are **not** a live data feed.
 - Site deployment mechanism and automatic preview/publishing are not proven by GitHub CI.
 
 ## Minimum required code signals (not a complete browser QA)
