@@ -2,7 +2,7 @@
 
 NHL research dashboard with verified daily player history, observed previous-game line combinations and PP/PK usage, sourced coaching interpretation, prospectively frozen shortlists, and historical result auditing.
 
-**Important:** A successful GitHub Actions data run does *not* mean the existing Sites website has refreshed. The approved v2.6 interface is currently on the development branch and has been visually reviewed by the user. Production rollout and unattended Sites refresh have **not** been approved or verified.
+**Production:** The [existing Sites dashboard](https://mainer-special.linuxdood.chatgpt.site/) is published as v9. Check [current project state](PROJECT_STATE.md) for the latest verified feed delivery and schedule status.
 
 ## Working with ChatGPT
 
@@ -55,7 +55,7 @@ The collector requires network access and supported NHL/MoneyPuck source schemas
 ## Work still outstanding
 
 - Reconcile the diverged `main` and development branches with an auditable, non-destructive release.
-- Verify whether the private existing Sites website can receive fresh data unattended without re-publishing HTML.
+- Verify the first unattended scheduled delivery and matching live readback on the existing Sites URL.
 - Handle no-game dates, missing source reviews, timezone/DST drift, retries and operational monitoring.
 - Verify updated site content externally *before* claiming refresh success or sending notifications.
 - Later: build an authenticated wager/parlay journal and compare recorded pregame reasoning with independent NHL results. Historical hit rates are not betting probabilities or proof of an edge.
