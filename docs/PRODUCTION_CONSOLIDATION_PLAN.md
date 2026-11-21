@@ -1,6 +1,6 @@
 # MAINER SPECIAL — Repository consolidation plan
 
-> **November 17 review update:** The focused implementation is in [draft PR #5](https://github.com/linuxdood/mainer-special/pull/5) and passed [exact-head live-source review](https://github.com/linuxdood/mainer-special/actions/runs/44215633767). The active handoff in `PROJECT_STATE.md` records verified coverage and remaining release steps.
+> **November 20 operations update:** PR #5 is merged, and the existing Sites URL serves v9. PR #8 released the off-hour GitHub schedule and accepted disclosed coaching gaps. The November 20 one-time recovery verified the official no-game feed. Confirm a scheduled delivery and digest readback before calling unattended refresh reliable. See [current handoff](../PROJECT_STATE.md).
 
 **Status:** planning and non-destructive hardening only · **Date:** 2026-11-16  
 **Production branch:** `main` · **development:** `audit/sites-consolidation-v2` · **draft integration request:** [PR #1](https://github.com/linuxdood/mainer-special/pull/1)
