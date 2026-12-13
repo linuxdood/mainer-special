@@ -255,6 +255,36 @@
       "reviewed_on": "2026-11-17",
       "role_status": "acting_reported",
       "game_day_bench_status": "unconfirmed"
+    },
+    "DET": {
+      "name": "Todd McLellan",
+      "style": "Heavier forecheck and sustained puck pressure",
+      "commentary": "McLellan set a camp priority of making Detroit harder to play against through a more physical, persistent forecheck. That is an intended style, and Detroit's recent results do not establish that the pressure has been consistent.",
+      "implication": "Watch whether Detroit disrupts Boston's first pass and forces repeat retrievals. If Boston exits cleanly, Sturm can pick his spots to involve a defenseman in transition.",
+      "source_title": "MLive: McLellan aims to change image of Red Wings as a soft team",
+      "url": "https://sports.yahoo.com/articles/mclellan-aims-change-image-red-175321039.html",
+      "source_published_on": "2026-09-19",
+      "reviewed_on": "2026-11-18"
+    },
+    "NJD": {
+      "name": "Sheldon Keefe",
+      "style": "Forward backpressure and connected rush defense",
+      "commentary": "Keefe identified tight rush and zone coverage, support from retreating forwards, and keeping opponents in front of the defense as priorities after New Jersey improved those habits against the Rangers.",
+      "implication": "Watch whether Montreal can create entries before the Devils' forwards recover. If New Jersey keeps the play in front, Montreal may have to create more through sustained offensive-zone possession.",
+      "source_title": "Devils Morning Skate: Building Better Defensive Habits",
+      "url": "https://www.nhl.com/devils/news/topic/10-takeaways/preview-2026020121",
+      "source_published_on": "2026-10-17",
+      "reviewed_on": "2026-11-18"
+    },
+    "COL": {
+      "name": "Jared Bednar",
+      "style": "Quick play and early offensive-zone forecheck",
+      "commentary": "Gabriel Landeskog described Bednar's approach as using speed to get onto the forecheck and spend more time in the offensive zone. The description is historical context for Bednar's system.",
+      "implication": "Watch whether Colorado retrieves early and sustains pressure, or whether Utah plays through the first forechecker and gets enough controlled exits to make the game more open.",
+      "source_title": "Mile High Hockey: Colorado system context and Landeskog’s account of Bednar’s approach",
+      "url": "https://www.milehighhockey.com/colorado-avalanche-feature-stories/64395/opinion-how-conflict-and-contradiction-have-cost-the-colorado-avalanche",
+      "source_published_on": "2026-05-28",
+      "reviewed_on": "2026-11-18"
     }
   }
 }
