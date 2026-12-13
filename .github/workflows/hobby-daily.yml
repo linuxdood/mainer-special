@@ -26,6 +26,9 @@ jobs:
           for label, headers in (
               ("anonymous", {}),
               ("Sites service credential", {"OAI-Sites-Authorization": "Bearer " + bypass}),
+              ("Sites credential with a deliberately invalid app credential",
+               {"OAI-Sites-Authorization": "Bearer " + bypass,
+                "Authorization": "Bearer invalid-diagnostic-value"}),
               ("both credentials", {"OAI-Sites-Authorization": "Bearer " + bypass,
                                     "Authorization": "Bearer " + write}),
           ):
