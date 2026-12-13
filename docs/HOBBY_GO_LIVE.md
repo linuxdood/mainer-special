@@ -2,7 +2,7 @@
 
 The Actions diagnostic runs 49166245895 and 49166387919 showed that the Sites service credential alone reached the Worker, while adding a standard Authorization bearer header returned an upstream 403 even with a deliberately invalid bearer value. Sites support has the Cloudflare trace. The replacement transport sends the separate Worker secret in the X-Mainer-Ingest-Token header. Both credentials are still required for Actions delivery. The Worker retains legacy bearer parsing and authenticated browser access.
 
-The existing private Site published version 10 at environment revision 2 (deployment appgdep_6b1f10c483188191a22bc78be03ef2eb, Site source e6628119bd3ca0a4e0c91a644df2b1a7eba8f9cc). The December 13 fixture passed local preflight, ingestion, and exact digest readback through the updated sender and Worker. Next verify a production delivery and then a scheduled delivery on the same URL.
+The existing private Site published version 10 at environment revision 2 (deployment appgdep_6b1f10c483188191a22bc78be03ef2eb, Site source e6628119bd3ca0a4e0c91a644df2b1a7eba8f9cc). The December 13 fixture passed local preflight, ingestion, and exact digest readback through the updated sender and Worker. [Manual production run 49167580655](https://github.com/linuxdood/mainer-special/actions/runs/49167580655), on sender commit `6e738ba7460eb4b6c1ecdba205d8d597ebd81eee`, passed delivery and exact live readback for the December 13 ET slate. The live D1 pointer and signed-in dashboard independently showed December 13 after 4:42 p.m. ET. The next scheduled run remains to be observed.
 
 ## November 20 ET — missed morning trigger and no-game briefing restored
 
