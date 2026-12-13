@@ -70,7 +70,7 @@ def main():
     request=Request(args.endpoint,raw,{
         "Content-Type":"application/json",
         "OAI-Sites-Authorization":"Bearer "+bypass,
-        "Authorization":"Bearer "+token,
+        "X-Mainer-Ingest-Token": token,
         "X-Mainer-Payload-Sha256":digest,
     },method="POST")
     with urlopen(request,timeout=30) as response:

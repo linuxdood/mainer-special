@@ -21,7 +21,7 @@ def read_current(endpoint, host, bypass, write_token, fetcher=urlopen):
     if not bypass or not write_token:
         raise ValueError("Site readback authentication not configured")
     request=Request(endpoint,headers={"OAI-Sites-Authorization":"Bearer "+bypass,
-                                      "Authorization":"Bearer "+write_token,
+                                      "X-Mainer-Ingest-Token": write_token,
                                       "Cache-Control":"no-store"})
     with fetcher(request,timeout=30) as response:
         return json.load(response)

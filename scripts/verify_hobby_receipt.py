@@ -27,7 +27,7 @@ def verify_receipt(host, bypass, write_token, day, expected_digest, getter=urlop
         raise ValueError("Sites host mismatch")
     request = Request(endpoint, headers={
         "OAI-Sites-Authorization": "Bearer " + bypass,
-        "Authorization": "Bearer " + write_token,
+        "X-Mainer-Ingest-Token": write_token,
         "Cache-Control": "no-store",
     })
     with getter(request, timeout=30) as response:

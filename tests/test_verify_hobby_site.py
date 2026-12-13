@@ -26,7 +26,7 @@ class ReadbackAuthenticationTests(unittest.TestCase):
         self.assertEqual(receipt["slate_date_eastern"], DAY)
         self.assertTrue(receipt["visible"])
         self.assertEqual(seen[0].get_header("Oai-sites-authorization"), "Bearer private-sites-bypass")
-        self.assertEqual(seen[0].get_header("Authorization"), "Bearer private-app-write")
+        self.assertEqual(seen[0].get_header("X-mainer-ingest-token"), "private-app-write")
         self.assertEqual(seen[0].get_header("Cache-control"), "no-store")
 
     def test_readonly_receipt_verifier_matches_exact_saved_payload(self):
@@ -39,7 +39,7 @@ class ReadbackAuthenticationTests(unittest.TestCase):
                                 DAY, expected, getter=fetch)
         self.assertTrue(result["receipt_readback_verified"])
         self.assertEqual(result["games"], 0)
-        self.assertEqual(seen[0].get_header("Authorization"), "Bearer private-app-write")
+        self.assertEqual(seen[0].get_header("X-mainer-ingest-token"), "private-app-write")
         self.assertEqual(seen[0].get_header("Oai-sites-authorization"), "Bearer private-sites-bypass")
         with self.assertRaises(ValueError):
             verify_receipt(HOST, "bypass", "write", DAY, "f" * 64, getter=fetch)
